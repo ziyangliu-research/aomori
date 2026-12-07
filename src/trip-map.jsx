@@ -1,0 +1,148 @@
+import React, { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import { ArrowRight, LocateFixed, MapPin } from 'lucide-react';
+import 'leaflet/dist/leaflet.css';
+import { dayRoutes, locations, routeColors, routeLine } from './locations.js';
+import coast from './japan-coast.json';
+import { days } from './itinerary.js';
+import { NavigateLink, photo } from './shared.jsx';
+
+const dayChoices = [{ value: null, label: '全程' }, ...days.map((day, value) => ({ value, label: day.date }))];
+const regionalArea = L.latLngBounds([40.49, 140.28], [41.02, 141.24]);
+const journeys = new Set(['tokyo', 'ueno']);
+const focusForDay = ['harbor', 'oirase', 'hakkoda', 'blossoms', 'torii'];
+
+function fit(map, area, maxZoom = 13) {
+  map.fitBounds(area, { padding: [28, 28], animate: false, maxZoom });
+}
+
+function pointIcon(location, active) {
+  return L.divIcon({
+    html: '<span></span>', // The location label is set through Leaflet's title and tooltip APIs.
+    className: 'route-pin pin-' + location.kind + (active ? ' pin-active' : ''),
+    iconSize: [25, 25], iconAnchor: [12, 12], tooltipAnchor: [0, -12],
+  });
+}
+
+export default function TripMap({ compact = false, initialDay = null }) {
+  const host = useRef(null);
+  const map = useRef(null);
+  const markers = useRef(new Map());
+  const [day, setDay] = useState(initialDay);
+  const [selected, setSelected] = useState(focusForDay[initialDay] ?? 'harbor');
+  const location = locations[selected];
+  const routes = day === null ? dayRoutes : [dayRoutes[day]];
+  const stops = [...new Set(routes.flat())];
+  const activeDays = dayRoutes.flatMap((route, index) => route.includes(selected) && (day === null || day === index) ? [index] : []);
+
+  useEffect(() => {
+    const instance = L.map(host.current, {
+      scrollWheelZoom: false, zoomControl: false, minZoom: 5, maxZoom: 17, zoomSnap: 0.5,
+      maxBounds: [[33, 135.6], [43.6, 144.8]], maxBoundsViscosity: 0.85,
+    });
+    map.current = instance;
+    L.control.zoom({ position: 'topright', zoomInTitle: '放大', zoomOutTitle: '缩小' }).addTo(instance);
+    instance.attributionControl.setPrefix(false);
+    instance.attributionControl.addAttribution('<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a> · Natural Earth');
+    L.geoJSON(coast, { interactive: false, style: { color: '#bac6bb', fillColor: '#e8ebe0', fillOpacity: 1, weight: 1 } }).addTo(instance);
+    instance.createPane('gsi');
+    instance.getPane('gsi').style.zIndex = '420';
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+      pane: 'gsi', maxNativeZoom: 17, minNativeZoom: 5,
+      bounds: [[34, 136.6], [43.2, 144.0]], noWrap: true,
+    }).addTo(instance);
+    instance.createPane('routes');
+    instance.getPane('routes').style.zIndex = '430';
+    fit(instance, regionalArea, 10);
+    const resize = new ResizeObserver(() => instance.invalidateSize({ pan: false }));
+    resize.observe(host.current);
+    return () => {
+      resize.disconnect();
+      instance.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const instance = map.current;
+    const layer = L.layerGroup().addTo(instance);
+    const routeList = day === null ? dayRoutes : [dayRoutes[day]];
+    const stops = [...new Set(routeList.flat())];
+    for (const route of routeList) {
+      const color = routeColors[day === null ? dayRoutes.indexOf(route) : day];
+      const points = routeLine(route);
+      L.polyline(points, { pane: 'routes', color: '#fcfaf5', weight: 5, opacity: 0.72, interactive: false }).addTo(layer);
+      L.polyline(points, { pane: 'routes', color, weight: 2.7, dashArray: '6 5', interactive: false }).addTo(layer);
+    }
+    const dots = new Map();
+    for (const stop of stops) {
+      const loc = locations[stop];
+      const marker = L.marker([loc.lat, loc.lng], { icon: pointIcon(loc, false), title: loc.name, alt: loc.name }).addTo(layer);
+      marker.getElement()?.setAttribute('aria-label', loc.name);
+      marker.bindTooltip(loc.name, { direction: 'top', opacity: 1 }).on('click', () => setSelected(stop));
+      dots.set(stop, marker);
+    }
+    markers.current = dots;
+    const local = stops.filter((stop) => !journeys.has(stop)).map((stop) => [locations[stop].lat, locations[stop].lng]);
+    fit(instance, day === null ? regionalArea : L.latLngBounds(local), 13);
+    return () => layer.remove();
+  }, [day]);
+
+  useEffect(() => {
+    for (const [id, marker] of markers.current) {
+      const node = marker.getElement();
+      node?.classList.toggle('pin-active', id === selected);
+      node?.setAttribute('aria-pressed', String(id === selected));
+      marker.setZIndexOffset(id === selected ? 2500 : 0);
+      if (id === selected) marker.openTooltip();
+      else marker.closeTooltip();
+    }
+    if (!map.current.getBounds().contains([location.lat, location.lng])) {
+      map.current.panTo([location.lat, location.lng], { animate: false });
+    }
+  }, [selected, day, location]);
+
+  function changeDay(value) {
+    if (value === day) return;
+    setDay(value);
+    setSelected(focusForDay[value] ?? 'harbor');
+  }
+
+  function showAll() {
+    const coords = routes.flatMap(routeLine);
+    fit(map.current, L.latLngBounds(coords), 11);
+  }
+
+  return <div className={'trip-map' + (compact ? ' compact-map' : '')}>
+    <div className="map-toolbar">
+      <div className="map-dates" aria-label="地图日期">
+        {dayChoices.map(({ value, label }) => <button type="button" key={label} aria-pressed={day === value} onClick={() => changeDay(value)}>
+          {value !== null && <span>DAY {value + 1}</span>}{label}
+        </button>)}
+      </div>
+      <button className="map-reset" type="button" onClick={showAll}><LocateFixed size={16} aria-hidden="true" />{day === null || day === 0 || day === 4 ? '查看全段' : '回到路线'}</button>
+    </div>
+    <div className="map-body">
+      <div className="map-canvas" ref={host} role="region" aria-label="可缩放的青森旅行地图" />
+      <aside className="map-selection" aria-live="polite">
+        {location.image ? <img src={photo(location.image)} alt={location.name} /> :
+          <div className="map-point-symbol"><MapPin size={27} strokeWidth={1.4} aria-hidden="true" /></div>}
+        <div className="map-location-text">
+          <h2>{location.name}</h2>
+          <NavigateLink query={location.query} />
+          <div className="map-day-links">
+            {activeDays.map((i) => <a className="text-link" key={i} href={'#day-' + (i + 1)}>
+              {days[i].date} · {days[i].title} <ArrowRight size={14} aria-hidden="true" />
+            </a>)}
+          </div>
+          <div className="map-place-picker">
+            <select aria-label="切换地点" value="" onChange={(event) => setSelected(event.target.value)}>
+              <option value="" disabled>切换地点</option>
+              {stops.map((stop) => <option key={stop} value={stop}>{locations[stop].name}</option>)}
+            </select>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div className="map-legend"><span />{day === null ? '青森地区 · 缩放至全段可查看东京接驳' : '点击地点查看导航与行程'}<span className="map-line-info">虚线连接行程各站</span></div>
+  </div>;
+}
