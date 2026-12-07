@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown, Copy, Phone } from 'lucide-react';
-import { returnOptions, scenarios, sources, tasks, taxiScript, days } from './itinerary.js';
+import { appleLand, returnOptions, scenarios, sources, tasks, taxiScript, days } from './itinerary.js';
 import { External, mapsDirection, photo, telephone } from './shared.jsx';
 
 const storageKey = 'aomori-trip-v12';
@@ -90,9 +90,14 @@ export function Prep() {
           <div className="action-links"><CallLink number="0173-35-3212" /><External href="https://www.konanbus.com/">弘南巴士官网</External></div>
         </section>
         <section>
+          <h2>1 月 1 日 · Apple Land</h2>
+          <p>向酒店确认元日上午非住客能否入浴，以及苹果浴开放时间。使用弘南线到平贺站可步行前往。</p>
+          <div className="action-links"><CallLink number={appleLand.phone} /><External href={appleLand.website}>酒店官网</External><External href={appleLand.tourism}>青森县旅游资料</External></div>
+        </section>
+        <section>
           <h2>行程复核</h2>
           <ul className="check-notes">
-            <li>1/1 的 12:40 弘前 → 藤崎及返程按元日时刻表再查。当天 12:01 抵达弘前，至候选班次约 39 分钟，寄存行李及午餐视时间调整。</li>
+            <li>1/1 按元日时刻核对弘南线往返平贺及抵达藤崎的 JR 班次，争取在 15:00 前到白鸟观赏广场。</li>
             <li>五所川原站的投币柜容量、元日及年末餐厅营业、12/31 深夜初诣开放情况。</li>
             <li>1/2 五所川原两次衔接为 19 分钟和 12 分钟。出发前复核当日班次与行李安排。</li>
           </ul>
@@ -140,7 +145,7 @@ export function Sources() {
 
 const photoCredits = [
   ['hero', '八甲田雪山', 'https://commons.wikimedia.org/wiki/File:Hakkoda_snow_monsters_(51885476927).jpg', 'Raita Futo', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'], ['harbor', '青森海滨和纸灯饰', 49], ['river', '奥入濑溪流冰瀑', 8705],
-  ['mountain', '八甲田缆车与树冰', 30], ['blossoms', '弘前冬季樱花点灯', 8008], ['torii','高山稻荷神社的千本鸟居',8744],
+  ['mountain', '八甲田缆车与树冰', 30], ['blossoms', '弘前冬季樱花点灯', 8008], ['apple-land', 'Apple Land 苹果浴', 2089], ['torii','高山稻荷神社的千本鸟居',8744],
   ['nebuta','睡魔之家',7344], ['ship','八甲田丸',89], ['castle','弘前城','https://commons.wikimedia.org/wiki/File:Hirosaki-castle-winter.JPG','Saalhaj','公有领域'], ['rail','暖炉列车车内',1039], ['factory','A-FACTORY',8651],
 ];
 

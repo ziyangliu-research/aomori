@@ -1,3 +1,11 @@
+export const appleLand = {
+  name: 'Apple Land 苹果温泉',
+  map: '青森のお宿 ホテルアップルランド 平川市',
+  website: 'https://www.apple-land.co.jp/',
+  tourism: 'https://aomori-tourism.com/spot/detail_9302.html',
+  phone: '0172-44-3711',
+};
+
 export const days = [
   {
     "date": "12/29",
@@ -398,25 +406,43 @@ export const days = [
     "week": "周五 · 元日",
     "full": "2027-01-01",
     "title": "弘前的新年",
-    "desc": "天鹅 · 雪中弘前城 · 冬樱点灯",
+    "desc": "苹果温泉 · 弘前城 · 天鹅 · 冬樱点灯",
     "hotel": "Art Hotel 弘前シティ · 第 4 晚",
     "hotelMap": "アートホテル弘前シティ",
     "route": [
       "青森",
-      "弘前",
-      "藤崎",
+      "弘前站",
+      "平贺",
+      "Apple Land",
       "弘前城",
+      "藤崎",
       "弘前公园外濠"
     ],
     "tips": [
-      "优先看天鹅，趁白天有光；观赏设施冬季通常 09:00–16:00、期间无休（此前核查）。",
-      "弘前城天守内部冬季关闭，公园仍可散步。",
-      "冬に咲くさくらライトアップ 日落至 21:30，免费；是否呈现粉色雪景取决于积雪。"
+      "元日早些退房，从青森乘 JR 前往弘前。",
+      "先核实 Apple Land 元日日归入浴的开放时段，再选车次。",
+      "藤崎的室内观赏设施冬季 16:00 关闭，建议 15:00 前抵达。"
     ],
     "places": [
       [
+        "青森站",
+        "青森駅"
+      ],
+      [
         "弘前站",
         "弘前駅"
+      ],
+      [
+        "平贺站",
+        "弘南鉄道 平賀駅"
+      ],
+      [
+        appleLand.name,
+        appleLand.map
+      ],
+      [
+        "弘前城",
+        "弘前城"
       ],
       [
         "藤崎站",
@@ -425,10 +451,6 @@ export const days = [
       [
         "白鸟观赏广场",
         "白鳥ふれあい広場 藤崎町"
-      ],
-      [
-        "弘前城",
-        "弘前城"
       ],
       [
         "弘前公园外濠",
@@ -442,74 +464,113 @@ export const days = [
     "image": "castle",
     "events": [
       {
-        "time": "10:00 前",
+        "time": "早班车前",
         "title": "青森酒店退房",
         "summary": "已订住宿",
         "kind": "stay",
         "status": [
           "book"
         ],
-        "detail": "跨年后注意休息，退房后前往青森站。",
+        "detail": "从 APA 青森駅東 提早退房，步行前往青森站。",
         "from": "アパホテル 青森駅東"
       },
       {
-        "time": "11:22 – 12:01",
+        "time": "08:00 前后",
         "title": "青森 → 弘前",
-        "summary": "快速 3624M",
+        "summary": "JR 奥羽本线 · 优先早班车",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "无需预约。备选 10:42→11:32 或 12:40→13:13（出发前复核）。",
+        "detail": "以 09:00 前后抵达弘前为目标。先确认元日日归入浴的开放时段，再核对当天车次。",
         "from": "青森駅",
-        "to": "弘前駅"
+        "to": "弘前駅",
+        "url": "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=25"
       },
       {
-        "time": "12:00 – 12:40",
-        "title": "寄存行李、简单午餐",
-        "summary": "酒店在车站附近",
-        "kind": "food",
-        "detail": "酒店 14:00 起入住。建议先寄存行李再前往藤崎。",
+        "time": "抵达弘前后",
+        "title": "酒店寄存行李",
+        "summary": "Art Hotel 弘前シティ · 弘前站旁",
+        "kind": "stay",
+        "detail": "先到酒店寄存行李，下午回弘前后再办理入住。",
         "from": "アートホテル弘前シティ"
       },
       {
-        "time": "12:40 – 12:59",
-        "title": "弘前 → 藤崎",
-        "summary": "JR · 候选班次",
+        "time": "寄存后",
+        "title": "弘前 → 平贺 → Apple Land",
+        "summary": "弘南铁道约 15 分钟 · 下车后步行约 15 分钟",
         "kind": "transport",
-        "status": [
-          "pass",
-          "pending"
-        ],
-        "detail": "此前提出的候选班次尚未按元日最终确认。若衔接不便，可考虑从弘前乘出租车往返；无需默认租车。",
+        "detail": "在弘前站换乘弘南线至平贺站，弘南铁道另购票。如班次衔接不便，可在弘前站搭出租车直达。",
         "from": "弘前駅",
-        "to": "藤崎駅 青森県"
+        "to": "弘南鉄道 平賀駅",
+        "url": "https://konantetsudo.jp/"
       },
       {
-        "time": "13:10 – 14:15",
+        "time": "10:00 – 11:15",
+        "title": appleLand.name,
+        "summary": "南田温泉 · 计划日归入浴",
+        "kind": "visit",
+        "detail": "酒店在平川市，招牌浴池里漂着苹果。此处为计划时段，出发前向酒店确认元日接待非住客的时间、苹果浴开放和收费。",
+        "from": appleLand.map,
+        "url": appleLand.website
+      },
+      {
+        "time": "11:15 – 12:30",
+        "title": "Apple Land → 弘前城",
+        "summary": "经平贺站回弘前 · 市内换乘",
+        "kind": "transport",
+        "detail": "从平贺站乘弘南线回弘前，再搭市内巴士或出租车到弘前公园。午餐选站前或公园附近营业的店。入浴结束偏晚时，可从温泉直接搭车去弘前城。",
+        "from": appleLand.map,
+        "to": "弘前城"
+      },
+      {
+        "time": "12:30 – 13:30",
+        "title": "弘前城、弘前公园",
+        "summary": "雪中城郭",
+        "kind": "visit",
+        "detail": "冬季本丸、北之郭区域通常免费，天守内部因保存修理与抗震工程暂停开放；休息设施可能休馆。",
+        "from": "弘前城",
+        "url": "https://aomori-tourism.com/spot/detail_205.html"
+      },
+      {
+        "time": "13:30 – 14:40",
+        "title": "弘前城 → 藤崎",
+        "summary": "优先 JR 五能线直达藤崎站 · 出租车备选",
+        "kind": "transport",
+        "status": [
+          "pass"
+        ],
+        "detail": "先回弘前站。按元日当天时刻选择停靠藤崎的 JR 五能线列车。若等车会压缩看天鹅的时间，从弘前城搭车直达白鸟观赏广场。",
+        "from": "弘前城",
+        "to": "白鳥ふれあい広場 藤崎町",
+        "url": "https://timetables.jreast.co.jp/"
+      },
+      {
+        "time": "14:40 – 15:35",
         "title": "白鳥ふれあい広場",
         "summary": "藤崎町 · 天鹅观赏",
         "kind": "visit",
         "status": [
           "suggest"
         ],
-        "detail": "藤崎站步行约10分钟。设施冬季通常09:00–16:00，期间无休；实际鸟群数量无法保证。",
-        "from": "白鳥ふれあい広場 藤崎町"
+        "detail": "藤崎站步行约 10 分钟。观赏设施冬季开放 09:00–16:00，安排在白天到访。",
+        "from": "白鳥ふれあい広場 藤崎町",
+        "url": "https://aomori-tourism.com/spot/detail_323.html"
       },
       {
-        "time": "14:15 以后",
+        "time": "15:35 以后",
         "title": "藤崎 → 弘前",
         "summary": "优先 JR · 出租车备选",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "按当天班次返程。若无法兼顾日落前的弘前城，则乘出租车。",
+        "detail": "优先从藤崎站搭 JR 回弘前。班次衔接不便时，可搭出租车回酒店或前往弘前公园外濠。",
         "from": "藤崎駅 青森県",
         "to": "弘前駅"
       },
       {
-        "time": "15:00 左右",
+        "time": "16:15 左右",
         "title": "Art Hotel 弘前シティ 入住",
         "summary": "已订 · 一晚",
         "kind": "stay",
@@ -518,14 +579,6 @@ export const days = [
         ],
         "detail": "弘前市大町 1-1-2。1/2 清晨提前退房，最晚退房时间 11:00。",
         "from": "アートホテル弘前シティ"
-      },
-      {
-        "time": "15:30 – 16:30",
-        "title": "弘前城、弘前公园",
-        "summary": "雪中城郭",
-        "kind": "visit",
-        "detail": "冬季本丸、北之郭区域通常免费，天守内部因保存修理与抗震工程暂停开放；休息设施可能休馆。",
-        "from": "弘前城"
       },
       {
         "time": "16:30 – 18:00",
@@ -537,7 +590,8 @@ export const days = [
         ],
         "detail": "2026/12/1–2027/2/28，日落至 21:30。粉色灯光照亮护城河边积雪的樱花树，免费。",
         "from": "弘前公園 外濠",
-        "price": "免费"
+        "price": "免费",
+        "url": "https://aomori-tourism.com/event/detail_8176.html"
       },
       {
         "time": "18:00 以后",
@@ -771,6 +825,7 @@ export const days = [
 ]
 
 export const tasks = [
+  { id: 'apple-land-day-use', title: '确认元日 Apple Land 日归入浴', detail: '确认 1 月 1 日非住客可入浴的时段、苹果浴开放及收费。' },
   {
     "id": "taxi1",
     "title": "预约两段出租车 · 1/2",
@@ -787,9 +842,14 @@ export const tasks = [
     "detail": "09:45 五所川原 → 高山神社入口。若官网仍无明确公告，可询问五所川原営業所 0173-35-3212。"
   },
   {
+    "id": "day4-transit",
+    "title": "元日列车接驳",
+    "detail": "按温泉开放时段核对青森到弘前的 JR 早班、弘南线往返平贺及午后藤崎接驳。"
+  },
+  {
     "id": "jr",
-    "title": "JR 接驳及元日藤崎车次",
-    "detail": "重点 1/1 弘前→藤崎、1/2 川部换乘和16:46备选。"
+    "title": "1/2 JR 接驳",
+    "detail": "核对川部换乘和 16:46 备选。"
   },
   {
     "id": "onsen",
@@ -814,6 +874,8 @@ export const tasks = [
 ]
 
 export const sources = [
+  { name: 'Apple Land 南田温泉', detail: '元日的日归入浴时段、收费及苹果浴', url: appleLand.website },
+  { name: '弘南铁道 · 弘南线', detail: '弘前至平贺的元日班次', url: 'https://konantetsudo.jp/' },
   {
     "name": "JR 东日本",
     "detail": "时刻表、运行状态、车次复核",
@@ -909,7 +971,8 @@ export const scenarios = [
   { day: 2, title: '八甲田缆车停运', detail: '改去青森市区、海滨或当天开放的场馆。想去浅虫温泉时，先查其他日归温泉的营业时间；ゆ～さ浅虫展望浴场维修中。到浅虫温泉下车的青い森铁道区间一般需另付费。', url: 'https://www.yu-sa.jp/contents/' },
   { day: 2, title: '错过八甲田回程巴士，或 13:43 班满员', detail: '改乘末班 5 号 15:03 → 15:58。若末班已过、满员或停运，向山脚站工作人员确认可叫到的出租车和等候时间，再返回青森站。', url: 'https://www.jrbustohoku.co.jp/route/11/287/' },
   { day: 2, title: '跨年烟火遇恶劣天气', detail: '看市政府最新公告。若取消，保留晚餐、酒店休息和开放神社初诣。', url: 'https://www.city.aomori.aomori.jp/bunka_sports_kankou/bunka_geijutsu/events/1009345.html' },
-  { day: 3, title: '藤崎 JR 班次不便', detail: '优先 JR，若衔接不上弘前城的白天时段，可用出租车往返。天鹅观赏设施受天气影响时，可直接前往弘前城和外濠。' },
+  { day: 3, title: 'Apple Land 上午入浴时段有变', detail: '若元日午前开放较晚，可缩短泡汤后的接驳，乘出租车直达弘前城，并尽量在 15:00 前抵达藤崎。若当天暂停接待日归客，可从弘前站直接前往弘前城。', url: appleLand.website, phone: appleLand.phone },
+  { day: 3, title: '藤崎 JR 班次不便', detail: '优先使用停靠藤崎的 JR 班次。时间紧时，从弘前城搭出租车直达白鸟观赏广场，室内观赏设施 16:00 关闭。返程可搭车去酒店或外濠。' },
   { day: 4, title: '白神号晚点，或弘南巴士停运', detail: '白神号停运时，可复核 06:47 → 07:31 的早班 JR 普通车。错过 09:45 或巴士停运时，优先联系已约车行，改在五所川原接人并直达神社。若暖炉列车衔接不上，缩短在神社的停留或取舍两处行程。', phone: '0173-56-2261' },
   { day: 4, title: '未能约到两段出租车', detail: '第一段步行约 40 分钟以上，雪地更慢。第二段缺乏衔接当日列车的直达公共交通。优先在神社和暖炉列车之间取舍，有雪地驾驶经验时再考虑租车。' },
   { day: 4, title: '暖炉列车满员或晚点', detail: '先询问 13:37 同列车普通车厢能否乘坐。15:54 → 16:37 是暖炉班次候选，至 16:46 的 JR 仅 9 分钟且要取行李。若难以衔接，优先返回五所川原转往新青森，赶 19:32 新干线。', url: 'https://tsutetsu.com/' },
@@ -938,10 +1001,10 @@ export const guides = [
     suggestion: '八甲田树冰由冰雪覆在青森冷杉上形成，通常入冬后逐渐长大。能见度好时，山顶站附近适合把树冰与远处山脊一起拍入画面。'
   },
   {
-    title: '天鹅与弘前冬樱',
-    place: '津轻平原 · 藤崎与弘前',
-    lead: '白天到藤崎看天鹅，傍晚沿弘前公园外濠看冬樱点灯。雪落时，堀边积雪的枝条会被粉色灯光照亮。',
-    feature: { title: '雪中的弘前城', image: 'castle', imageAlt: '冬季白雪覆盖的弘前城天守', text: '弘前城保有江户时代的天守。冬季可从本丸周边看雪中的天守、石垣和城门，入夜后走到市役所一侧的外濠拍摄倒影。', url: 'https://www.city.hirosaki.aomori.jp/' },
+    title: '苹果温泉、天鹅与冬樱',
+    place: '津轻平原 · 平川、弘前与藤崎',
+    lead: '上午去平川的 Apple Land 泡苹果温泉，随后游览弘前城，下午到藤崎看天鹅，傍晚回弘前公园外濠看冬樱点灯。',
+    feature: { title: '南田温泉的苹果浴', image: 'apple-land', imageAlt: 'Apple Land 浴池里漂浮着红色和黄色苹果', text: 'Apple Land 位于弘前东侧的平川市，日式浴池里漂浮的当地苹果是这里的特色。弘南铁道平贺站下车后步行约 15 分钟。', url: appleLand.tourism },
     suggestion: '若市区还有时间，可顺路看看公园附近的旧弘前市立图书馆与藤田纪念庭园洋馆外观，元日开放时段出发前复核。'
   },
   {
@@ -958,7 +1021,4 @@ export const eventExtras = {
   '0-4': { url: 'https://www.nebuta.jp/warasse/' },
   '0-6': { url: 'https://www.jre-abc.com/wp/afactory/' },
   '0-7': { price: '免费', url: 'https://aomori-tourism.com/event/detail_6836.html' },
-  '3-4': { url: 'https://aomori-tourism.com/spot/detail_323.html' },
-  '3-7': { url: 'https://aomori-tourism.com/spot/detail_205.html' },
-  '3-8': { url: 'https://aomori-tourism.com/event/detail_8176.html' },
 };

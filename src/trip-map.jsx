@@ -10,7 +10,7 @@ import { NavigateLink, photo } from './shared.jsx';
 const dayChoices = [{ value: null, label: '全程' }, ...days.map((day, value) => ({ value, label: day.date }))];
 const regionalArea = L.latLngBounds([40.49, 140.28], [41.02, 141.24]);
 const journeys = new Set(['tokyo', 'ueno']);
-const focusForDay = ['harbor', 'oirase', 'hakkoda', 'blossoms', 'torii'];
+const focusForDay = ['harbor', 'oirase', 'hakkoda', 'appleLand', 'torii'];
 
 function fit(map, area, maxZoom = 13) {
   map.fitBounds(area, { padding: [28, 28], animate: false, maxZoom });

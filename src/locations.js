@@ -1,3 +1,5 @@
+import { appleLand } from './itinerary.js';
+
 const point = (name, query, lat, lng, image, kind = 'place') => ({ name, query, lat, lng, image, kind });
 
 export const locations = {
@@ -17,6 +19,8 @@ export const locations = {
   shrine: point('金生稻荷神社', '廣田神社 金生稲荷神社 青森市', 40.82275, 140.74321),
   hirosaki: point('弘前站', '弘前駅', 40.59870, 140.48501, null, 'station'),
   artHotel: point('Art Hotel 弘前シティ', 'アートホテル弘前シティ', 40.59813, 140.48392, null, 'hotel'),
+  hiraka: point('平贺站', '弘南鉄道 平賀駅', 40.58502, 140.56105, null, 'station'),
+  appleLand: point(appleLand.name, appleLand.map, 40.58811, 140.56963, 'apple-land'),
   fujisaki: point('藤崎站', '藤崎駅 青森県', 40.65418, 140.49420, null, 'station'),
   swans: point('白鸟观赏广场', '白鳥ふれあい広場 藤崎町', 40.65194, 140.49031),
   castle: point('弘前城', '弘前城', 40.60742, 140.46413, 'castle'),
@@ -32,7 +36,7 @@ export const dayRoutes = [
   ['ueno','shinAomori','aomori','apa','hirota','nebuta','apa','factory','harbor'],
   ['aomori','shinAomori','shichinohe','oirase','shichinohe','shinAomori','aomori'],
   ['aomori','hakkoda','aomori','ship','shrine','apa'],
-  ['aomori','hirosaki','artHotel','fujisaki','swans','fujisaki','hirosaki','artHotel','castle','blossoms'],
+  ['aomori','hirosaki','artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','castle','hirosaki','fujisaki','swans','fujisaki','hirosaki','artHotel','blossoms'],
   ['artHotel','hirosaki','goshogawara','busStop','torii','nakasato','goshogawara','kawabe','shinAomori','tokyo'],
 ];
 
