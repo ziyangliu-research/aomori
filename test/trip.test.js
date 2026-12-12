@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { days, scenarios } from '../src/itinerary.js';
 import { locations } from '../src/locations.js';
-import { schedules, progress, tripDay, timeLabel, nearby, nearest, timeBudget } from '../src/trip.js';
+import { schedules, progress, tripDay, timeLabel, nearest } from '../src/trip.js';
 
 const at = (day,time) => Date.parse(days[day].full+'T'+time+':00+09:00');
 test('all events share valid places, navigable endpoints and backup references',()=>{
@@ -15,7 +15,7 @@ test('all events share valid places, navigable endpoints and backup references',
       }
       assert.ok(e.place);
       if (e.departure) assert.ok(e.end);
-      for (const key of [e.place,e.end,e.explore,e.alternative,...(e.via||[])].filter(Boolean)) {
+      for (const key of [e.place,e.end,e.dining?.area,e.alternative,...(e.via||[])].filter(Boolean)) {
         assert.ok(locations[key]?.query && locations[key].text, key);
       }
       if (e.backup) assert.ok(e.backup==='return' || scenarios.some(s=>s.id===e.backup));
@@ -57,23 +57,9 @@ test('manual progress survives a missed connection without shifting the booking'
   assert.equal(schedules[4].at(-1).endTime,at(4,'22:52'));
 });
 
-test('forty minutes at Shin-Aomori allows shopping, not a full dinner or a detour',()=>{
-  const now=at(4,'18:52');
-  const p=progress(4,now);
-  const here=locations.shinAomori;
-  assert.equal(nearest(here),'shinAomori');
-  assert.equal(timeBudget(p,here),40);
-  assert.equal(timeBudget(p,locations.aomori),0);
-  const places=nearby(here,p.free,now);
-  assert.deepEqual(places.map(x=>x.id),['shun']);
-  assert.ok(places.every(x=>x.total<=40));
-  assert.equal(nearby(here,10,now).length,0);
-});
-
-test('holiday exclusions, lunch before the tour, and transfers',()=>{
-  const list=(id,min,when)=>nearby(locations[id],min,when).map(p=>p.id);
-  assert.ok(!list('harbor',120,at(2,'14:38')).some(id=>['aspam','nebuta'].includes(id)));
-  assert.ok(list('shichinohe',97,at(1,'10:53')).includes('ema'));
-  assert.ok(!list('shichinohe',40,at(1,'11:50')).includes('ema'));
-  assert.deepEqual(list('goshogawara',12,at(4,'14:21')),[]);
+test('the final connection still has forty minutes at 18:52',()=>{
+  const p=progress(4,at(4,'18:52'));
+  assert.equal(nearest(locations.shinAomori),'shinAomori');
+  assert.equal(p.remaining,40);
+  assert.equal(p.transport.title,'はやぶさ98号');
 });

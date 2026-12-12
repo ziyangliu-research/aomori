@@ -61,8 +61,8 @@ function Timing({ time }) {
 }
 
 function Line({ event, day, marked, focus }) {
-  const { select, open } = useTrip();
-  const { index, time, title, place, end, kind, summary, departure, backup, price, phone, explore, status, alternative } = event;
+  const { select } = useTrip();
+  const { index, time, title, place, end, kind, summary, departure, backup, price, phone, dining, status, alternative } = event;
   const Icon = icons[kind];
   const destination = departure || kind==='visit' ? place : end || place;
   const url = event.url || (!phone && (departure || kind==='visit' || kind==='stay') && locations[place].url);
@@ -84,7 +84,7 @@ function Line({ event, day, marked, focus }) {
         {phone && <a href={telephone(phone)} className="text-link" aria-label={'电话 '+phone}><Phone size={15}/>电话</a>}
         {backup && <BackupButton id={backup}/>}
         {alternative && <Place id={alternative}>备选神社</Place>}
-        {explore && <button className="text-link" onClick={()=>open({near:explore,day,index})}>附近{kind==='food'?'美食':'探索'}</button>}
+        {dining && <a className="text-link" href={'#food-'+(day+1)+'-'+index}>查看美食</a>}
         <button className="mark" aria-pressed={marked} onClick={()=>select(day,marked?null:index)}>{marked && <Check size={14}/>}{marked?'当前':'设为当前'}</button>
       </div>
     </div>

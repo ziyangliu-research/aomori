@@ -12,6 +12,7 @@ import { NavigateLink, photo } from './shared.jsx';
 const dayChoices = [{ value: null, label: '全程' }, ...days.map((day, value) => ({ value, label: day.date }))];
 const regionalArea = L.latLngBounds([40.49, 140.28], [41.02, 141.24]);
 const journeys = new Set(['tokyo', 'ueno']);
+const amenities = Object.keys(locations).filter(id=>locations[id].kind==='amenity');
 const focusForDay = ['harbor', 'oirase', 'hakkoda', 'appleLand', 'torii'];
 
 function fit(map, area, maxZoom = 13) {
@@ -125,6 +126,14 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
     return () => indicator.remove();
   }, [gps, manualArea, single, compact]);
 
+  useEffect(() => {
+    if (single || !amenities.includes(selected)) return;
+    const loc = locations[selected];
+    const pin = L.marker([loc.lat,loc.lng], {icon:pointIcon(loc,true), title:loc.name})
+      .on('click',()=>open({place:selected})).addTo(map.current).bindTooltip(loc.name).openTooltip();
+    return () => pin.remove();
+  },[selected,single,open]);
+
   function changeDay(value) {
     if (value === day) {
       const local = stops.filter(id => !journeys.has(id)).map(id=>[locations[id].lat,locations[id].lng]);
@@ -172,6 +181,9 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
             }}>
               <option value="" disabled>切换地点</option>
               {stops.map((stop) => <option key={stop} value={stop}>{locations[stop].name}</option>)}
+              {!compact && <optgroup label="休息与问讯">
+                {amenities.map(id=><option key={id} value={id}>{locations[id].name}</option>)}
+              </optgroup>}
             </select>
           </div>
         </div>

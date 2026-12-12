@@ -6,13 +6,14 @@ import { Brand, photo } from './shared.jsx';
 import { TripProvider, Place, useTrip } from './context.jsx';
 import { timeLabel } from './trip.js';
 import DayPage, { Now } from './day.jsx';
-import { Explore, Sheet } from './explore.jsx';
+import { Sheet } from './sheet.jsx';
+import FoodPage from './food.jsx';
 import TripMap from './trip-map.jsx';
 import { Backup, Credits, Prep, Sources } from './practical.jsx';
 import './styles.css';
 
 const auxiliary = { prep: ['预约与待办', Prep], backup: ['交通备选', Backup], sources: ['官方资料', Sources], credits: ['摄影来源', Credits] };
-const nav = [['overview','行程',CalendarDays], ['map','地图',Map], ['nearby','附近',Utensils], ['prep','更多',Ellipsis]];
+const nav = [['overview','行程',CalendarDays], ['map','地图',Map], ['food','美食',Utensils], ['prep','更多',Ellipsis]];
 
 function Header({ section }) {
   const { now } = useTrip();
@@ -69,11 +70,11 @@ function Overview() {
 function App() {
   const [hash, setHash] = useState(() => location.hash.slice(1));
   const { active, open } = useTrip();
-  const [,page,number,stop] = /^(day|map)-([1-5])(?:-(\d+))?$/.exec(hash) || ['', hash];
+  const [,page,number,stop] = /^(day|map|food)-([1-5])(?:-(\d+))?$/.exec(hash) || ['', hash==='nearby' ? 'food' : hash];
   const day = number ? Number(number)-1 : null;
   const more = Object.hasOwn(auxiliary,page);
-  const section = more ? 'prep' : ['nearby','map'].includes(page) ? page : 'overview';
-  const [title,Aux] = more ? auxiliary[page] : [days[day]?.title || nav.find(([id]) => id===section)[1]];
+  const section = more ? 'prep' : ['food','map'].includes(page) ? page : 'overview';
+  const [title,Aux] = more ? auxiliary[page] : [(page==='day' && days[day]?.title) || nav.find(([id]) => id===section)[1]];
   useEffect(() => {
     const update = () => { open(null); setHash(location.hash.slice(1)); };
     window.addEventListener('hashchange', update);
@@ -91,7 +92,7 @@ function App() {
     <main id="main-content">
       {section==='overview' && (page==='day' && day!==null ? <DayPage day={day} key={day} focus={Number(stop)}/> : <Overview/>)}
       {page==='map' && <div className="frame map-page"><TripMap key={mapDay} initialDay={mapDay}/></div>}
-      {page==='nearby' && <div className="frame nearby-page"><Explore/></div>}
+      {page==='food' && <FoodPage key={hash} day={day} stop={stop}/>}
       {more && <><div className="frame subnav">{Object.entries(auxiliary).map(([id,[label]]) =>
         <a key={id} href={'#'+id} aria-current={id===page?'page':undefined}>{label}</a>)}</div><Aux/></>}
     </main>

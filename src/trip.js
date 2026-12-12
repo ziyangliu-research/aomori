@@ -74,32 +74,3 @@ export function distance(a, b) {
 export function nearest(position) {
   return areas.reduce((best,id) => distance(position,locations[id]) < distance(position,locations[best]) ? id : best);
 }
-
-export function timeBudget(state, origin) {
-  if (state.remaining == null) return state.free;
-  const toStation = distance(origin, locations[state.transport.place]);
-  return Math.max(0, Math.min(state.free, state.remaining - Math.ceil(toStation * 1.35 / 60)));
-}
-
-export function nearby(origin, budget, when, exclude) {
-  const date = when == null ? null : new Date(when + 9*3600000).toISOString();
-  const start = date ? Number(date.slice(11,13))*60 + Number(date.slice(14,16)) : null;
-  const candidates = [];
-  for (const [id, place] of Object.entries(locations)) {
-    if (!place.minutes || id === exclude || place.closed?.includes(date?.slice(5,10))) continue;
-    const meters = distance(origin, place);
-    if (meters > 1300) continue;
-    // Allow a detour and winter walking pace for both legs, plus a boarding margin.
-    const walk = Math.ceil(meters * 1.35 / 60);
-    const wait = date && place.window ? Math.max(0,place.window[0]-start-walk) : 0;
-    const total = 2*walk + wait + place.minutes + 10;
-    if (total > budget) continue;
-    if (date && place.window && (wait > 15 || start + walk + wait + place.minutes > place.window[1])) continue;
-    candidates.push({ id, meters, walk, total });
-  }
-  return candidates.sort((a,b) => {
-    if (budget <= 45) return a.total - b.total;
-    const score = p => p.meters + (p.id.endsWith('Info') ? 1200 : locations[p.id].kind==='food' ? -600 : 0);
-    return score(a) - score(b);
-  });
-}

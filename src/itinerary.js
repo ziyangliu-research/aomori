@@ -43,7 +43,7 @@ export const days = [
         "kind": "food",
         "detail": "优先海鲜、当地料理。鱼菜中心当日常规休息，若未特别营业就改去其他店。",
         "place": "aomori",
-        "explore": "aomori"
+        "dining": { "area": "aomori", "meal": "lunch" }
       },
       {
         "time": "13:00 – 14:00",
@@ -106,7 +106,7 @@ export const days = [
         "kind": "food",
         "detail": "根据当天体力和营业情况安排。",
         "place": "aomori",
-        "explore": "aomori"
+        "dining": { "area": "aomori", "meal": "dinner" }
       }
     ],
     "highlights": [
@@ -160,7 +160,7 @@ export const days = [
         "kind": "food",
         "detail": "优先使用提前买好的食物，12:30 前到达南口ロータリー。",
         "place": "shichinohe",
-        "explore": "shichinohe"
+        "dining": { "area": "shichinohe", "meal": "lunch" }
       },
       {
         "time": "12:30 – 17:35",
@@ -271,8 +271,7 @@ export const days = [
         "summary": "A-FACTORY 或海滨 · ASPAM 当日休馆",
         "kind": "visit",
         "detail": "可沿海滨散步，或到 A-FACTORY 买苹果制品。",
-        "place": "harbor",
-        "explore": "harbor"
+        "place": "harbor"
       },
       {
         "time": "16:00 – 18:00",
@@ -284,7 +283,7 @@ export const days = [
         ],
         "detail": "四人聚餐。选择营业的餐厅，具体地点未定。",
         "place": "aomori",
-        "explore": "aomori"
+        "dining": { "area": "aomori", "meal": "dinner" }
       },
       {
         "time": "18:00 – 22:45",
@@ -409,7 +408,7 @@ export const days = [
         "place": "appleLand",
         "end": "castle",
         "backup": "bath",
-        "explore": "hirosaki",
+        "dining": { "area": "hirosaki", "meal": "lunch" },
         "departure": true,
         "estimated": true,
         "via": [
@@ -506,7 +505,7 @@ export const days = [
         "kind": "food",
         "detail": "翌日早起赶白神号。",
         "place": "hirosaki",
-        "explore": "hirosaki"
+        "dining": { "area": "hirosaki", "meal": "dinner" }
       }
     ],
     "highlights": [
@@ -625,8 +624,7 @@ export const days = [
         "kind": "transport",
         "detail": "提前准备现金；13:37 容易拥挤，满员时可尝试普通车厢或备选方案。",
         "place": "nakasato",
-        "backup": "stove",
-        "explore": "nakasato"
+        "backup": "stove"
       },
       {
         "time": "13:37 – 14:21",
@@ -690,7 +688,7 @@ export const days = [
         "detail": "购买伴手礼、吃饭，关注新干线运行状态。",
         "place": "shinAomori",
         "backup": "return",
-        "explore": "shinAomori"
+        "dining": { "area": "shinAomori", "meal": "dinner" }
       },
       {
         "time": "19:32 – 22:52",

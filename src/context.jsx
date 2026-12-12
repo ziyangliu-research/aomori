@@ -32,7 +32,7 @@ export function TripProvider({ children }) {
   const gps = position && now - position.time < 600000 ? position : null;
   const gpsArea = gps && nearest(gps);
   const area = manualArea || gpsArea || active?.anchor || 'aomori';
-  function locate() {
+  function locate(onSuccess) {
     const fail = () => {
       setPosition(null);
       setGeo('定位不可用，可手选地点');
@@ -42,6 +42,7 @@ export function TripProvider({ children }) {
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       setPosition({ lat: coords.latitude, lng: coords.longitude, time: Date.now() });
       setArea('');
+      onSuccess?.();
       setGeo('');
     }, fail, { timeout: 10000, maximumAge: 30000, enableHighAccuracy: true });
   }
@@ -55,15 +56,17 @@ export function TripProvider({ children }) {
   </Trip.Provider>;
 }
 
-export function PositionControl({ fallback, onChange }) {
+export function PositionControl({ options, selection, onSelect, autoLabel }) {
   const { area, manualArea, setArea, gps, geo, locate } = useTrip();
-  const id = manualArea || (gps ? area : fallback || area);
+  const id = manualArea || area;
+  const value = selection ?? manualArea;
+  const change = onSelect || setArea;
   const far = gps && !manualArea && distance(gps,locations[id]) > 3000;
   return <div className="position-controls">
-    <button className="locate" onClick={locate} disabled={geo === '定位中…'}><LocateFixed size={16}/> {gps ? '更新位置' : '定位'}</button>
-    <select aria-label="手选所在区域" value={manualArea} onChange={e => { setArea(e.target.value); onChange?.(); }}>
-      <option value="">{manualArea ? '跟随定位或日程' : far ? '行程区域外' : (gps ? '附近 · ' : '') + locations[id].name}</option>
-      {areas.map(key => <option key={key} value={key}>{locations[key].name}</option>)}
+    <button className="locate" onClick={()=>locate(()=>onSelect?.(''))} disabled={geo === '定位中…'}><LocateFixed size={16}/> {gps ? '更新位置' : '定位'}</button>
+    <select aria-label="手选所在区域" value={value} onChange={e => change(e.target.value)}>
+      <option value="">{value ? '跟随定位或日程' : autoLabel || (far ? '行程区域外' : (gps ? '附近 · ' : '') + locations[id].name)}</option>
+      {(options ? Object.keys(options) : areas).map(key => <option key={key} value={key}>{options?.[key] || locations[key].name}</option>)}
     </select>
     {geo && <small role="status">{geo}</small>}
   </div>;
