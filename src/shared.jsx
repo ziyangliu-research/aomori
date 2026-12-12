@@ -21,13 +21,6 @@ export function NavigateLink({ query, children = 'Google Maps 导航', className
 export function Brand({ href = '#overview' }) {
   return <a className="brand" href={href} aria-label="青森冬行，总览">
     <span className="brand-icon"><Compass size={22} strokeWidth={1.5} aria-hidden="true" /></span>
-    <span><strong>青森冬行</strong><small>AOMORI IN WINTER</small></span>
+    <span><strong>青森冬行</strong></span>
   </a>;
-}
-
-export function SectionHead({ label, title, children }) {
-  return <div className="section-head">
-    <div><div className="eyebrow">{label}</div><h2>{title}</h2></div>
-    {children}
-  </div>;
 }

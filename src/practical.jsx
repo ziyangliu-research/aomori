@@ -34,8 +34,8 @@ export function Note({ id, label = '旅行备注' }) {
   </label>;
 }
 
-function PageIntro({ english, title, lead }) {
-  return <div className="practical-intro"><div className="eyebrow">{english}</div>
+function PageIntro({ title, lead }) {
+  return <div className="practical-intro">
     <h1>{title}</h1>{lead && <p className="page-lead">{lead}</p>}
   </div>;
 }
@@ -60,8 +60,7 @@ export function Prep() {
     }
   }
   return <div className="frame subpage">
-    <PageIntro english="BEFORE DEPARTURE" title="行前准备" />
-    <a className="text-link practical-jump" href="#backup">交通备选 <ArrowRight size={16} aria-hidden="true" /></a>
+    <PageIntro title="行前准备" />
     <div className="practical-grid">
       <section aria-labelledby="check-title">
         <h2 id="check-title">待办与复核</h2>
@@ -110,16 +109,11 @@ export function Prep() {
 
 export function Backup() {
   return <div className="frame subpage">
-    <PageIntro english="ALTERNATE ROUTES" title="交通备选" lead="优先使用 JR Pass，必要时以出租车接驳。1 月 2 日新青森固定 19:32 发车。" />
+    <PageIntro title="交通备选" lead="优先使用 JR Pass，必要时以出租车接驳。1 月 2 日新青森固定 19:32 发车。" />
     <div className="practical-grid backup-grid">
       <section>
         <h2>五所川原 → 新青森</h2>
-        {returnOptions.map((option) => <article className="return-option" key={option.title}>
-          <div><h3>{option.title}</h3>{option.arrival && <strong>{option.arrival}<small>抵达新青森</small></strong>}</div>
-          <ul>{option.legs.map((leg) => <li key={leg}>{leg}</li>)}</ul><p>{option.detail}</p>
-          {option.url && <External href={option.url}>线路官网</External>}
-          {option.to && <External href={mapsDirection(option.to, option.from)}>Google Maps 路线</External>}
-        </article>)}
+        <Returns/>
       </section>
       <section>
         <h2>巴士、缆车与列车</h2>
@@ -134,7 +128,7 @@ export function Backup() {
 
 export function Sources() {
   return <div className="frame subpage">
-    <PageIntro english="TRAVEL REFERENCES" title="官方信息" />
+    <PageIntro title="官方信息" />
     <div className="source-grid">
       {sources.map(({ name, url, detail }) => <article key={url}>
         <h2><External href={url}>{name}</External></h2><p>{detail}</p>
@@ -151,7 +145,7 @@ const photoCredits = [
 
 export function Credits() {
   return <div className="frame subpage">
-    <PageIntro english="PHOTOGRAPHY" title="摄影来源" lead="摄影来自青森县官方旅游图库与 Wikimedia Commons。" />
+    <PageIntro title="摄影来源" lead="摄影来自青森县官方旅游图库与 Wikimedia Commons。" />
     <div className="credits-grid">
       {photoCredits.map(([id, name, source, artist, license, licenseUrl]) => <figure key={id}>
         <img src={photo(id)} alt={name} loading="lazy" /><figcaption>
@@ -161,4 +155,15 @@ export function Credits() {
       </figure>)}
     </div>
   </div>;
+}
+
+export function Returns() {
+  return <>
+        {returnOptions.map((option) => <article className="return-option" key={option.title}>
+          <div><h3>{option.title}</h3>{option.arrival && <strong>{option.arrival}<small>抵达新青森</small></strong>}</div>
+          <ul>{option.legs.map((leg) => <li key={leg}>{leg}</li>)}</ul><p>{option.detail}</p>
+          {option.url && <External href={option.url}>线路官网</External>}
+          {option.to && <External href={mapsDirection(option.to, option.from)}>Google Maps 路线</External>}
+        </article>)}
+  </>;
 }

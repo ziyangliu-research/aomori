@@ -1,132 +1,115 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, BedDouble, ChevronDown, MapPinned, TrainFront, Utensils, Camera } from 'lucide-react';
-import { days, eventExtras, guides, scenarios } from './itinerary.js';
-import { External, NavigateLink, mapsDirection, photo } from './shared.jsx';
+import React from 'react';
+import { ArrowUpRight, BedDouble, Camera, Check, ChevronRight, Map, Phone, TrainFront, Utensils } from 'lucide-react';
+import { days } from './itinerary.js';
+import { locations } from './locations.js';
+import { External, mapsDirection, NavigateLink, telephone } from './shared.jsx';
+import { Place, PositionControl, useTrip } from './context.jsx';
 import { Note } from './practical.jsx';
+import { progress, timeLabel } from './trip.js';
+import TripMap from './trip-map.jsx';
 
-const eventKinds = {
-  transport: ['交通', TrainFront],
-  visit: ['游览', Camera],
-  stay: ['住宿', BedDouble],
-  food: ['餐饮 / 休息', Utensils],
-};
-const railTimetable = 'https://timetables.jreast.co.jp/';
+const icons = { stay:BedDouble, transport:TrainFront, food:Utensils, visit:Camera };
+const eventLink = (day,index) => '#day-'+(day+1)+'-'+index;
 
-function Event({ event, dayIndex, index }) {
-  const { time, title, summary, kind, status = [], detail, from, to } = event;
-  const { url = event.url, price = event.price } = eventExtras[dayIndex + '-' + index] ?? {};
-  const [label, Icon] = eventKinds[kind];
-  const emphasis = status.includes('fixed');
-  return <details className={'timeline-event' + (emphasis ? ' timeline-fixed' : '')}>
-    <summary>
-      <span className="event-time">{time}</span>
-      <span className={'event-icon event-' + kind} aria-label={label}><Icon size={16} strokeWidth={1.7} aria-hidden="true" /></span>
-      <span className="event-info"><strong>{title}</strong><span>{summary}{price && <span className="event-price"> · {price}</span>}</span></span>
-      <ChevronDown className="disclosure-icon" size={17} aria-hidden="true" />
-    </summary>
-    <div className="event-detail">
-      <p>{detail}</p>
-      {(status.includes('pass') || status.includes('book')) &&
-        <p className="event-booking">{[status.includes('pass') && 'JR Pass', status.includes('book') && '已预约'].filter(Boolean).join(' · ')}</p>}
-      <div className="action-links">
-        {from && !to && <NavigateLink query={from} />}
-        {from && to && <>
-          <NavigateLink query={from}>出发地</NavigateLink>
-          <NavigateLink query={to}>到达地</NavigateLink>
-          <External href={mapsDirection(to, from)}>两地路线</External>
-        </>}
-        {url && <External href={url}>{kind === 'transport' ? '线路官网' : '景点 / 活动信息'}</External>}
-        {!url && kind === 'transport' && status.includes('pass') && <External href={railTimetable}>JR 时刻表</External>}
-      </div>
-    </div>
-  </details>;
+function BackupButton({ id }) {
+  const { open } = useTrip();
+  return id && <button className="text-link" onClick={()=>open({backup:id})}>备选</button>;
 }
 
-function DayTabs({ active }) {
-  return <nav className="day-tabs" aria-label="切换每日行程">
-    <div className="frame day-tab-inner">
-      {days.map((d, i) => <a href={'#day-' + (i + 1)} key={d.full} aria-current={active === i ? 'page' : undefined}>
-        <span>DAY 0{i + 1}</span><strong>{d.date}</strong><span className="day-tab-title">{d.title}</span>
-      </a>)}
+export function Now({ state }) {
+  const { select, open } = useTrip();
+  const { day, current, upcoming, manual, index, next, transport, remaining, departure, live } = state;
+  const target = next || current;
+  const destination = upcoming ? current.place : current.departure && current.end && !state.between ? current.end : target.place;
+  const boarding = transport && transport.place!==destination && transport.place!==current.place;
+  const backup = current.backup || transport?.backup;
+  return <section className="now">
+    <div className="row">
+      <a href={'#day-'+(day+1)}>{live?'今天':days[day].date} · {days[day].title} <ChevronRight size={15}/></a>
+      {manual && <button onClick={()=>select(day,null)}>{live?'跟随时间':'清除进度'}</button>}
     </div>
-  </nav>;
-}
-
-function Timeline({ day, dayIndex }) {
-  const [filter, setFilter] = useState('all');
-  const visible = day.events.map((event, index) => ({ event, index })).filter(({ event }) => filter === 'all' || event.kind === filter);
-  return <section className="timeline-block" aria-labelledby="timeline-heading">
-    <div className="timeline-heading"><h2 id="timeline-heading">当天时间轴</h2><span>日本时间</span></div>
-    <div className="filter-bar" aria-label="筛选行程">
-      {Object.entries({ all: ['全部'], ...eventKinds }).map(([id, [label]]) =>
-        <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}
+    <div className="current">
+      <small>{manual?'当前选择':upcoming?'即将出发':state.between?'上一项计划':'此时计划'}</small>
+      <a href={eventLink(day,index)}>{current.title}</a>
     </div>
-    <div className="timeline">
-      {visible.map(({ event, index }) => <Event key={index} event={event} index={index} dayIndex={dayIndex} />)}
+    {!upcoming && next && next!==transport && <p>下一项　<a href={eventLink(day,next.index)}>{next.time.split(' – ')[0]} {next.title}</a></p>}
+    {transport && <p className="vehicle"><TrainFront size={16}/>
+      <a href={eventLink(day,transport.index)}>
+        {next===transport?'下一班　':''}{transport.estimated?'计划 ':''}{departure ? timeLabel(departure) : transport.time} {transport===current && upcoming ? locations[transport.place].name : transport.title}
+        {live && remaining!==null && <b> · {remaining<0?'已过 '+(-remaining):'还有 '+remaining} 分钟</b>}
+      </a>
+    </p>}
+    <div className="action-links">
+      <NavigateLink query={locations[destination].query}>去{locations[destination].name}</NavigateLink>
+      {boarding && <Place id={transport.place}>乘车点 · {locations[transport.place].name}</Place>}
+      <BackupButton id={backup}/>
+      {transport?.backup && backup!==transport.backup && <button className="text-link" onClick={()=>open({backup:transport.backup})}>乘车备选</button>}
     </div>
+    {live && <PositionControl/>}
   </section>;
 }
 
-const highlights = {
-  2: { time: '23:50 → 00:30', title: '八甲田丸跨年', aside: '青森港 · 跨至元日', link: 'https://www.city.aomori.aomori.jp/bunka_sports_kankou/bunka_geijutsu/events/1009345.html' },
-  4: { time: '19:32 → 22:52', title: 'はやぶさ98号', aside: '新青森 → 东京', link: railTimetable },
-};
+function Timing({ time }) {
+  const [start, finish] = time.split(' – ');
+  return <div className={/^[^0-9]/.test(start)?'timing relative':'timing'}>
+    {start.split(' / ').map(value => {
+      const [label, qualifier] = value.split(' ');
+      return <strong key={value}>{label}{qualifier && <small>{qualifier}</small>}</strong>;
+    })}
+    {finish && <small>{finish}</small>}
+  </div>;
+}
 
-export default function DayPage({ dayIndex, image, imageAlt }) {
-  const day = days[dayIndex];
-  const guide = guides[dayIndex];
-  const featured = highlights[dayIndex];
-  const hasBackup = scenarios.some((scenario) => scenario.day === dayIndex);
-  const previous = days[dayIndex - 1];
-  const next = days[dayIndex + 1];
-  return <div className={'day-page day-theme-' + dayIndex}>
-    <DayTabs active={dayIndex} />
-    <div className="frame day-intro" key={day.full}>
-      <div className="day-intro-copy">
-        <div className="eyebrow">DAY 0{dayIndex + 1} / {day.date} · {day.week}</div>
-        <h1>{day.title}</h1>
-        <p>{guide.lead}</p>
-        <a className="text-link" href={'#map-' + (dayIndex + 1)}><MapPinned size={17} aria-hidden="true" /> 查看当天路线 <ArrowRight size={16} aria-hidden="true" /></a>
+function Line({ event, day, marked, focus }) {
+  const { select, open } = useTrip();
+  const { index, time, title, place, end, kind, summary, departure, backup, price, phone, explore, status, alternative } = event;
+  const Icon = icons[kind];
+  const destination = departure || kind==='visit' ? place : end || place;
+  const url = event.url || (!phone && (departure || kind==='visit' || kind==='stay') && locations[place].url);
+  const endpoints = kind==='transport' && end;
+  const route = endpoints && <><Place id={place}/>{event.via?.map(id=><React.Fragment key={id}> → <Place id={id}/></React.Fragment>)} → <Place id={end}/></>;
+  const named = !title.includes('→');
+  const taxi = title.startsWith("出租车");
+  return <article id={eventLink(day,index).slice(1)} className={'line'+(marked?' marked':'')+(focus?' focused':'')}>
+    <Timing time={time}/>
+    <div className="symbol"><Icon size={16}/></div>
+    <div className="entry">
+      <div className="line-title">{endpoints ? (named ? title : route) : <Place id={end||place}>{title}</Place>}</div>
+      {endpoints && named && <div className="endpoints">{route}</div>}
+      <p>{summary}{status?.includes('pass') && <span className="pass">JR Pass</span>}{price && <span className="price">{price}</span>}</p>
+      <div className="action-links">
+        <NavigateLink query={locations[destination].query}>{departure?'去乘车点':kind==='visit' && end?'去集合点':'导航'}</NavigateLink>
+        {taxi && <External href={mapsDirection(locations[end].query,locations[place].query)+'&travelmode=driving'}>路线</External>}
+        {url && <External href={url}>{url.includes('timetable')?'时刻表':'官网'}</External>}
+        {phone && <a href={telephone(phone)} className="text-link" aria-label={'电话 '+phone}><Phone size={15}/>电话</a>}
+        {backup && <BackupButton id={backup}/>}
+        {alternative && <Place id={alternative}>备选神社</Place>}
+        {explore && <button className="text-link" onClick={()=>open({near:explore,day,index})}>附近{kind==='food'?'美食':'探索'}</button>}
+        <button className="mark" aria-pressed={marked} onClick={()=>select(day,marked?null:index)}>{marked && <Check size={14}/>}{marked?'当前':'设为当前'}</button>
       </div>
-      <figure className={'day-intro-image image-' + image}><img src={photo(image)} alt={imageAlt} /><figcaption>{guide.place}</figcaption></figure>
     </div>
-    <div className="frame day-route-strip" aria-label="行程路线">
-      {day.route.map((stop, i) => <React.Fragment key={i}>{i > 0 && <ArrowRight size={14} aria-hidden="true" />}<span>{stop}</span></React.Fragment>)}
+  </article>;
+}
+
+export default function DayPage({ day, focus }) {
+  const { now, today, choices } = useTrip();
+  const state = progress(day,now,choices[day]);
+  const d = days[day];
+  return <div className="frame daily">
+    <div className="day-tabs">{days.map((item,i)=><a key={i} href={'#day-'+(i+1)} aria-current={i===day?'page':undefined}>
+      <small>{today===i?'今天':'Day '+(i+1)}</small>{item.date}
+    </a>)}</div>
+    <div className="spread">
+      <section>
+        <div className="heading"><h1>{d.title} <small>{d.week}</small></h1>
+          <External className="weather" href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=020000">天气</External>
+          <a href={'#map-'+(day+1)} className="text-link"><Map size={16}/>当日地图</a></div>
+        {(state.live || state.manual) && <Now state={state}/>}
+        {d.events.map((event,index)=><Line key={index} day={day} event={{...event,index}} marked={choices[day]===index} focus={focus===index}/>)}
+        <Note id={'day'+day} label="当天备注"/>
+        {day<4 && <a className="text-link following" href={'#day-'+(day+2)}>{days[day+1].date}　{days[day+1].title} <ArrowUpRight size={17}/></a>}
+      </section>
+      <aside className="rail day-map"><TripMap compact initialDay={day}/></aside>
     </div>
-    {featured && <div className="frame"><div className="featured-time">
-      <strong>{featured.time}</strong><span>{featured.title}<small>{featured.aside}</small></span>
-      <External href={featured.link}>{dayIndex === 2 ? '活动公告' : 'JR 时刻表'}</External>
-    </div></div>}
-    <div className="frame day-content">
-      <Timeline key={day.full} day={day} dayIndex={dayIndex} />
-      <aside className="day-aside">
-        <article className="day-guide">
-          <img src={photo(guide.feature.image)} alt={guide.feature.imageAlt} loading="lazy" decoding="async" />
-          <h2>{guide.feature.title}</h2>
-          <p>{guide.feature.text}</p>
-          <External href={guide.feature.url}>进一步了解</External>
-        </article>
-        <section className="day-optional">
-          <h2>{['沿途选购', '出发前', '山顶摄影', '顺路可看', '鸟居摄影'][dayIndex]}</h2>
-          <p>{guide.suggestion}</p>
-        </section>
-        <section className="day-stay">
-          <BedDouble size={20} aria-hidden="true" /><div><h2>{dayIndex === 4 ? '抵达' : '当晚住宿'}</h2><p>{day.hotel}</p>
-          <NavigateLink query={day.hotelMap} /></div>
-        </section>
-        <details className="plain-details">
-          <summary>地点导航 <ChevronDown size={16} aria-hidden="true" /></summary>
-          <div className="point-links">
-            {day.places.map(([name, query]) => <NavigateLink query={query} key={query}>{name}</NavigateLink>)}
-          </div>
-        </details>
-        {hasBackup && <a className="text-link day-backup" href="#backup">查看交通与天气备选 <ArrowRight size={17} aria-hidden="true" /></a>}
-        <Note id={'day' + dayIndex} label="当天备注" />
-      </aside>
-    </div>
-    <nav className="frame day-pagination" aria-label="相邻行程">
-      <a href={previous ? '#day-' + dayIndex : '#overview'}><ArrowLeft size={18} aria-hidden="true" /><span>{previous ? previous.date + ' · ' + previous.title : '旅行总览'}</span></a>
-      <a href={next ? '#day-' + (dayIndex + 2) : '#backup'}><span>{next ? next.date + ' · ' + next.title : '交通备选'}</span><ArrowRight size={18} aria-hidden="true" /></a>
-    </nav>
   </div>;
 }

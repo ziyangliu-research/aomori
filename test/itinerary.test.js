@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appleLand, days, guides, stays, returnOptions, scenarios, tasks, sources } from '../src/itinerary.js';
+import { appleLand, days, stays, returnOptions, scenarios, tasks, sources } from '../src/itinerary.js';
 import { dayRoutes, locations, routeLine } from '../src/locations.js';
 
 test('the five fixed Japan dates and trip segments are present', () => {
@@ -8,13 +8,13 @@ test('the five fixed Japan dates and trip segments are present', () => {
   assert.deepEqual(days.map(({ events }) => events.length), [9, 6, 9, 13, 14]);
   assert.match(days[0].events[0].time, /07:56.*11:11/);
   assert.equal(days[1].events.find((event) => event.summary.includes('Plan002')).time, '12:30 – 17:35');
-  assert.equal(days[2].events.find((event) => event.title.includes('カウントダウン')).time, '23:50 – 00:30');
+  assert.equal(days[2].events.find((event) => event.title.includes('八甲田丸跨年')).time, '23:50 – 00:30');
   const lastDay = days[4].events;
   assert.ok(lastDay.find((event) => event.title.includes('市浦庁舎')).status.includes('pending'));
   assert.equal(lastDay.filter((event) => event.title.startsWith('出租车')).length, 2);
   assert.equal(lastDay.at(-1).time, '19:32 – 22:52');
   assert.equal(lastDay.at(-1).title, 'はやぶさ98号');
-  assert.equal(guides.length, 5);
+  assert.ok(days.every(d => d.highlights.every(id => locations[id])));
   assert.deepEqual(stays.map((stay) => stay.nights), ['3 晚', '1 晚']);
 });
 
@@ -35,7 +35,7 @@ test('maps, connections, and official sources remain linked to itinerary dates',
 test('New Year’s Day starts at Apple Land and reaches the swans before closing', () => {
   const visits = days[3].events.filter(({ kind }) => kind === 'visit');
   assert.deepEqual(visits.map(({ title }) => title), [
-    appleLand.name, '弘前城、弘前公园', '白鳥ふれあい広場', '冬に咲くさくらライトアップ',
+    appleLand.name, '弘前城、弘前公园', '白鳥ふれあい広場', '弘前公园冬樱点灯',
   ]);
   assert.deepEqual(visits.map(({ time }) => time), ['10:00 – 11:15', '12:30 – 13:30', '14:40 – 15:35', '16:30 – 18:00']);
   assert.deepEqual(dayRoutes[3].filter((stop) => ['appleLand', 'castle', 'swans', 'blossoms'].includes(stop)), [
