@@ -27,7 +27,7 @@ function writeSaved(section, key, value) {
 export function Note({ id, label = '旅行备注' }) {
   const [value, setValue] = useState(() => readSaved().notes?.[id] ?? '');
   return <label className="note-control"><span>{label}</span>
-    <textarea value={value} rows={4} placeholder="写下想记住的地点或安排" onChange={(event) => {
+    <textarea name={id} autoComplete="off" value={value} rows={4} placeholder="写下想记住的地点或安排…" onChange={(event) => {
       setValue(event.target.value);
       writeSaved('notes', id, event.target.value);
     }} />
@@ -66,7 +66,7 @@ export function Prep() {
         <h2 id="check-title">待办与复核</h2>
         <ul className="checklist">
           {tasks.map((task) => <li key={task.id}>
-            <label><input type="checkbox" checked={Boolean(checklist[task.id])} onChange={(e) => check(task.id, e.target.checked)} />
+            <label><input name={task.id} type="checkbox" checked={Boolean(checklist[task.id])} onChange={(e) => check(task.id, e.target.checked)} />
               <span><strong>{task.title}</strong><small>{task.detail}</small></span>
             </label>
           </li>)}
@@ -148,7 +148,7 @@ export function Credits() {
     <PageIntro title="摄影来源" lead="摄影来自青森县官方旅游图库与 Wikimedia Commons。" />
     <div className="credits-grid">
       {photoCredits.map(([id, name, source, artist, license, licenseUrl]) => <figure key={id}>
-        <img src={photo(id)} alt={name} loading="lazy" /><figcaption>
+        <img width="360" height="230" src={photo(id)} alt={name} loading="lazy" /><figcaption>
           <External href={typeof source === 'number' ? 'https://aomori-tourism.com/photos/detail_' + source + '.html' : source}>{name}</External>
           {artist && <p>{artist} · {licenseUrl ? <External href={licenseUrl}>{license}</External> : license} · 裁切与尺寸调整</p>}
         </figcaption>

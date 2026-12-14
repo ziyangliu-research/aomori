@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { canAnimate } from './motion.js';
 import L from 'leaflet';
-import { ArrowRight, LocateFixed, MapPin } from 'lucide-react';
+import { ArrowRight, Maximize, MapPin, ChevronRight } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import { dayRoutes, locations, routeColors, routeLine } from './locations.js';
 import coast from './japan-coast.json';
@@ -15,15 +16,22 @@ const journeys = new Set(['tokyo', 'ueno']);
 const amenities = Object.keys(locations).filter(id=>locations[id].kind==='amenity');
 const focusForDay = ['harbor', 'oirase', 'hakkoda', 'appleLand', 'torii'];
 
-function fit(map, area, maxZoom = 13) {
-  map.fitBounds(area, { padding: [28, 28], animate: false, maxZoom });
+function fit(map, area, maxZoom = 13, transition = true) {
+  const options = { padding: [32, 46], maxZoom, duration:.32 };
+  if (transition && canAnimate()) map.stop().flyToBounds(area, options);
+  else map.fitBounds(area, {...options, animate:false});
+}
+
+function center(map, coords, zoom) {
+  if (canAnimate()) map.stop().flyTo(coords, zoom, {duration:.32});
+  else map.setView(coords,zoom,{animate:false});
 }
 
 function pointIcon(location, active) {
   return L.divIcon({
     html: '<span></span>', // The location label is set through Leaflet's title and tooltip APIs.
     className: 'route-pin pin-' + location.kind + (active ? ' pin-active' : ''),
-    iconSize: [25, 25], iconAnchor: [12, 12], tooltipAnchor: [0, -12],
+    iconSize: [32, 32], iconAnchor: [16, 16], tooltipAnchor: [0, -14],
   });
 }
 
@@ -31,6 +39,8 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
   const { gps, open, manualArea, active } = useTrip();
   const host = useRef(null);
   const map = useRef(null);
+  const mounted = useRef(false);
+  const [tileStatus,setTileStatus] = useState('');
   const markers = useRef(new Map());
   const [day, setDay] = useState(initialDay);
   const planned = initialDay===active?.day && dayRoutes[initialDay]?.includes(active.anchor);
@@ -42,6 +52,8 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
 
   useEffect(() => {
     const instance = L.map(host.current, {
+      dragging: !(compact || single) || !matchMedia('(pointer:coarse)').matches,
+      zoomAnimation: canAnimate(), fadeAnimation: canAnimate(), markerZoomAnimation: canAnimate(),
       scrollWheelZoom: false, zoomControl: false, minZoom: 5, maxZoom: 17, zoomSnap: 0.5,
       maxBounds: [[33, 135.6], [43.6, 144.8]], maxBoundsViscosity: 0.85,
     });
@@ -52,10 +64,22 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
     L.geoJSON(coast, { interactive: false, style: { color: '#bac6bb', fillColor: '#e8ebe0', fillOpacity: 1, weight: 1 } }).addTo(instance);
     instance.createPane('gsi');
     instance.getPane('gsi').style.zIndex = '420';
-    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
       pane: 'gsi', maxNativeZoom: 17, minNativeZoom: 5,
       bounds: [[34, 136.6], [43.2, 144.0]], noWrap: true,
+    });
+    let timer;
+    let failed = false;
+    const retry = ()=>tiles.redraw();
+    tiles.on('loading',()=>{
+      failed = false;
+      clearTimeout(timer);
+      timer = setTimeout(()=>setTileStatus('正在加载底图…'),1500);
+    }).on('tileerror',()=>{failed=true;}).on('load',()=>{
+      clearTimeout(timer);
+      setTileStatus(failed ? '底图不完整' : '');
     }).addTo(instance);
+    window.addEventListener('online',retry);
     instance.createPane('routes');
     instance.getPane('routes').style.zIndex = '430';
 
@@ -65,6 +89,8 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
     });
     resize.observe(host.current);
     return () => {
+      clearTimeout(timer);
+      window.removeEventListener('online',retry);
       resize.disconnect();
       instance.remove();
     };
@@ -87,13 +113,21 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
       const loc = locations[stop];
       const marker = L.marker([loc.lat, loc.lng], { icon: pointIcon(loc, false), title: loc.name, alt: loc.name }).addTo(layer);
       marker.getElement()?.setAttribute('aria-label', loc.name);
-      marker.bindTooltip(loc.name, { direction: 'top', opacity: 1 }).on('click', () => { if (!single) { setSelected(stop); open({place:stop}); } });
+      marker.bindTooltip(loc.name, { direction: 'top', opacity: 1 }).on('click', () => {
+        if (single) return;
+        setSelected(stop);
+        instance.panInside(marker.getLatLng(),{padding:[70,80],animate:canAnimate(),duration:.23});
+        open({place:stop});
+      });
       dots.set(stop, marker);
     }
     markers.current = dots;
     const local = stops.filter((stop) => !journeys.has(stop)).map((stop) => [locations[stop].lat, locations[stop].lng]);
     if (single) instance.setView([locations[single].lat, locations[single].lng], 15);
-    else fit(instance, day === null ? regionalArea : L.latLngBounds(local), 13);
+    else if (!mounted.current && journeys.has(selected)) {
+      instance.setView([location.lat,location.lng],13,{animate:false});
+    } else fit(instance, day === null ? regionalArea : L.latLngBounds(local), 13, mounted.current);
+    mounted.current = true;
     return () => layer.remove();
   }, [day, single, open]);
 
@@ -106,10 +140,7 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
       if (id === selected) marker.openTooltip();
       else marker.closeTooltip();
     }
-    if (!map.current.getBounds().contains([location.lat, location.lng]) && !single) {
-      map.current.panTo([location.lat, location.lng], { animate: false });
-    }
-  }, [selected, day, location]);
+  }, [selected, day]);
 
   useEffect(() => {
     const instance = map.current;
@@ -120,7 +151,7 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
       pane: 'routes', radius: 13, color:'#136dca', weight:3, fillColor:'#187bdd', fillOpacity:0.3,
     }).bindTooltip(manualArea ? '手选位置' : '当前位置').addTo(instance);
     if (!single && !compact && instance.options.maxBounds.contains(coords)) {
-      instance.setView(coords, 15, {animate:false});
+      center(instance,coords,15);
       if (!map.current.getBounds().contains(markers.current.get(selected)?.getLatLng() || coords)) indicator.openTooltip();
     }
     return () => indicator.remove();
@@ -149,24 +180,29 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
     fit(map.current, L.latLngBounds(coords), 11);
   }
 
-  if (single) return <div className="map-canvas single-map" ref={host} role="region" aria-label={location.name+'地图'}/>;
+  const canvas = <div className="map-surface">
+    <div className={'map-canvas'+(single?' single-map':'')} ref={host} role="region"
+      aria-label={single?location.name+'地图':'可缩放的青森旅行地图'} />
+    {tileStatus && <span className="tile-state" role="status">{tileStatus}</span>}
+  </div>;
+  if (single) return canvas;
   return <div className={'trip-map'  + (compact ? ' compact-map' : '')}>
     {!compact && <div className="heading"><h1>路线地图</h1><PositionControl/></div>}
     <div className="map-toolbar">
-      <div className="map-dates" aria-label="地图日期">
+      <div className="map-dates" role="group" aria-label="地图日期">
         {dayChoices.map(({ value, label }) => <button type="button" key={label} aria-pressed={day === value} onClick={() => changeDay(value)}>
           {label}
         </button>)}
       </div>
-      {!compact && <button className="map-reset" type="button" onClick={showAll}><LocateFixed size={16} aria-hidden="true" />{day === null || day === 0 || day === 4 ? '查看全段' : '回到路线'}</button>}
+      {!compact && <button className="map-reset" type="button" onClick={showAll}><Maximize size={15} aria-hidden="true" />{day === null || day === 0 || day === 4 ? '查看全段' : '回到路线'}</button>}
     </div>
     <div className="map-body">
-      <div className="map-canvas" ref={host} role="region" aria-label="可缩放的青森旅行地图" />
+      {canvas}
       <aside className="map-selection" aria-live="polite">
-        {location.image ? <img src={photo(location.image)} alt={location.name} /> :
+        {location.image ? <img src={photo(location.image)} width="300" height="195" alt="" key={selected} /> :
           <div className="map-point-symbol"><MapPin size={27} strokeWidth={1.4} aria-hidden="true" /></div>}
         <div className="map-location-text">
-          <h2><Place id={selected}/></h2>
+          <h2 key={selected}><Place id={selected}>{location.name}<ChevronRight size={16}/></Place></h2>
           <NavigateLink query={location.query} />
           <div className="map-day-links">
             {activeDays.map((i) => <a className="text-link" key={i} href={'#day-' + (i + 1) + '-' + Math.max(0,stopForPlace(i,selected))}>
@@ -177,7 +213,7 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
             <select aria-label="切换地点" value="" onChange={(event) => {
               const id = event.target.value;
               setSelected(id);
-              map.current.setView([locations[id].lat, locations[id].lng], 15, {animate:false});
+              center(map.current,[locations[id].lat,locations[id].lng],15);
             }}>
               <option value="" disabled>切换地点</option>
               {stops.map((stop) => <option key={stop} value={stop}>{locations[stop].name}</option>)}
@@ -189,6 +225,6 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
         </div>
       </aside>
     </div>
-    <div className="map-legend"><span />{compact ? <Place id={selected}>查看地点详情</Place> : day === null ? '青森地区 · 缩放至全段可查看东京接驳' : '点击地点查看导航与行程'}<span className="map-line-info">虚线连接行程各站</span></div>
+    <div className="map-legend"><span aria-hidden="true"/>虚线连接行程各站</div>
   </div>;
 }

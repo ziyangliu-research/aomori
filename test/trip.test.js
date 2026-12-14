@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { days, scenarios } from '../src/itinerary.js';
 import { locations } from '../src/locations.js';
-import { schedules, progress, tripDay, timeLabel, nearest } from '../src/trip.js';
+import { schedules, progress, timelinePosition, departureClock, tripDay, timeLabel, nearest } from '../src/trip.js';
 
 const at = (day,time) => Date.parse(days[day].full+'T'+time+':00+09:00');
 test('all events share valid places, navigable endpoints and backup references',()=>{
@@ -62,4 +62,21 @@ test('the final connection still has forty minutes at 18:52',()=>{
   assert.equal(nearest(locations.shinAomori),'shinAomori');
   assert.equal(p.remaining,40);
   assert.equal(p.transport.title,'はやぶさ98号');
+});
+
+test('clock marker follows the Japanese timetable across gaps, midnight and untimed transfers',()=>{
+  assert.equal(timelinePosition(4,at(4,'07:44')),null);
+  assert.equal(timelinePosition(3,at(3,'00:15')),null);
+  assert.deepEqual(timelinePosition(2,at(3,'00:10')), {index:7,fraction:0.5});
+  assert.deepEqual(timelinePosition(3,at(3,'09:30')), {index:1,fraction:0});
+  assert.deepEqual(timelinePosition(4,at(4,'08:48')), {index:1,fraction:0});
+  assert.deepEqual(timelinePosition(4,at(4,'23:30')), {index:13,fraction:1});
+  assert.equal(timelinePosition(4,at(4,'08:26')).fraction,41/63);
+});
+
+test('countdown rounds to the next second without rolling over at one hour',()=>{
+  const departure = at(4,'19:32');
+  assert.equal(departureClock(departure,at(4,'18:32')), '01:00:00');
+  assert.equal(departureClock(departure,departure-1), '00:01');
+  assert.equal(departureClock(departure,departure+1), '00:00');
 });

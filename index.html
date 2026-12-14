@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f5ef" />
+    <meta name="theme-color" content="#f9fafb" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="preload" href="./media/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./media/sans.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Resolve before first paint, including offline launches.
+      let mode = 'system';
+      try { mode = localStorage.getItem('aomori-theme') } catch {}
+      if (!['dark', 'light'].includes(mode)) mode = 'system';
+      document.documentElement.dataset.mode = mode;
+      document.documentElement.dataset.theme = mode === 'system'
+        ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    </script>
     <meta name="description" content="2026 年末青森五日旅行攻略。青森港、奥入濑冰瀑、八甲田跨年、弘前冬樱与津轻暖炉列车。" />
     <meta property="og:title" content="青森冬行 · 雪国跨年" />
     <meta property="og:description" content="2026.12.29 — 2027.01.02。五天四晚，沿津轻与陆奥湾迎接新年。" />

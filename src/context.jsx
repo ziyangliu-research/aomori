@@ -18,11 +18,19 @@ export function TripProvider({ children }) {
     catch { return {}; }
   });
   useEffect(() => {
-    const refresh = () => setNow(Date.now());
-    const timer = setInterval(refresh, 15000);
+    let timer;
+    const refresh = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const ms = Date.now();
+      setNow(ms);
+      // Update on minute boundaries and just after a scheduled departure.
+      timer = setTimeout(refresh, ms%60000 < 1000 ? 1000-ms%60000 : 60000-ms%60000);
+    };
+    refresh();
     document.addEventListener('visibilitychange',refresh);
     return () => {
-      clearInterval(timer);
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange',refresh);
     };
   }, []);
@@ -63,12 +71,12 @@ export function PositionControl({ options, selection, onSelect, autoLabel }) {
   const change = onSelect || setArea;
   const far = gps && !manualArea && distance(gps,locations[id]) > 3000;
   return <div className="position-controls">
-    <button className="locate" onClick={()=>locate(()=>onSelect?.(''))} disabled={geo === '定位中…'}><LocateFixed size={16}/> {gps ? '更新位置' : '定位'}</button>
+    <button className="locate" aria-busy={geo==='定位中…'} onClick={()=>locate(()=>onSelect?.(''))} disabled={geo === '定位中…'}><LocateFixed size={16}/> {geo==='定位中…' ? '定位中…' : gps ? '更新位置' : '定位'}</button>
     <select aria-label="手选所在区域" value={value} onChange={e => change(e.target.value)}>
       <option value="">{value ? '跟随定位或日程' : autoLabel || (far ? '行程区域外' : (gps ? '附近 · ' : '') + locations[id].name)}</option>
       {(options ? Object.keys(options) : areas).map(key => <option key={key} value={key}>{options?.[key] || locations[key].name}</option>)}
     </select>
-    {geo && <small role="status">{geo}</small>}
+    {geo && geo!=='定位中…' && <small role="status">{geo}</small>}
   </div>;
 }
 

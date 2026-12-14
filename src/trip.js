@@ -74,3 +74,23 @@ export function distance(a, b) {
 export function nearest(position) {
   return areas.reduce((best,id) => distance(position,locations[id]) < distance(position,locations[best]) ? id : best);
 }
+
+// Position on the planned time axis, independent of the traveler's manual choice.
+// Leave unscheduled stops un-timed, including the morning transfers on January 1.
+export function timelinePosition(day, now) {
+  if (day !== tripDay(now)) return null;
+  const list = schedules[day];
+  const index = list.findLastIndex(e => e.start != null && e.start <= now);
+  if (index < 0) return null;
+  const { start, endTime } = list[index];
+  const until = list[index+1]?.start ?? endTime;
+  const fraction = until > start ? Math.min(1, (now-start)/(until-start)) : 0;
+  return { index, fraction };
+}
+
+export function departureClock(departure, now) {
+  const seconds = Math.ceil(Math.max(0,departure-now)/1000);
+  const hours = Math.floor(seconds/3600);
+  return [...(hours ? [hours] : []), Math.floor(seconds/60)%60, seconds%60]
+    .map(value=>String(value).padStart(2,'0')).join(':');
+}

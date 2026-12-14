@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { canAnimate, drawerEase, easeOut } from './motion.js';
 import { ArrowRight, Phone, X } from 'lucide-react';
 import { useTrip } from './context.jsx';
 import { locations } from './locations.js';
@@ -57,7 +58,7 @@ function Details({ id, date }) {
   });
   return <>
     {place.kind==='food' ? <RestaurantDetails item={place} date={date}/> : <>
-      {place.image && <img className="detail-photo" src={photo(place.image)} alt={place.name}/>}
+      {place.image && <img className="detail-photo" width="650" height="310" src={photo(place.image)} alt={place.name}/>}
       {place.query!==place.name && <small lang="ja">{place.query}</small>}
       <p>{place.text}</p>
       {place.hours && <p className="hours">{place.hours}</p>}
@@ -82,16 +83,68 @@ function Panel({ panel }) {
   const ref = useRef();
   const scenario = scenarios.find(s=>s.id===panel.backup);
   const title = panel.place ? locations[panel.place].name : scenario?.title || '五所川原 → 新青森';
+  const drag = useRef(null);
+  const closing = useRef(false);
   useLayoutEffect(()=>{
     const dialog = ref.current;
+    const previous = document.activeElement;
+    const overflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
     dialog.showModal();
-    document.body.style.overflow='hidden';
-    return ()=>{dialog.close(); document.body.style.overflow='';};
+    return ()=>{
+      dialog.close();
+      document.documentElement.style.overflow=overflow;
+      previous?.focus({preventScroll:true});
+    };
   },[]);
-  return <dialog ref={ref} onCancel={()=>open(null)} onClick={e=>{if(e.target===ref.current) open(null);}} aria-labelledby="panel-title">
-    <div className="sheet-heading">
+
+  function dismiss() {
+    if (closing.current) return;
+    if (!canAnimate()) return open(null);
+    closing.current = true;
+    const dialog = ref.current;
+    const mobile = matchMedia('(max-width:720px)').matches;
+    const exit = dialog.animate([
+      {transform:getComputedStyle(dialog).transform,opacity:1},
+      {transform:mobile?'translateY(100%)':'translateY(6px) scale(.985)',opacity:mobile?1:0}
+    ],{duration:mobile?185:125,easing:drawerEase,fill:'forwards'});
+    dialog.classList.add('closing');
+    exit.onfinish=()=>open(null);
+  }
+
+  function begin(e) {
+    if (closing.current || !e.isPrimary || e.button!==0 || e.target.closest('button') || !matchMedia('(max-width:720px)').matches) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const dialog = ref.current;
+    const y = new DOMMatrix(getComputedStyle(dialog).transform).m42;
+    dialog.getAnimations().forEach(a=>a.cancel());
+    drag.current={id:e.pointerId,origin:e.clientY-y,start:e.timeStamp,height:dialog.offsetHeight};
+  }
+  function move(e) {
+    const d = drag.current;
+    if (!d || d.id!==e.pointerId) return;
+    const offset = Math.max(0,e.clientY-d.origin);
+    ref.current.style.transform='translateY('+offset+'px)';
+  }
+  function release(e) {
+    const d = drag.current;
+    if (!d || d.id!==e.pointerId) return;
+    drag.current=null;
+    const y = e.clientY-d.origin;
+    const speed = y/Math.max(1,e.timeStamp-d.start);
+    if (e.type==='pointerup' && (y>d.height*.28 || (y>35 && speed>.65))) return dismiss();
+    const dialog = ref.current;
+    const from = dialog.style.transform;
+    dialog.style.transform='';
+    if (from && canAnimate()) dialog.animate([{transform:from},{transform:'translateY(0)'}],{duration:200,easing:easeOut});
+  }
+
+  return <dialog ref={ref} onCancel={e=>{e.preventDefault();dismiss();}}
+    onClick={e=>{if(e.target===ref.current) dismiss();}} aria-labelledby="panel-title">
+    <div className="sheet-heading" onPointerDown={begin} onPointerMove={move}
+      onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
       <h2 id="panel-title">{title}</h2>
-      <button onClick={()=>open(null)} aria-label="关闭"><X size={21}/></button>
+      <button onClick={dismiss} aria-label="关闭"><X size={21}/></button>
     </div>
     <div className="sheet-body">
       {panel.place && <Details id={panel.place} date={panel.date}/>}

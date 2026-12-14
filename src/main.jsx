@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, BedDouble, CalendarDays, ChevronRight, Clock3, Ellipsis, Map, Utensils } from 'lucide-react';
+import { ArrowUpRight, BedDouble, CalendarDays, ChevronRight, Clock3, Ellipsis, Map as MapIcon, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
 import { Brand, photo } from './shared.jsx';
 import { TripProvider, Place, useTrip } from './context.jsx';
@@ -10,10 +10,11 @@ import { Sheet } from './sheet.jsx';
 import FoodPage from './food.jsx';
 import TripMap from './trip-map.jsx';
 import { Backup, Credits, Prep, Sources } from './practical.jsx';
+import { Appearance } from './appearance.jsx';
 import './styles.css';
 
 const auxiliary = { prep: ['预约与待办', Prep], backup: ['交通备选', Backup], sources: ['官方资料', Sources], credits: ['摄影来源', Credits] };
-const nav = [['overview','行程',CalendarDays], ['map','地图',Map], ['food','美食',Utensils], ['prep','更多',Ellipsis]];
+const nav = [['overview','行程',CalendarDays], ['map','地图',MapIcon], ['food','美食',Utensils], ['prep','更多',Ellipsis]];
 
 function Header({ section }) {
   const { now } = useTrip();
@@ -22,10 +23,10 @@ function Header({ section }) {
       <Brand />
       <nav aria-label="主导航">
         {nav.map(([id,label,Icon]) => <a key={id} href={'#'+id} aria-current={section===id ? 'page' : undefined}>
-          <Icon size={18} strokeWidth={1.7}/>{label}
+          <Icon size={19} strokeWidth={1.8}/>{label}
         </a>)}
       </nav>
-      <div className="clock"><Clock3 size={15}/>日本时间 <strong>{timeLabel(now)}</strong></div>
+      <div className="clock"><Clock3 size={15}/><span>日本时间</span><strong>{timeLabel(now)}</strong><Appearance/></div>
     </div>
   </header>;
 }
@@ -35,7 +36,7 @@ function Overview() {
   return <>
     {!active && <div className="banner">
       <picture><source media="(max-width:640px)" srcSet={photo('hero-small')} />
-        <img src={photo('hero')} fetchPriority="high" alt="八甲田山坡上的树冰群" /></picture>
+        <img src={photo('hero')} width="1600" height="400" fetchPriority="high" alt="八甲田山坡上的树冰群" /></picture>
       <div className="frame">
         <h1>青森，雪国跨年</h1>
         <p>2026.12.29 — 2027.01.02 <span>4 人 · 5 天 4 晚</span></p>
@@ -45,15 +46,16 @@ function Overview() {
     <div className="frame spread" id="itinerary">
       <section>
         {active && <Now state={active}/>}
+        {active && <h1 className="sr-only">青森冬行</h1>}
         <div className="heading"><h2>五日行程</h2><a href="#backup" className="text-link">交通备选 <ArrowUpRight size={16}/></a></div>
         {days.map((d,i) => <article className={'chapter'+(today===i?' today':'')} key={d.full}>
-          <img src={photo(d.image)} alt=""/>
+          <img src={photo(d.image)} width="160" height="125" loading={i>1?"lazy":"eager"} alt=""/>
           <div>
             <a href={'#day-'+(i+1)} className="chapter-link">
               <div className="date">{today===i?'今天 · ':''}{d.date}　{d.week}</div>
               <h3>{d.title}<ChevronRight size={20}/></h3>
             </a>
-            <p>{d.keyTimes}</p>
+            <p>{d.keyTimes.split(/(\d{2}:\d{2})/).map((part,k)=>k%2 ? <b key={k}>{part}</b> : part)}</p>
             <div className="stops">{d.highlights.map(key => <Place id={key} key={key}/>)}</div>
             {d.stay && <div className="stay"><BedDouble size={15}/><Place id={d.stay}/></div>}
           </div>
@@ -80,19 +82,31 @@ function App() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, [open]);
-  useEffect(() => {
+  const offsets = useRef(new Map());
+  const diningViews = useRef(new Map());
+  const route = hash || 'overview';
+  useLayoutEffect(() => {
     document.title = title+' · 青森冬行';
-    const target = document.getElementById(hash);
+    const target = /^day-[1-5]-\d+$/.test(route) && document.getElementById(route);
     if (target) target.scrollIntoView({ block: 'start', behavior:'instant' });
-    else window.scrollTo({top:0,behavior:'instant'});
-  }, [hash,title]);
+    else window.scrollTo({top:offsets.current.get(route) || 0,behavior:'instant'});
+    const remember = () => {
+      if ((location.hash.slice(1) || 'overview')===route) offsets.current.set(route,scrollY);
+    };
+    window.addEventListener('scroll',remember,{passive:true});
+    return ()=>window.removeEventListener('scroll',remember);
+  }, [route,title]);
   const mapDay = day ?? active?.day ?? null;
   return <>
+    <a className="skip" href="#main-content" onClick={e=>{
+      e.preventDefault();
+      document.getElementById('main-content').focus();
+    }}>跳至内容</a>
     <Header section={section}/>
-    <main id="main-content">
+    <main id="main-content" tabIndex={-1} key={route}>
       {section==='overview' && (page==='day' && day!==null ? <DayPage day={day} key={day} focus={Number(stop)}/> : <Overview/>)}
       {page==='map' && <div className="frame map-page"><TripMap key={mapDay} initialDay={mapDay}/></div>}
-      {page==='food' && <FoodPage key={hash} day={day} stop={stop}/>}
+      {page==='food' && <FoodPage views={diningViews.current} route={route} day={day} stop={stop}/>}
       {more && <><div className="frame subnav">{Object.entries(auxiliary).map(([id,[label]]) =>
         <a key={id} href={'#'+id} aria-current={id===page?'page':undefined}>{label}</a>)}</div><Aux/></>}
     </main>
