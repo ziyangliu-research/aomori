@@ -1,6 +1,14 @@
 # 青森冬行
 
-2026 年 12 月 29 日至 2027 年 1 月 2 日的青森旅行攻略。React、Vite 与 Leaflet 构建，静态托管，无需密钥、登录或后端。
+2026 年 12 月 29 日至 2027 年 1 月 2 日的青森旅行攻略。React、Vite、MapLibre GL JS 与 Leaflet 构建，静态托管，无需密钥、登录或后端。
+
+## 实验版 experimental-v2
+
+稳定快照为 `v1.0-stable`。实验分支独立预览，正式 GitHub Pages 仍从 `main` 发布。不要从实验分支手动运行正式部署工作流。
+
+- 选择一天，拖动时间轴或点击节点，地图跟随地点或交通区间。点「全天」看完整时间表。「设为当前」单独记录实际进度，浏览不会更改它。手机上可上下拖动面板顶部，或用箭头切换高度。
+- 地图可全屏、切换轻量模式及开启三维地形。美食地图编号对应当前排序。连线表示计划顺序，实际路线使用导航链接。
+- `src/journey.jsx` 管理视图联动，`src/atlas.jsx` 管理地图生命周期，`src/geography.js` 计算路线和镜头范围，`src/journey.css` 定义面板布局。离线启动、省流量模式或 WebGL 不可用时使用 Leaflet。
 
 ## 本地开发
 
@@ -46,7 +54,7 @@ npm run preview
 
 - 摄影清单和原图链接见网站 [摄影来源](#摄影来源维护)。Amazing AOMORI 青森县官方旅游图库允许用于推广青森旅游的网站，条款见各原图详情。保留作者权利。照片以 WebP 优化。
 - 首页八甲田树冰照片由 [Raita Futo](https://commons.wikimedia.org/wiki/File:Hakkoda_snow_monsters_(51885476927).jpg) 拍摄，采用 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)，已调整尺寸并在网站中裁切。雪中弘前城照片由 [Saalhaj](https://commons.wikimedia.org/wiki/File:Hirosaki-castle-winter.JPG) 提供，为公有领域。
-- 底图来自日本国土地理院，离线海岸线取自公有领域的 Natural Earth 1:10m 国界数据。字体为 Noto CJK 简体中文子集和 [Inter](https://rsms.me/inter/) 拉丁字符可变字重版（@fontsource-variable/inter 5.2.5），随带 SIL Open Font License。
+- 底图来自[日本国土地理院](https://maps.gsi.go.jp/development/ichiran.html)，区域采用 experimental_bvmap 矢量数据，街道采用 pale 栅格地图。青森周边地形由 dem 标高瓦片加工为 Terrarium PNG（z8–9，缺失值按 0 米处理，三维显示高度放大 1.55 倍）。可使用 `node scripts/elevation.mjs` 重新生成。离线海岸线取自公有领域的 Natural Earth 1:10m 国界数据。字体为 Noto CJK 简体中文子集和 [Inter](https://rsms.me/inter/) 拉丁字符可变字重版（@fontsource-variable/inter 5.2.5），随带 SIL Open Font License。
 
 ### 摄影来源维护
 

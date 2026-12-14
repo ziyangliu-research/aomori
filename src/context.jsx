@@ -48,9 +48,10 @@ export function TripProvider({ children }) {
     if (!navigator.geolocation) return fail();
     setGeo('定位中…');
     navigator.geolocation.getCurrentPosition(({ coords }) => {
-      setPosition({ lat: coords.latitude, lng: coords.longitude, time: Date.now() });
+      const fix = { lat: coords.latitude, lng: coords.longitude, time: Date.now() };
+      setPosition(fix);
       setArea('');
-      onSuccess?.();
+      onSuccess?.(fix);
       setGeo('');
     }, fail, { timeout: 10000, maximumAge: 30000, enableHighAccuracy: true });
   }

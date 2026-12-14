@@ -12,7 +12,7 @@ const sorts = {mixed:'综合推荐', distance:'距离最近', worth:'推荐程�
 const areaDays = { hirosaki:3, castle:3, shichinohe:1, goshogawara:4, nakasato:4, shinAomori:4 };
 const budgetText = item => '¥'+item.budget.map(n=>n.toLocaleString('en-US')).join('–');
 
-export default function FoodPage({ day, stop, views, route }) {
+export default function FoodPage({ day, stop, views, route, setMeals, onLocate }) {
   const { active, area, manualArea, gps, open, now } = useTrip();
   const event = days[day]?.events[stop];
   const context = event?.dining;
@@ -23,7 +23,7 @@ export default function FoodPage({ day, stop, views, route }) {
   const container = useRef(null);
   const before = useRef(null);
   useLayoutEffect(()=>{
-    views.set(route,{selection,dateIndex,sort});
+    views.set(route,{...views.get(route),selection,dateIndex,sort});
     const previous = before.current;
     before.current = null;
     if (!previous || !canAnimate()) return;
@@ -52,9 +52,28 @@ export default function FoodPage({ day, stop, views, route }) {
   const date = days[index];
   const meal = context && index===day && (effectiveGPS || selection===context.area) ? context.meal : null;
   const list = diningList({ origin, date:date.full, meal, sort });
+  const [spot,setSpot]=useState(saved?.spot||null);
+  useLayoutEffect(()=>{
+    const area=container.current;
+    area.scrollTop=views.get(route)?.scroll||0;
+    return ()=>views.set(route,{...views.get(route),scroll:area.scrollTop});
+  },[route,views]);
+  useLayoutEffect(()=>{views.set(route,{...views.get(route),spot});},[spot,views,route]);
+  const order=list.map(r=>r.id).join(',');
+  const focus=spot||list[0].id;
+  useLayoutEffect(()=>{
+    const choose=id=>{
+      setSpot(id);
+      onLocate();
+      const row=container.current.querySelector('[data-restaurant="'+id+'"]');
+      if(row) container.current.scrollTop=row.offsetTop;
+    };
+    setMeals({ids:order.split(','),focus,choose});
+  },[order,focus,setMeals]);
   const regionName = foodAreas[regional] || locations[regional].name;
   function changeView(update, value, animate=true) {
-    window.scrollTo({top:0,behavior:'instant'});
+    container.current.scrollTop=0;
+    setSpot(null);
     if (animate && canAnimate()) {
       before.current = new Map([...container.current.querySelectorAll('article')].map(row=>
         [row.dataset.restaurant,row.getBoundingClientRect().top]));
@@ -80,12 +99,14 @@ export default function FoodPage({ day, stop, views, route }) {
     </div>
     <p className="food-key">直线距离 · 预估人均 · 年末年始可能调整常规时段</p>
     {regional==='nakasato' && date.full==='2027-01-02' && <p className="local-note">ピュア餐厅正月休业。站内先买暖炉列车票，午餐按计划自备。</p>}
-    <div className="restaurant-list" ref={container}>
+    <div className="restaurant-list scroll-area" ref={container}>
       {list.map(({id,item,meters,info},i)=><React.Fragment key={id}>
         {sort==='mixed' && meters>5000 && list[i-1]?.meters<=5000 && <h2 className="other-areas">其他地区</h2>}
-        <article data-restaurant={id}>
+        <article data-restaurant={id} className={id===focus?'chosen':''}>
+        <button className="rank" aria-label={'在地图查看 '+item.name} aria-pressed={id===focus}
+          onClick={()=>{setSpot(id);onLocate();}}>{i+1}</button>
         <div className="restaurant-main">
-          <button className="restaurant-open" onClick={()=>open({place:id,date:date.full})}>
+          <button className="restaurant-open" onClick={()=>{setSpot(id);open({place:id,date:date.full});}}>
             <span lang="ja" translate="no">{item.name}</span><ChevronRight size={16}/>
           </button>
           <p>{item.signature}</p>
@@ -102,7 +123,7 @@ export default function FoodPage({ day, stop, views, route }) {
         <NavigateLink query={item.query}>导航</NavigateLink>
       </article>
       </React.Fragment>)}
-    </div>
     <External href={mapSearch(effectiveGPS ? '飲食店 @'+gps.lat+','+gps.lng : locations[regional].query+' グルメ')}>在 Google Maps 查找更多餐厅</External>
+    </div>
   </div>;
 }

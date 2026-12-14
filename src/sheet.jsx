@@ -142,7 +142,7 @@ function Panel({ panel }) {
   return <dialog ref={ref} onCancel={e=>{e.preventDefault();dismiss();}}
     onClick={e=>{if(e.target===ref.current) dismiss();}} aria-labelledby="panel-title">
     <div className="sheet-heading" onPointerDown={begin} onPointerMove={move}
-      onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+      onPointerUp={release} onPointerCancel={release} onLostPointerCapture={e=>{if(e.target===e.currentTarget) release(e);}}>
       <h2 id="panel-title">{title}</h2>
       <button onClick={dismiss} aria-label="关闭"><X size={21}/></button>
     </div>
