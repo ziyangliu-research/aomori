@@ -3,6 +3,7 @@ import { Crosshair, Layers, LocateFixed, Maximize2, Minimize2, Minus, Plus, Scan
 import { useTrip } from './context.jsx';
 import { locations } from './locations.js';
 import { landmarks, point, lngLat, paths, dayPath, leg, unique } from './geography.js';
+import { mapKey } from './maptiler.js';
 import { photo } from './shared.jsx';
 
 const names={harbor:'青森海滨',hakkoda:'八甲田',blossoms:'弘前公园',oirase:'奥入濑',torii:'高山稻荷'};
@@ -44,6 +45,8 @@ export default function Atlas({day,event,focus,view,foodIds,onPick,onFit,full,to
   const currentEngine=useRef(null);
   const [engine,setEngine]=useState(null);
   const [flat,setFlat]=useState(isLowData);
+  const [layer,setLayer]=useState(mapKey?'simple':'gsi');
+  const [source,setSource]=useState('gsi');
   const [unsupported,setUnsupported]=useState(false);
   const [tilt,setTilt]=useState(false);
   const [status,setStatus]=useState('');
@@ -56,17 +59,23 @@ export default function Atlas({day,event,focus,view,foodIds,onPick,onFit,full,to
 
   useEffect(()=>{
     let cancelled=false,driver;
+    function provider(name) {
+      if(cancelled) return;
+      setSource(name);
+      if(name==='fallback') setLayer('gsi');
+    }
     const fallback=()=>{if(!cancelled){setFlat(true);setTilt(false);setUnsupported(true);}};
     const start=async()=>{
       const engineModule=flat ? await import('./flat-engine.js') : await import('./vector-engine.js');
       if(cancelled) return;
       const mount=document.createElement('div');
       host.current.replaceChildren(mount);
-      driver=engineModule.start(mount,{dark:isDark(),status:setStatus,fail:fallback});
+      driver=engineModule.start(mount,{dark:isDark(),status:setStatus,fail:fallback,layer,provider});
       currentEngine.current=driver;
       setEngine(driver);
     };
     setEngine(null);
+    setSource('gsi');
     setStatus('');
     start().catch(()=>flat?setStatus('地图未加载'):fallback());
     const theme=new MutationObserver(()=>driver?.theme(isDark()));
@@ -135,14 +144,35 @@ export default function Atlas({day,event,focus,view,foodIds,onPick,onFit,full,to
   const showGPS=()=>{
     locate(coords=>setCamera({key:panelKey,points:[lngLat(coords)],zoom:14}));
   };
+  function switchLayer(value) {
+    if(value==='flat') {
+      setTilt(false);
+      setFlat(true);
+    } else {
+      setLayer(value);
+      if(flat) setFlat(false);
+      else currentEngine.current?.change?.(value);
+    }
+  }
+  const remote=source==='maptiler'&&!flat;
   const message=offline?'离线地图':geo||status;
-  return <section className={'atlas'+(flat?' flat':'')} aria-label="旅行地图">
+  return <section className={'atlas'+(flat?' flat':'')+(remote?' remote':'')} aria-label="旅行地图">
     <div className="atlas-host" ref={host} aria-busy={!engine}/>
     <div className="atlas-tools">
       <button onClick={toggleFull} aria-label={full?'返回面板':'全屏地图'}>{full?<Minimize2/>:<Maximize2/>}</button>
       <button aria-label="显示完整路线" title="显示完整路线" onClick={()=>{setCamera(null);onFit();}}><Scan/></button>
       {engine?.vector && <button aria-pressed={tilt} aria-label="三维地形" onClick={()=>setTilt(!tilt)}>{tilt?'2D':'3D'}</button>}
-      {!unsupported && <button className="layer-switch" aria-label="切换轻量地图" title={flat?'矢量地图':'轻量地图'} aria-pressed={flat} onClick={()=>{setTilt(false);setFlat(!flat);}}><Layers/></button>}
+      {!unsupported && mapKey && <label className="layer-switch basemaps" title="切换底图">
+        <Layers/>
+        <select aria-label="切换底图" value={flat?'flat':layer} onChange={e=>switchLayer(e.target.value)} disabled={!engine}>
+          <option value="simple">简洁 · Dataviz</option>
+          <option value="streets">街道 · Streets</option>
+          <option value="outdoor">山地 · Outdoor</option>
+          <option value="gsi">日本国土地理院</option>
+          <option value="flat">轻量二维</option>
+        </select>
+      </label>}
+      {!unsupported && !mapKey && <button className="layer-switch" aria-label="切换轻量地图" title={flat?'矢量地图':'轻量地图'} aria-pressed={flat} onClick={()=>{setTilt(false);setFlat(!flat);}}><Layers/></button>}
       <button aria-label="我的位置" aria-pressed={!!gps} onClick={showGPS} disabled={geo==='定位中…'}>{gps?<Crosshair/>:<LocateFixed/>}</button>
     </div>
     <div className="atlas-tools zoom-buttons">
@@ -150,9 +180,14 @@ export default function Atlas({day,event,focus,view,foodIds,onPick,onFit,full,to
       <button aria-label="缩小地图" onClick={()=>engine?.zoom(-1)}><Minus/></button>
     </div>
     {!foodIds && <div className="route-key"><i/>行程示意{event?.departure&&<><i/>所选区间</>}</div>}
-    <div className="map-credit">
+    {remote ? <div className="map-credit provider-credit">
+      <a href="https://www.maptiler.com/" target="_blank" rel="noreferrer"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" /></a>
+      <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer">© MapTiler</a>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+      {tilt && <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noreferrer">国土地理院 · 加工</a>}
+    </div> : <div className="map-credit">
       <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noreferrer">国土地理院{!flat&&' · 加工'}</a> · Natural Earth
-    </div>
+    </div>}
     {message && <span className="atlas-status" role="status">{message}</span>}
   </section>;
 }

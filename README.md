@@ -10,6 +10,12 @@
 - 地图可全屏、切换轻量模式及开启三维地形。美食地图编号对应当前排序。连线表示计划顺序，实际路线使用导航链接。
 - `src/journey.jsx` 管理视图联动，`src/atlas.jsx` 管理地图生命周期，`src/geography.js` 计算路线和镜头范围，`src/journey.css` 定义面板布局。离线启动、省流量模式或 WebGL 不可用时使用 Leaflet。
 
+### MapTiler 可选底图
+
+在未跟踪的 `.env.local` 中设置 `VITE_MAPTILER_KEY`，重启开发服务器或重新构建。浏览器 Key 会出现在构建产物和网络请求中，应在 MapTiler Cloud 限制允许的来源。不要使用服务端凭据。正式 Pages 的构建配置保持不变。
+
+配置后从图层按钮切换 Dataviz、Streets、Outdoor 三种 v4 样式，均跟随外观。样式由 [MapTiler](https://www.maptiler.com/copyright/) 提供，包含 [OpenStreetMap](https://www.openstreetmap.org/copyright) 数据。外部底图不进入 Service Worker 离线缓存。无 Key 或样式请求失败时使用国土地理院底图。轻量二维模式和地点详情仍使用 Leaflet。
+
 ## 本地开发
 
 使用 Node.js 22.12 或更新版本。

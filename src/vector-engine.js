@@ -1,13 +1,23 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { vectorStyle } from './vector-style.js';
+import { authorize, combineStyle, loadStyle, mapKey, styleName } from './maptiler.js';
 import { canAnimate } from './motion.js';
 
-export function start(el,{dark,fail,status}) {
+export function start(el,{dark,fail,status,layer,provider}) {
   let map;
   const lost=e=>{e.preventDefault();fail();};
+  let controller, remote=false, timer, closed=false;
+  const localStyle=()=>vectorStyle(dark);
+  const initial=localStyle();
+  if(mapKey && styleName(layer,dark)) {
+    // Instant coastline + itinerary while the remote style loads.
+    initial.layers=initial.layers.filter(l=>!l.source||['coast','paths'].includes(l.source));
+    delete initial.sources.gsi;
+    delete initial.sources.town;
+  }
   map=new maplibregl.Map({
-    container:el,style:vectorStyle(dark),center:[140.7,40.76],zoom:8,
+    container:el,style:initial,transformRequest:url=>({url:authorize(url)}),center:[140.7,40.76],zoom:8,
     pixelRatio:Math.min(2,devicePixelRatio),attributionControl:false,dragRotate:false,
     maxPitch:55,minZoom:3,maxZoom:17,renderWorldCopies:false,fadeDuration:0,
     canvasContextAttributes:{powerPreference:'low-power',antialias:false}
@@ -25,15 +35,60 @@ export function start(el,{dark,fail,status}) {
     if(tilted && !map.getTerrain()) map.setTerrain({source:'heights',exaggeration:1.55});
   }
   map.on('style.load',update);
+  function cancelLoad(){
+    controller?.abort();
+    clearTimeout(timer);
+    cancelAnimationFrame(animation);
+  }
+  function apply(style,online) {
+    cancelAnimationFrame(animation);
+    if(map.getTerrain()) map.setTerrain(null);
+    remote=online;
+    provider(online?'maptiler':'gsi');
+    map.setStyle(style,{diff:false});
+  }
+  function fallback() {
+    if(closed) return;
+    cancelLoad();
+    layer='gsi';
+    apply(localStyle(),false);
+    provider('fallback');
+  }
+  async function change(value) {
+    cancelLoad();
+    layer=value;
+    status('');
+    if(!mapKey || !styleName(layer,dark)) return apply(localStyle(),false);
+    controller=new AbortController();
+    const {signal}=controller;
+    timer=setTimeout(fallback,5500);
+    try {
+      const style=await loadStyle(layer,dark,signal);
+      if(signal.aborted) return;
+      clearTimeout(timer);
+      apply(combineStyle(style,localStyle()),true);
+    } catch {
+      if(!signal.aborted) fallback();
+    }
+  }
   map.on('error',e=>{
-    if(e.sourceId==='gsi'||e.sourceId==='town') status('部分底图未加载');
-    else if(!e.sourceId) {console.warn(e.error);fail();}
+    if(closed) return;
+    if(e.sourceId==='heights'||e.sourceId==='relief') return;
+    if(remote) {
+      // Missing individual tiles, sprites or glyphs need not discard a usable map.
+      const code=e.error?.status;
+      if(code===404 && (e.tile || !e.sourceId)) return;
+      fallback();
+    } else if(e.sourceId==='gsi'||e.sourceId==='town') status('部分底图未加载');
+    else if(!e.sourceId) fail();
   });
+  if(mapKey && styleName(layer,dark)) change(layer);
   const resize=new ResizeObserver(()=>map.resize());
   resize.observe(el);
   return {
     vector:true,
-    theme(value){dark=value;cancelAnimationFrame(animation);map.setStyle(vectorStyle(value),{diff:false});},
+    change,
+    theme(value){dark=value;change(layer);},
     draw(value,animate){
       lines=value;
       cancelAnimationFrame(animation);
@@ -75,6 +130,6 @@ export function start(el,{dark,fail,status}) {
       }
     },
     zoom(step){map.zoomTo(map.getZoom()+step,{duration:canAnimate()?200:0});},
-    destroy(){cancelAnimationFrame(animation);resize.disconnect();map.getCanvas().removeEventListener('webglcontextlost',lost);map.remove();}
+    destroy(){closed=true;cancelLoad();resize.disconnect();map.getCanvas().removeEventListener('webglcontextlost',lost);map.remove();}
   };
 }
