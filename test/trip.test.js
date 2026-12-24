@@ -40,7 +40,7 @@ test('next departures respect transfer windows and two candidate trains',()=>{
   assert.equal(p.free,40);
   assert.equal(p.anchor,'shichinohe');
   assert.equal(timeLabel(p.departure),'18:25');
-  assert.equal(timeLabel(progress(1,at(1,'19:01')).departure),'19:17');
+  assert.equal(timeLabel(progress(1,at(1,'19:01')).departure),'19:10');
   assert.equal(progress(4,at(4,'14:21')).remaining,12);
   assert.equal(progress(4,at(4,'14:21')).free,12);
 });

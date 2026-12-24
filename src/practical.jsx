@@ -93,7 +93,7 @@ export function Prep() {
         </section>
         <section>
           <h2>1 月 1 日 · Apple Land</h2>
-          <p>向酒店确认元日上午非住客能否入浴，以及苹果浴开放时间。使用弘南线到平贺站可步行前往。</p>
+          <p>日归 10:30–14:30，最晚 14:00 入场。官网休馆日不含元日。使用弘南线到平贺站可步行前往。</p>
           <div className="action-links"><CallLink number={appleLand.phone} /><External href={appleLand.website}>酒店官网</External><External href={appleLand.tourism}>青森县旅游资料</External></div>
         </section>
         <section>

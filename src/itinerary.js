@@ -192,7 +192,7 @@ export const days = [
         "departure": true
       },
       {
-        "time": "18:52 / 19:17",
+        "time": "18:52 / 19:10",
         "title": "新青森 → 青森",
         "summary": "JR 普通车 · 两班候选，回青森站",
         "kind": "transport",
@@ -360,7 +360,7 @@ export const days = [
         "status": [
           "pass"
         ],
-        "detail": "以 09:00 前后抵达弘前为目标。平日参考车次 07:34 → 08:21、07:56 → 08:39，元日以当天时刻表为准。",
+        "detail": "以 09:00 前后抵达弘前为目标。元日可乘 07:34 或 07:56 从青森发车的班次，约 45 分钟到弘前。",
         "url": "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=25",
         "place": "aomori",
         "end": "hirosaki",
@@ -391,9 +391,9 @@ export const days = [
       {
         "time": "10:00 – 11:15",
         "title": "Apple Land 苹果温泉",
-        "summary": "日归 10:30 起，大人 ¥630 · 元日是否接待待确认",
+        "summary": "日归 10:30 起，大人 ¥630 · 元日不在休馆日内",
         "kind": "visit",
-        "detail": "招牌浴池里漂着苹果。官网日归时段为 10:30–14:30，最晚 14:00 入场，比计划的 10:00 晚半小时。日归有休业日，元日是否接待请先电话确认。",
+        "detail": "招牌浴池里漂着苹果。官网日归时段为 10:30–14:30，最晚 14:00 入场，比计划的 10:00 晚半小时。官网公布的休馆日是 12/31、1/5、1/6，元日不在其中。",
         "url": "https://www.apple-land.co.jp/onsen.php",
         "place": "appleLand",
         "backup": "bath",
@@ -434,7 +434,7 @@ export const days = [
         "status": [
           "pass"
         ],
-        "detail": "能对上 14:40 的是リゾートしらかみ4号，弘前 14:30 → 藤崎 14:47，全车指定席，需另订座位。前一班普通车 13:00 到藤崎。没订到座位时，从弘前城搭出租车直达白鸟观赏广场。",
+        "detail": "能对上 14:40 的是リゾートしらかみ4号，弘前 14:30 → 藤崎 14:47，全车指定席，需另订座位。前一班普通车是弘前 12:40 → 藤崎 13:00。没订到座位时，从弘前城搭出租车直达白鸟观赏广场。",
         "url": "https://timetables.jreast.co.jp/",
         "place": "castle",
         "end": "swans",
@@ -467,7 +467,7 @@ export const days = [
         "status": [
           "pass"
         ],
-        "detail": "藤崎往弘前的 JR，15:02 之后下一班是 17:18 → 17:37（12/25 时刻），接不上点灯。建议提前约出租车回酒店或前往弘前公园外濠。",
+        "detail": "藤崎往弘前的 JR，15:02 之后下一班是 17:18（JR 1 月休日时刻表），接不上点灯。建议提前约出租车回酒店或前往弘前公园外濠。",
         "place": "fujisaki",
         "end": "hirosaki",
         "backup": "swans",
@@ -717,7 +717,7 @@ export const days = [
 ];
 
 export const tasks = [
-  { id: 'apple-land-day-use', title: '确认元日 Apple Land 日归入浴', detail: '电话 0172-44-3711。官网日归 10:30–14:30，大人 ¥630，有休业日。确认 1 月 1 日是否接待。' },
+  { id: 'apple-land-day-use', title: '元日 Apple Land 日归入浴', detail: '官网日归 10:30–14:30，大人 ¥630，休馆日不含元日。出发前可电话 0172-44-3711 再确认。' },
   {
     "id": "day4-transit",
     "title": "元日藤崎往返交通",

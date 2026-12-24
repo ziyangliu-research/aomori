@@ -79,7 +79,7 @@ const info = {
   uto: { text: '位于青森市中心，可作为深夜初诣备选。' },
   hirosaki: { text: '中央口一侧是酒店与市区巴士。去平贺乘弘南铁道，去藤崎查停靠藤崎的 JR 班次。' },
   hiraka: { text: '弘南铁道弘南线，前往 Apple Land 步行约 15 分钟。', url: 'https://konantetsudo.jp/' },
-  appleLand: { text: '位于平川市南田温泉，特色浴池漂着当地苹果。弘前站免费接送车仅供预约住宿的客人使用。', phone: appleLand.phone, hours: '日归 10:30–14:30，最晚 14:00 入场，大人 ¥630 · 元日待确认', url: 'https://www.apple-land.co.jp/onsen.php' },
+  appleLand: { text: '位于平川市南田温泉，特色浴池漂着当地苹果。弘前站免费接送车仅供预约住宿的客人使用。', phone: appleLand.phone, hours: '日归 10:30–14:30，最晚 14:00 入场，大人 ¥630 · 12/31、1/5、1/6 休', url: 'https://www.apple-land.co.jp/onsen.php' },
   swans: { text: '藤崎站步行约 10 分钟，冬季可在河边观察越冬天鹅。', hours: '12/1–3/31 观赏设施 09:00–16:00', url: tourism(323) },
   fujisaki: { text: 'JR 五能线车站。步行至白鸟观赏广场约 10 分钟。往弘前 15:02 后下一班 17:18。' },
   castle: { text: '天守内部因保存修缮暂停开放。白天可沿城门、石垣和本丸散步，外濠市役所一侧适合拍冬樱倒影。', url: tourism(205) },
