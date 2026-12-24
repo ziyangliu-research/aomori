@@ -105,7 +105,7 @@ export default function TripMap({ compact = false, initialDay = null, single }) 
       if (single) break;
       const color = routeColors[day === null ? dayRoutes.indexOf(route) : day];
       const points = routeLine(route);
-      L.polyline(points, { pane: 'routes', color: '#fcfaf5', weight: 5, opacity: 0.72, interactive: false }).addTo(layer);
+      L.polyline(points, { pane: 'routes', className: 'route-casing', weight: 6, opacity: 0.8, interactive: false }).addTo(layer);
       L.polyline(points, { pane: 'routes', color, weight: 2.7, dashArray: '6 5', interactive: false }).addTo(layer);
     }
     const dots = new Map();
