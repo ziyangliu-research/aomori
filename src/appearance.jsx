@@ -12,7 +12,7 @@ export function Appearance() {
       const dark = mode==='system' ? system.matches : mode==='dark';
       document.documentElement.dataset.mode = mode;
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#11161d' : '#f9fafb';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#081526' : '#edf3f9';
     };
     apply();
     system.addEventListener('change',apply);

@@ -3,15 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f9fafb" />
+    <meta name="theme-color" content="#081526" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="preload" href="./media/inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./media/sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./media/saira.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Resolve before first paint, including offline launches.
-      let mode = 'system';
+      let mode = 'dark';
       try { mode = localStorage.getItem('aomori-theme') } catch {}
-      if (!['dark', 'light'].includes(mode)) mode = 'system';
+      if (!['dark', 'light', 'system'].includes(mode)) mode = 'dark';
       document.documentElement.dataset.mode = mode;
       document.documentElement.dataset.theme = mode === 'system'
         ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;

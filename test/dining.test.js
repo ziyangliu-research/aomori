@@ -46,8 +46,11 @@ test('the three sorts retain distant and closed listings regardless of transfer 
 
 test('normal hours and regular days off never become special holiday confirmations',()=>{
   assert.match(service(restaurants.onishi,'2026-12-31').label,/常规/);
-  assert.ok(service(restaurants.nokke,'2026-12-29').regularOff);
-  assert.ok(!service(restaurants.nokke,'2026-12-29').closed);
+  const regular={...restaurants.nokke,notices:undefined};
+  assert.ok(service(regular,'2026-12-29').regularOff);
+  assert.ok(!service(regular,'2026-12-29').closed);
+  assert.equal(service(restaurants.nokke,'2026-12-29').hours,'07:00–16:00');
+  assert.ok(service(restaurants.nokke,'2027-01-01').closed);
   assert.ok(service(restaurants.ema,'2026-12-31').closed);
   assert.ok(service(restaurants.kadare,'2027-01-01').closed);
   assert.match(service(restaurants.plum,'2026-12-31').label,/15:00/);

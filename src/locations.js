@@ -43,7 +43,7 @@ export const dayRoutes = [
   ['artHotel','hirosaki','goshogawara','busStop','torii','nakasato','tsugaru','goshogawara','kawabe','shinAomori','tokyo'],
 ];
 
-export const routeColors = ['#9e4639', '#177969', '#315c82', '#7d527c', '#a86625'];
+export const routeColors = ['#e0653a', '#1c9a86', '#3b82c4', '#a566b5', '#c98a1e'];
 const shinkansen = [[35.9119,139.6241],[36.559,139.898],[37.398,140.388],[37.754,140.46],[38.26,140.88],[39.701,141.137],[40.269,141.291],[40.509,141.432],[40.719,141.154]];
 
 export function routeLine(ids) {
@@ -75,13 +75,13 @@ const info = {
   oirase: { text: '冬の奥入瀬デイタイムツアー。溪流从十和田湖流出。马门岩沿线常见冰柱，云井之瀑可拍到水流和雪覆岩壁。游览点由当日团行程决定。', url: 'https://frozen-oirase.com/plan002.html' },
   hakkoda: { text: '缆车越过山毛榉林，接近山顶站时可看青森冷杉上逐渐形成的树冰。晴天可把树冰、山脊和缆车一同取景。', hours: '冬季通常上行末班 15:40，下行 16:00 · 强风可能停运', url: 'https://hakkoda-ropeway.jp/' },
   ship: { text: '「2027 八甲田丸カウントダウン」在昔日往返青森、函馆的青函联络船旁举行。在港边听汽笛、看烟火，免费参加。', url: 'https://www.city.aomori.aomori.jp/bunka_sports_kankou/bunka_geijutsu/events/1009345.html' },
-  shrine: { text: '广田神社境内的稻荷神社，深夜初诣依当晚开放情况。', url: 'https://hirotajinja.or.jp/' },
+  shrine: { text: '广田神社境内的稻荷神社，参拜 24 小时可行，社务所 12/31 23:00 至次日 02:00 开放。', url: 'https://hirotajinja.or.jp/' },
   uto: { text: '位于青森市中心，可作为深夜初诣备选。' },
   hirosaki: { text: '中央口一侧是酒店与市区巴士。去平贺乘弘南铁道，去藤崎查停靠藤崎的 JR 班次。' },
   hiraka: { text: '弘南铁道弘南线，前往 Apple Land 步行约 15 分钟。', url: 'https://konantetsudo.jp/' },
-  appleLand: { text: '位于平川市南田温泉，特色浴池漂着当地苹果。弘前站免费接送车仅供预约住宿的客人使用。', phone: appleLand.phone, hours: '元日上午日归及苹果浴开放时段待酒店确认', url: appleLand.website },
+  appleLand: { text: '位于平川市南田温泉，特色浴池漂着当地苹果。弘前站免费接送车仅供预约住宿的客人使用。', phone: appleLand.phone, hours: '日归 10:30–14:30，最晚 14:00 入场，大人 ¥630 · 元日待确认', url: 'https://www.apple-land.co.jp/onsen.php' },
   swans: { text: '藤崎站步行约 10 分钟，冬季可在河边观察越冬天鹅。', hours: '12/1–3/31 观赏设施 09:00–16:00', url: tourism(323) },
-  fujisaki: { text: 'JR 五能线车站。步行至白鸟观赏广场约 10 分钟。' },
+  fujisaki: { text: 'JR 五能线车站。步行至白鸟观赏广场约 10 分钟。往弘前 15:02 后下一班 17:18。' },
   castle: { text: '天守内部因保存修缮暂停开放。白天可沿城门、石垣和本丸散步，外濠市役所一侧适合拍冬樱倒影。', url: tourism(205) },
   blossoms: { text: '冬に咲くさくらライトアップ。沿追手门一带的外濠，粉色灯光投在积雪的樱树上。', hours: '12/1–2/28 日落至 21:30 · 免费', url: 'https://aomori-tourism.com/event/detail_8176.html' },
   goshogawara: { text: 'JR 站与津轻铁道站相邻。去程 19 分钟寄存行李、换巴士，回程 12 分钟取行李、转 JR。' },
