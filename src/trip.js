@@ -35,17 +35,20 @@ export function stopForPlace(day, id) {
   return visit?.index ?? list.findIndex(e => e.place===id || e.end===id || e.via?.includes(id) || e.alternative===id);
 }
 
-export function progress(day, now, selected) {
-  const list = schedules[day];
+export const suggestedIndex = (list, now) => list.findLast(e => e.start !== null && e.start <= now)?.index ?? list[0]?.index ?? 0;
+
+// `list` may be a changed plan with stops removed, so positions and event indexes can differ.
+export function progress(day, now, selected, list = schedules[day]) {
   const live = day === tripDay(now);
-  const manual = Number.isInteger(selected) && !!list[selected];
+  const chosen = Number.isInteger(selected) ? list.findIndex(e => e.index === selected) : -1;
+  const manual = chosen >= 0;
   const reference = live ? now : list[0].start ?? midnight(days[day]);
-  const suggested = list.findLastIndex(e => e.start !== null && e.start <= reference);
-  const index = manual ? selected : Math.max(0, suggested);
-  const current = list[index];
+  const at = manual ? chosen : Math.max(0, list.findLastIndex(e => e.start !== null && e.start <= reference));
+  const current = list[at];
+  const index = current.index;
   const upcoming = current.start != null && current.start > reference;
   const between = !manual && current.endTime && current.endTime <= reference;
-  const next = upcoming ? current : list[index+1];
+  const next = upcoming ? current : list[at+1];
   // A manual choice keeps even a missed connection visible so its fallback stays accessible.
   const transport = list.find(e => {
     if (!e.departure || e.index < index) return false;
@@ -77,13 +80,12 @@ export function nearest(position) {
 
 // Position on the planned time axis, independent of the traveler's manual choice.
 // Leave unscheduled stops un-timed, including the morning transfers on January 1.
-export function timelinePosition(day, now) {
+export function timelinePosition(day, now, list = schedules[day]) {
   if (day !== tripDay(now)) return null;
-  const list = schedules[day];
-  const index = list.findLastIndex(e => e.start != null && e.start <= now);
-  if (index < 0) return null;
-  const { start, endTime } = list[index];
-  const until = list[index+1]?.start ?? endTime;
+  const at = list.findLastIndex(e => e.start != null && e.start <= now);
+  if (at < 0) return null;
+  const { index, start, endTime } = list[at];
+  const until = list[at+1]?.start ?? endTime;
   const fraction = until > start ? Math.min(1, (now-start)/(until-start)) : 0;
   return { index, fraction };
 }

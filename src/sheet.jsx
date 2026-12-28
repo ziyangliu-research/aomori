@@ -1,13 +1,13 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { canAnimate, drawerEase, easeOut } from './motion.js';
 import { ArrowRight, Phone, X } from 'lucide-react';
 import { useTrip } from './context.jsx';
 import { locations } from './locations.js';
 import { days, scenarios } from './itinerary.js';
-import { stopForPlace } from './trip.js';
+import { distance, stopForPlace } from './trip.js';
 import { External, mapSearch, mapsDirection, NavigateLink, photo, telephone } from './shared.jsx';
 import { Returns } from './practical.jsx';
-import { service, usualRest, holidaySearch } from './dining.js';
+import { distanceText, service, usualRest, holidaySearch } from './dining.js';
 import TripMap from './trip-map.jsx';
 
 function Links({ data }) {
@@ -78,11 +78,28 @@ function Details({ id, date }) {
   </>;
 }
 
+function SwapPicker({ day, index }) {
+  const { lists, change, open, gps } = useTrip();
+  const [title,setTitle] = useState('');
+  const origin = gps || locations[lists[day][index].place];
+  const choices = Object.entries(locations).filter(([,p])=>!['station','hotel'].includes(p.kind))
+    .map(([id,p])=>({id,p,meters:distance(origin,p)})).sort((a,b)=>a.meters-b.meters).slice(0,24);
+  const use = value => { change(day,c=>({...c,swap:{...c.swap,[index]:value}})); open(null); };
+  return <>
+    <form className="swap-form" onSubmit={e=>{e.preventDefault(); if(title.trim()) use({title:title.trim()});}}>
+      <input type="text" aria-label="地点名称" placeholder="写地名，最好用日文" autoComplete="off" maxLength={40} value={title} onChange={e=>setTitle(e.target.value)}/>
+      <button disabled={!title.trim()}>就去这里</button>
+    </form>
+    <ul className="swap-list">{choices.map(({id,p,meters})=><li key={id}><button onClick={()=>use({place:id})}>
+      <span>{p.name}</span><small>{distanceText(meters)}</small></button></li>)}</ul>
+  </>;
+}
+
 function Panel({ panel }) {
   const { open } = useTrip();
   const ref = useRef();
   const scenario = scenarios.find(s=>s.id===panel.backup);
-  const title = panel.place ? locations[panel.place].name : scenario?.title || '五所川原 → 新青森';
+  const title = panel.swap ? '换去哪里' : panel.place ? locations[panel.place].name : scenario?.title || '五所川原 → 新青森';
   const drag = useRef(null);
   const closing = useRef(false);
   useLayoutEffect(()=>{
@@ -148,6 +165,7 @@ function Panel({ panel }) {
     </div>
     <div className="sheet-body">
       {panel.place && <Details id={panel.place} date={panel.date}/>}
+      {panel.swap && <SwapPicker {...panel.swap}/>}
       {scenario && <><p>{scenario.detail}</p><div className="action-links"><Links data={scenario}/></div></>}
       {panel.backup==='return' && <Returns/>}
     </div>

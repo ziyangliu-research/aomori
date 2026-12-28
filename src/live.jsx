@@ -1,0 +1,263 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, BellRing, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Undo2, Utensils, Volume2, X } from 'lucide-react';
+import { days } from './itinerary.js';
+import { locations } from './locations.js';
+import { mapsDirection } from './shared.jsx';
+import { useTrip } from './context.jsx';
+import { distance, timeLabel, tripDay } from './trip.js';
+import { reminders, googleCalendar } from './reminders.js';
+import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
+import { Recognition, speak, understand } from './voice.js';
+
+const minute = 60000;
+const target = e => e.spot || locations[e.place];
+const span = ms => {
+  const m = Math.max(0, Math.ceil(ms / minute));
+  if (m >= 1440) return Math.floor(m / 1440) + ' 天 ' + Math.floor(m % 1440 / 60) + ' 小时';
+  return m >= 60 ? Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + m % 60 + ' 分' : '') : m + ' 分钟';
+};
+// Tentative rides vanish when their stop is skipped today.
+const nextReminder = (now, lists) => reminders.find(r => r.start > now && !(r.tentative && (lists[r.day][r.index].skipped || lists[r.day][r.index].dropped)));
+
+function useSeconds() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => { if (!document.hidden) setNow(Date.now()); }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+export function GoPage() {
+  const now = useSeconds();
+  const { today, active, lists, gps, locate, geo, change, undo, canUndo, select, open } = useTrip();
+  const [answer, setAnswer] = useState('');
+  const [listening, setListening] = useState(false);
+  const session = useRef(null);
+  useEffect(() => () => session.current?.abort(), []);
+  const ride = nextReminder(now, lists);
+  const advice = ride && leaveAdvice(ride, gps);
+  const sameDay = ride && ride.day === tripDay(now);
+  const near = ride && ride.start - now < 12 * 60 * minute;
+  const slack = ride && advice.at - now;
+  const mood = !ride || slack > 20 * minute ? 'calm' : slack > 0 ? 'soon' : 'rush';
+  const current = active?.current;
+  // Before the first departure of the day nothing is under way yet.
+  const waiting = active && active.next?.index === active.index;
+  const arrived = active && gps && lists[active.day].find(e => !e.skipped && !e.dropped && e.index !== active.index && e.kind !== 'transport' && !e.spot
+    && distance(gps, locations[e.place]) < 250 && distance(gps, target(current)) > 400);
+
+  const rideText = () => ride
+    ? (sameDay ? '下一个要赶的是 ' : days[ride.day].date.replace('/', '月') + '日，') + timeLabel(ride.start) + ' ' + ride.title
+      + '。还有 ' + span(ride.start - now) + '，' + (slack > 0 ? '最好 ' + timeLabel(advice.at) + ' 前动身。' : '现在就该动身了。')
+    : '全部赶车都结束了。';
+  const nowText = () => active
+    ? (waiting ? '' : (active.between ? '上一项是 ' : '现在是 ') + current.title + '。') + (active.next ? '接下来是 ' + active.next.title + '。' : '') + rideText()
+    : rideText();
+  const say = text => { setAnswer(text); speak(text); };
+
+  function late(min) {
+    if (!active) return say('旅行当天才能调整。');
+    const { after } = change(active.day, c => ({ ...c, late: [...c.late, { from: active.index, min }].slice(-12) }));
+    const item = after.find(e => e.index === active.index);
+    const missed = after.find(e => e.risk && e.index > active.index);
+    const gone = after.filter(e => e.dropped && e.index > active.index);
+    say(missed ? '可能赶不上 ' + missed.time.split(' – ')[0] + ' 的 ' + missed.title + '，看一下备选。'
+      : item.clipped ? '最多只能待到 ' + timeLabel(item.endTime) + '，再晚就赶不上下一趟了。'
+        : '好，往后推 ' + min + ' 分钟。' + (gone.length ? gone.map(e => e.title).join('、') + ' 放不下了，已经略过。' : '赶车时间不变。'));
+  }
+  function skip() {
+    if (!active) return say('旅行当天才能调整。');
+    const stop = active.between || current.fixed ? active.next : current;
+    if (!stop || stop.fixed) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
+    change(active.day, c => ({ ...c, skip: [...new Set([...c.skip, stop.index])] }));
+    if (stop.index === active.index) select(active.day, null);
+    say('跳过了 ' + stop.title + '。');
+  }
+  function done() {
+    if (!active) return say(rideText());
+    if (waiting && !active.manual) return say(current.title + ' 还没开始。' + rideText());
+    const next = waiting ? activeStops(lists[active.day]).find(e => e.index > active.index) : active.next;
+    if (!next) return say('今天没有下一项了。');
+    select(active.day, next.index);
+    say('好，切到 ' + next.title + '。');
+  }
+  function go(place) {
+    const spot = place ? locations[place] : destination;
+    speak('打开 ' + spot.name + ' 的导航');
+    location.assign(mapsDirection(spot.query));
+  }
+  // Head for the platform once it is time, otherwise for the current plan.
+  const destination = ride && (!active || mood !== 'calm') ? locations[ride.place]
+    : active ? target(active.between && active.next ? active.next : current) : locations.ueno;
+
+  function run(text) {
+    const intent = understand(text);
+    const actions = {
+      departure: () => say(rideText()), now: () => say(nowText()), late: () => late(intent.min), skip, done,
+      navigate: () => go(intent.place), food: () => { location.hash = 'food'; },
+      locate: () => { say('正在定位。'); locate(); },
+      undo: () => say(undo() ? '已经改回去了。' : '没有可以撤销的改动。'),
+      backup: () => {
+        const last = reminders.findLast(r => r.start <= now + 30 * minute && r.day === active?.day && r.backup) || (ride?.backup && ride);
+        if (last) { say('备选打开了，看屏幕。'); open({ backup: last.backup }); }
+        else say('这一段没有写备选。');
+      },
+      unknown: () => say('没听懂「' + text + '」。可以说：下一班车几点，晚二十分钟，跳过，导航。'),
+    };
+    actions[intent.type]();
+  }
+  function listen() {
+    if (listening) return session.current?.stop();
+    globalThis.speechSynthesis?.cancel();
+    if (!Recognition) return say('这个浏览器不支持语音识别，请换 Safari 或 Chrome。先为你念一遍：' + nowText());
+    const heard = new Recognition();
+    session.current = heard;
+    heard.lang = 'zh-CN';
+    heard.interimResults = true;
+    let text = '';
+    let failure = '';
+    heard.onresult = e => {
+      text = [...e.results].map(r => r[0].transcript).join('');
+      setAnswer(text);
+    };
+    heard.onerror = e => { failure = e.error; };
+    heard.onend = () => {
+      setListening(false);
+      if (text && failure !== 'aborted') return run(text);
+      if (failure === 'aborted') return;
+      say(failure === 'not-allowed' || failure === 'service-not-allowed' ? '没有麦克风权限，请在浏览器设置里打开。'
+        : failure === 'network' ? '没有信号，语音识别用不了，请点下面的大按钮。' : '没听清，再点一次试试。');
+    };
+    try { heard.start(); setListening(true); setAnswer(''); navigator.vibrate?.(30); }
+    catch { say('语音没有启动，再点一次试试。'); }
+  }
+
+  return <div className="frame go-page">
+    <h1 className="sr-only">现在</h1>
+    <section className={'go-ride ' + mood} aria-label="下一个要赶的时间">
+      {ride ? <>
+        <p>{sameDay ? '下一个要赶的' : days[ride.day].date + ' 要赶的'}</p>
+        <div className="go-time"><b>{timeLabel(ride.start)}</b><strong role="timer">{near ? '还有 ' + span(ride.start - now) : days[ride.day].week.split(' ')[0]}</strong></div>
+        <h2>{ride.title}</h2>
+        <p className="go-leave">{slack > 0 ? timeLabel(advice.at) + ' 前动身' : '现在就动身'}
+          {advice.trip && <small>离{locations[ride.place].name}约 {advice.trip.minutes} 分钟，{advice.trip.walking ? '步行' : '乘车'}粗估</small>}</p>
+      </> : <h2>全部赶车都结束了</h2>}
+    </section>
+    {active && <section className="go-current">
+      {!waiting && <p>{active.between ? '上一项' : '现在'} <strong>{current.title}</strong></p>}
+      {active.next && <p>接下来 <strong>{active.next.start ? active.next.time.split(' – ')[0] + ' ' : ''}{active.next.title}</strong></p>}
+    </section>}
+    {arrived && <button className="go-arrived" onClick={() => { select(active.day, arrived.index); say('好，切到 ' + arrived.title + '。'); }}>
+      <Locate size={24}/>你在{locations[arrived.place].name}附近，切到这一项</button>}
+    <button className={'go-mic' + (listening ? ' on' : '')} aria-pressed={listening} onClick={listen}>
+      <Mic size={40} strokeWidth={1.8}/><span>{listening ? '在听，请说' : '按一下说话'}</span>
+    </button>
+    <div className="go-answer" role="status">{answer || '「下一班车几点」「晚二十分钟」「跳过」「导航」'}
+      {canUndo && <button onClick={() => say(undo() ? '已经改回去了。' : '没有可以撤销的改动。')}><Undo2 size={20}/>撤销刚才的改动</button>}</div>
+    <div className="go-grid">
+      <button onClick={() => say(nowText())}><Volume2 size={28}/>念给我听</button>
+      <a href={mapsDirection(destination.query)} target="_blank" rel="noopener noreferrer"><Navigation size={28}/><span>去{destination.name}</span></a>
+      <button onClick={done} disabled={!active?.next}><ArrowRight size={28}/>下一项</button>
+      <button onClick={() => late(15)} disabled={!active}><Clock3 size={28}/>晚 15 分钟</button>
+      <button onClick={skip} disabled={!active}><SkipForward size={28}/>跳过</button>
+      <button onClick={() => locate()} disabled={geo === '定位中…'}><Locate size={28}/>{geo === '定位中…' ? geo : gps ? '更新位置' : '按位置算时间'}</button>
+      <a href="#food"><Utensils size={28}/>附近美食</a>
+      <a href="#remind"><BellRing size={28}/>提醒与分享</a>
+    </div>
+    {geo && geo !== '定位中…' && <p className="go-note" role="status">{geo}</p>}
+  </div>;
+}
+
+export function Alarm() {
+  const { now, lists } = useTrip();
+  const [alert, setAlert] = useState(null);
+  const fired = useRef(new Set());
+  useEffect(() => {
+    for (const r of reminders) for (const [i, minutes] of r.alarms.entries()) {
+      const since = now - (r.start - minutes * minute);
+      const key = r.id + '-' + i;
+      if (since < 0 || since >= 2 * minute || fired.current.has(key)) continue;
+      const stop = lists[r.day][r.index];
+      if (r.tentative && (stop.skipped || stop.dropped)) continue;
+      fired.current.add(key);
+      setAlert({ ...r, last: i === r.alarms.length - 1 });
+      navigator.vibrate?.([400, 150, 400, 150, 400]);
+      speak((i === r.alarms.length - 1 ? '该动身了。' : '准备一下。') + r.at + ' ' + r.title);
+    }
+  }, [now, lists]);
+  if (!alert || now >= alert.start) return null;
+  return <div className="alarm" role="alert">
+    <a href={mapsDirection(locations[alert.place].query)} target="_blank" rel="noopener noreferrer">
+      <strong>{alert.last ? '该动身了' : '准备一下'}　{alert.at}</strong><span>{alert.title}</span></a>
+    <button onClick={() => setAlert(null)} aria-label="知道了"><X size={28}/></button>
+  </div>;
+}
+
+function Changes({ plan }) {
+  return <ul className="changes">{describePlan(plan).map(({ day, text }) => <li key={day + text}><b>{days[day].date}</b>{text}</li>)}</ul>;
+}
+
+export function ImportPage({ code }) {
+  const { replacePlan } = useTrip();
+  const plan = decodePlan('plan-' + code);
+  const empty = plan && !Object.keys(plan).length;
+  return <div className="frame subpage import">
+    <h1>同伴发来的计划</h1>
+    {!plan ? <p>这个链接不完整，请同伴重新发一次。</p> : <>
+      {empty ? <p>按原计划走，没有改动。</p> : <Changes plan={plan}/>}
+      <p className="page-lead">采用后会替换你手机上的改动。赶车时间不受影响。</p>
+      <button className="big primary" onClick={() => { replacePlan(plan); location.hash = 'go'; }}>采用这份计划</button>
+    </>}
+    <a className="big" href="#go">不用，保留我的</a>
+  </div>;
+}
+
+export function Remind() {
+  const { plan, now, replacePlan } = useTrip();
+  const [status, setStatus] = useState('');
+  const [android, setAndroid] = useState(/android/i.test(navigator.userAgent));
+  const changed = Object.keys(plan).length > 0;
+  async function share() {
+    const url = location.href.split('#')[0] + '#plan-' + encodePlan(plan);
+    try {
+      if (navigator.share) await navigator.share({ title: '青森行程改动', url });
+      else { await navigator.clipboard.writeText(url); setStatus('链接已复制，发到群里就行。'); }
+    } catch (e) { if (e.name !== 'AbortError') setStatus('没能分享，请复制这个链接：' + url); }
+  }
+  return <div className="frame subpage remind">
+    <div className="practical-grid">
+      <section>
+        <h1>赶车提醒</h1>
+        <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
+        <div className="sorts platform" role="group" aria-label="手机类型">
+          <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
+          <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
+        </div>
+        {!android ? <>
+          <a className="big primary" href="./reminders.ics"><CalendarPlus size={26}/>加入全部 {reminders.length} 个提醒</a>
+          <ol className="steps"><li>用 Safari 打开这一页，再点上面的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
+            <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
+          <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
+        </> : <>
+          <p className="page-lead">安卓的 Google 日历不能一次导入，逐个点开保存，并在「添加通知」里设好时间。</p>
+          <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
+            <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
+        </>}
+        <p className="page-lead">日历提醒只响一声。早上 07:56 那班请另外设一个闹钟。</p>
+      </section>
+      <section>
+        <h2>把改动发给同伴</h2>
+        {changed ? <Changes plan={plan}/> : <p className="page-lead">现在是原计划，没有改动。在每天的时间轴里点开一项，就能跳过、推迟或换地方。</p>}
+        <button className="big" onClick={share} disabled={!changed}><Share2 size={24}/>发送我的改动</button>
+        {changed && <button className="big" onClick={() => { replacePlan({}); setStatus('已经回到原计划。'); }}><Undo2 size={24}/>回到原计划</button>}
+        <p className="go-note" role="status">{status}</p>
+        <label className="note-control"><span>收到链接？粘贴在这里也可以</span>
+          <input type="text" autoComplete="off" placeholder="粘贴同伴发来的链接" onChange={e => {
+            const code = /plan-([\w-]+)/.exec(e.target.value)?.[1];
+            if (code) location.hash = 'plan-' + code;
+          }}/></label>
+      </section>
+    </div>
+  </div>;
+}

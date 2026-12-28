@@ -26,6 +26,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  // Phones only offer to add calendar files that arrive straight from the server.
+  if (new URL(request.url).pathname.endsWith('.ics')) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {

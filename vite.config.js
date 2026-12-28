@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Script } from 'node:vm';
+import { calendarFile } from './src/reminders.js';
 
 export default defineConfig({
   base: './',
@@ -11,8 +12,9 @@ export default defineConfig({
     apply: 'build',
     async closeBundle() {
       const dist = new URL('./dist/', import.meta.url);
+      await writeFile(new URL('reminders.ics', dist), calendarFile());
       const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
-        .filter((entry) => entry.isFile() && entry.name !== 'sw.js')
+        .filter((entry) => entry.isFile() && !['sw.js', 'reminders.ics'].includes(entry.name))
         .map((entry) => join(entry.parentPath, entry.name).slice(dist.pathname.length))
         .sort();
       const hash = createHash('sha256');
