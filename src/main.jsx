@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BedDouble, CalendarDays, ChevronRight, Ellipsis, Map as MapIcon, Utensils } from 'lucide-react';
+import { BedDouble, CalendarDays, ChevronRight, Ellipsis, Map as MapIcon, Mic, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { Brand } from './shared.jsx';
@@ -14,10 +14,11 @@ import FoodPage from './food.jsx';
 import TripMap from './trip-map.jsx';
 import { Backup, Credits, Prep, Sources } from './practical.jsx';
 import { Appearance } from './appearance.jsx';
+import { Alarm, GoPage, ImportPage, Remind } from './live.jsx';
 import './styles.css';
 
-const auxiliary = { prep: ['预约与待办', Prep], backup: ['交通备选', Backup], sources: ['官方资料', Sources], credits: ['摄影来源', Credits] };
-const nav = [['overview','行程',CalendarDays], ['map','地图',MapIcon], ['food','美食',Utensils], ['prep','更多',Ellipsis]];
+const auxiliary = { remind: ['提醒与分享', Remind], prep: ['预约与待办', Prep], backup: ['交通备选', Backup], sources: ['资料', Sources], credits: ['摄影', Credits] };
+const nav = [['overview','行程',CalendarDays], ['map','地图',MapIcon], ['go','现在',Mic], ['food','美食',Utensils], ['remind','更多',Ellipsis]];
 
 function Header({ section }) {
   const { now } = useTrip();
@@ -86,12 +87,14 @@ function Overview() {
 }
 
 function App() {
-  const [hash, setHash] = useState(() => location.hash.slice(1));
   const { active, open } = useTrip();
+  // During the trip the site opens on the large-button page.
+  const [hash, setHash] = useState(() => location.hash.slice(1) || (active ? 'go' : ''));
   const [,page,number,stop] = /^(day|map|food)-([1-5])(?:-(\d+))?$/.exec(hash) || ['', hash==='nearby' ? 'food' : hash];
   const day = number ? Number(number)-1 : null;
   const more = Object.hasOwn(auxiliary,page);
-  const section = more ? 'prep' : ['food','map'].includes(page) ? page : 'overview';
+  const shared = /^plan-([\w-]+)$/.exec(hash)?.[1];
+  const section = more ? 'remind' : ['food','map','go'].includes(page) ? page : shared ? 'go' : 'overview';
   const [title,Aux] = more ? auxiliary[page] : [(page==='day' && days[day]?.title) || nav.find(([id]) => id===section)[1]];
   useEffect(() => {
     const order = value => Number(/^day-([1-5])/.exec(value)?.[1] || 0);
@@ -128,11 +131,14 @@ function App() {
     <Header section={section}/>
     <main id="main-content" tabIndex={-1} key={route}>
       {section==='overview' && (page==='day' && day!==null ? <DayPage day={day} key={day} focus={Number(stop)}/> : <Overview/>)}
+      {page==='go' && <GoPage/>}
+      {shared && <ImportPage code={shared} key={shared}/>}
       {page==='map' && <div className="frame map-page"><TripMap key={mapDay} initialDay={mapDay}/></div>}
       {page==='food' && <FoodPage views={diningViews.current} route={route} day={day} stop={stop}/>}
       {more && <><div className="frame subnav" role="navigation" aria-label="更多内容">{Object.entries(auxiliary).map(([id,[label]]) =>
         <a key={id} href={'#'+id} aria-current={id===page?'page':undefined}>{label}</a>)}</div><Aux/></>}
     </main>
+    <Alarm/>
     <Sheet/>
   </>;
 }

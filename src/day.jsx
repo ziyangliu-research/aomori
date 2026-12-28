@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { BedDouble, BusFront, Car, Camera, Check, ChevronRight, CloudSnow, Map, Navigation, Phone, TrainFront, Utensils } from 'lucide-react';
+import { BedDouble, BusFront, Car, Camera, Check, ChevronRight, Clock3, CloudSnow, Lock, Map, Navigation, Phone, Replace, SkipForward, TrainFront, Undo2, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { External, mapsDirection, NavigateLink, telephone } from './shared.jsx';
 import { Place, PositionControl, useTrip } from './context.jsx';
 import { Note } from './practical.jsx';
-import { departureClock, progress, timelinePosition, timeLabel } from './trip.js';
+import { departureClock, timelinePosition, timeLabel } from './trip.js';
+import { activeStops, canSwap } from './plan.js';
 import { useSwipe } from './motion.js';
 import TripMap from './trip-map.jsx';
 
@@ -52,6 +53,7 @@ export function Now({ state }) {
   const { day, current, upcoming, manual, index, next, transport, departure, live } = state;
   const target = next || current;
   const destination = upcoming ? current.place : current.departure && current.end && !state.between ? current.end : target.place;
+  const spot = !(current.departure && current.end && !upcoming && !state.between) && target.spot || locations[destination];
   const boarding = transport && transport.place!==destination && transport.place!==current.place;
   const backup = current.backup || transport?.backup;
   const Vehicle = transport && iconFor(transport);
@@ -79,7 +81,7 @@ export function Now({ state }) {
     </div>
     <div className="now-tools">
       <div className="action-links">
-        <NavigateLink query={locations[destination].query}>去{locations[destination].name}</NavigateLink>
+        <NavigateLink query={spot.query}>去{spot.name}</NavigateLink>
         {boarding && <Place id={transport.place}>乘车点 · {locations[transport.place].name}</Place>}
         <BackupButton id={backup}/>
         {transport?.backup && backup!==transport.backup && <button className="text-link" onClick={()=>open({backup:transport.backup})}>乘车备选</button>}
@@ -104,18 +106,20 @@ function Timing({ time, clock }) {
 const tags = { pass:'JR Pass', book:'预约制', pending:'待确认' };
 
 function Line({ event, day, marked, focus, position, now }) {
-  const { select } = useTrip();
+  const { select, change, open:show } = useTrip();
   const { index, time, title, place, end, kind, summary, detail, departure, backup, price, phone, dining, status, alternative } = event;
   const Icon = iconFor(event);
   const here = position?.index===index;
   const elapsed = position?.index>index;
   const [open,setOpen] = useState(focus || here || marked);
   const destination = departure || kind==='visit' ? place : end || place;
-  const url = event.url || (!phone && (departure || kind==='visit' || kind==='stay') && locations[place].url);
-  const stops = [...new Set([place,...(event.via||[]),end].filter(Boolean))];
+  const url = event.url || (!event.swapped && !phone && (departure || kind==='visit' || kind==='stay') && locations[place].url);
+  const spot = event.spot || locations[destination];
+  const stops = event.spot ? [] : [...new Set([place,...(event.via||[]),end].filter(Boolean))];
+  const off = event.skipped || event.dropped;
   const taxi = title.startsWith("出租车");
   const id = eventLink(day,index).slice(1);
-  return <article id={id} className={'line '+kind+(marked?' marked':'')+(focus?' focused':'')+(here?' on-clock':'')+(elapsed?' elapsed':'')+(open?' open':'')}
+  return <article id={id} className={'line '+kind+(marked?' marked':'')+(focus?' focused':'')+(here?' on-clock':'')+(elapsed?' elapsed':'')+(open?' open':'')+(off?' off':'')}
     aria-current={here?'time':undefined}>
     <Timing time={time} clock={here ? timeLabel(now) : null}/>
     <div className="symbol">
@@ -130,18 +134,30 @@ function Line({ event, day, marked, focus, position, now }) {
         <span className="line-title">{title}</span>
         {summary && <span className="line-summary">{summary}</span>}
         <span className="tags">
+          {event.fixed && <span className="tag"><Lock size={12}/>定时</span>}
+          {event.skipped && <span className="tag pending">已跳过</span>}
+          {event.dropped && <span className="tag pending">放不下，已略过</span>}
+          {event.risk && <span className="tag pending">可能赶不上，看备选</span>}
+          {(event.moved || event.swapped) && <span className="tag pending">已调整</span>}
           {Object.entries(tags).map(([key,label])=>status?.includes(key) && <span key={key} className={'tag '+key}>{label}</span>)}
           {price && <span className="tag">{price}</span>}
         </span>
       </button>
-      <a className="go" href={mapsDirection(locations[destination].query)} target="_blank" rel="noopener noreferrer"
-        aria-label={'导航到'+locations[destination].name}><Navigation size={18}/></a>
+      <a className="go" href={mapsDirection(spot.query)} target="_blank" rel="noopener noreferrer"
+        aria-label={'导航到'+spot.name}><Navigation size={18}/></a>
       <div className="entry-more" id={id+'-more'} inert={!open}><div>
-        <p>{detail}</p>
+        {detail && <p>{detail}</p>}
         <div className="chips">
           {stops.map(stop=><Place id={stop} key={stop}/>)}
           {alternative && <Place id={alternative}>备选 {locations[alternative].name}</Place>}
         </div>
+        {!event.fixed && <div className="edit">
+          <button onClick={()=>change(day,c=>({...c,skip:event.skipped?c.skip.filter(i=>i!==index):[...c.skip,index]}))}>
+            {event.skipped?<><Undo2 size={18}/>恢复</>:<><SkipForward size={18}/>跳过</>}</button>
+          {!off && event.start!==null && <button onClick={()=>change(day,c=>({...c,late:[...c.late,{from:index,min:15}].slice(-12)}))}><Clock3 size={18}/>晚 15 分</button>}
+          {!off && canSwap(event) && <button onClick={()=>show({swap:{day,index}})}><Replace size={18}/>换地方</button>}
+          {event.swapped && <button onClick={()=>change(day,c=>({...c,swap:Object.fromEntries(Object.entries(c.swap).filter(([i])=>Number(i)!==index))}))}><Undo2 size={18}/>换回来</button>}
+        </div>}
         <div className="action-links">
           {dining && <a className="text-link" href={'#food-'+(day+1)+'-'+index}><Utensils size={15}/>附近美食</a>}
           {taxi && <External href={mapsDirection(locations[end].query,locations[place].query)+'&travelmode=driving'}>路线</External>}
@@ -156,10 +172,11 @@ function Line({ event, day, marked, focus, position, now }) {
 }
 
 export default function DayPage({ day, focus }) {
-  const { now, today, choices } = useTrip();
-  const state = progress(day,now,choices[day]);
+  const { now, today, chosen, stateFor, lists } = useTrip();
+  const state = stateFor(day);
+  const picked = chosen(day);
   const d = days[day];
-  const position = timelinePosition(day,now);
+  const position = timelinePosition(day,now,activeStops(lists[day]));
   const swipe = useSwipe(by=>{ if (days[day+by]) location.hash = 'day-'+(day+by+1); });
   return <div className="frame daily">
     <nav className="day-tabs" aria-label="日期">{days.map((item,i)=><a key={i} href={'#day-'+(i+1)} aria-current={i===day?'page':undefined}>
@@ -172,7 +189,7 @@ export default function DayPage({ day, focus }) {
           <a className="tool" href={'#map-'+(day+1)}><Map size={17}/>地图</a></div>
         {(state.live || state.manual) && <Now state={state}/>}
         <div className="timeline">
-          {d.events.map((event,index)=><Line key={index} position={position} now={now} day={day} event={{...event,index}} marked={choices[day]===index} focus={focus===index}/>)}
+          {lists[day].map((event,index)=><Line key={index} position={position} now={now} day={day} event={event} marked={picked===index} focus={focus===index}/>)}
         </div>
         <Note id={'day'+day} label="当天备注"/>
         {day<4 && <a className="open-day" href={'#day-'+(day+2)}>{days[day+1].date} {days[day+1].title}<ChevronRight size={19}/></a>}

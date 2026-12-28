@@ -1,11 +1,14 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { LocateFixed } from 'lucide-react';
 import { days } from './itinerary.js';
 import { areas, locations } from './locations.js';
-import { distance, nearest, progress, tripDay } from './trip.js';
+import { distance, nearest, progress, suggestedIndex, tripDay } from './trip.js';
+import { activeStops, cleanPlan, planDay } from './plan.js';
 
 const Trip = createContext();
 export const useTrip = () => useContext(Trip);
+const planKey = 'aomori-plan';
+const blank = { skip:[], swap:{}, late:[] };
 
 export function TripProvider({ children }) {
   const [now, setNow] = useState(Date.now);
@@ -17,6 +20,31 @@ export function TripProvider({ children }) {
     try { return JSON.parse(localStorage.getItem('aomori-current')) || {}; }
     catch { return {}; }
   });
+  const [plan,setPlan] = useState(() => {
+    try { return cleanPlan(JSON.parse(localStorage.getItem(planKey))); }
+    catch { return {}; }
+  });
+  const past = useRef([]);
+  const lists = useMemo(()=>days.map((_,i)=>planDay(i,plan[i])),[plan]);
+  function store(value) {
+    setPlan(value);
+    try { localStorage.setItem(planKey,JSON.stringify(value)); } catch {}
+  }
+  function replacePlan(value) {
+    past.current.push(plan);
+    store(cleanPlan(value));
+  }
+  function change(day, update) {
+    const next = cleanPlan({...plan,[day]:update(plan[day] || blank)});
+    past.current.push(plan);
+    store(next);
+    return { after:planDay(day,next[day]) };
+  }
+  function undo() {
+    if (!past.current.length) return false;
+    store(past.current.pop());
+    return true;
+  }
   useEffect(() => {
     let timer;
     const refresh = () => {
@@ -36,7 +64,15 @@ export function TripProvider({ children }) {
   }, []);
   const today = tripDay(now);
   const live = !!days[today];
-  const active = live ? progress(today, now, choices[today]) : null;
+  // A manual choice steps aside once the clock has moved on by itself.
+  const chosen = day => {
+    const choice = choices[day];
+    if (choice == null) return null;
+    const { index, base } = typeof choice==='number' ? { index:choice, base:choice } : choice;
+    return day===today && suggestedIndex(activeStops(lists[day]),now)>Math.max(index,base) ? null : index;
+  };
+  const stateFor = day => progress(day, now, chosen(day), activeStops(lists[day]));
+  const active = live ? stateFor(today) : null;
   const gps = position && now - position.time < 600000 ? position : null;
   const gpsArea = gps && nearest(gps);
   const area = manualArea || gpsArea || active?.anchor || 'aomori';
@@ -50,16 +86,31 @@ export function TripProvider({ children }) {
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       setPosition({ lat: coords.latitude, lng: coords.longitude, time: Date.now() });
       setArea('');
+      try { localStorage.setItem('aomori-follow','1'); } catch {}
       onSuccess?.();
       setGeo('');
     }, fail, { timeout: 10000, maximumAge: 30000, enableHighAccuracy: true });
   }
+  // Once located, keep the position fresh whenever the page comes back into view.
+  const relocate = useRef(null);
+  relocate.current = () => {
+    let follow = false;
+    try { follow = localStorage.getItem('aomori-follow')==='1'; } catch {}
+    if (follow && live && !document.hidden && !manualArea && (!position || Date.now()-position.time>240000)) locate();
+  };
+  useEffect(()=>{
+    const refresh = () => relocate.current();
+    refresh();
+    document.addEventListener('visibilitychange',refresh);
+    const timer = setInterval(refresh,300000);
+    return ()=>{ clearInterval(timer); document.removeEventListener('visibilitychange',refresh); };
+  },[]);
   function select(day,index) {
-    const value = { ...choices, [day]: index };
+    const value = { ...choices, [day]: index==null ? null : { index, base:suggestedIndex(activeStops(lists[day]),Date.now()) } };
     setChoices(value);
     try { localStorage.setItem('aomori-current',JSON.stringify(value)); } catch {}
   }
-  return <Trip.Provider value={{ now, today, active, choices, select, area, gps, manualArea, setArea, geo, locate, panel, open }}>
+  return <Trip.Provider value={{ now, today, active, chosen, stateFor, lists, plan, change, undo, canUndo:past.current.length>0, replacePlan, select, area, gps, manualArea, setArea, geo, locate, panel, open }}>
     {children}
   </Trip.Provider>;
 }
