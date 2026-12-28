@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BellRing, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Undo2, Utensils, Volume2, X } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Undo2, Volume2, X } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
@@ -7,6 +7,7 @@ import { useTrip } from './context.jsx';
 import { distance, timeLabel, tripDay } from './trip.js';
 import { reminders, googleCalendar } from './reminders.js';
 import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
+import { replaceable, standing, suggest } from './ideas.js';
 import { Recognition, speak, understand } from './voice.js';
 
 const minute = 60000;
@@ -30,10 +31,12 @@ function useSeconds() {
 
 export function GoPage() {
   const now = useSeconds();
-  const { today, active, lists, gps, locate, geo, change, undo, canUndo, select, open } = useTrip();
+  const { active, lists, gps, locate, geo, change, undo, canUndo, select, open } = useTrip();
   const [answer, setAnswer] = useState('');
+  const [heading, setHeading] = useState(null);
   const [listening, setListening] = useState(false);
-  // A plan change waiting for a tap: { type:'skip', stop } | { type:'move', stop } | { type:'late', min } | { type:'undo' }
+  // A plan change waiting for a tap: { type:'skip', stop } | { type:'move', stop } | { type:'late', min }
+  // | { type:'visit', row, stop } | { type:'undo' }
   const [ask, setAsk] = useState(null);
   const session = useRef(null);
   useEffect(() => () => session.current?.abort(), []);
@@ -42,9 +45,15 @@ export function GoPage() {
     const timer = setTimeout(() => { setAsk(null); setAnswer('没有点确认，计划没变。'); }, 15000);
     return () => clearTimeout(timer);
   }, [ask]);
+  useEffect(() => {
+    if (!answer || listening) return undefined;
+    const timer = setTimeout(() => setAnswer(''), 20000);
+    return () => clearTimeout(timer);
+  }, [answer, listening]);
   const ride = nextReminder(now, lists);
-  const advice = ride && leaveAdvice(ride, gps);
   const sameDay = ride && ride.day === tripDay(now);
+  // Without a position, the plan says where the group should be.
+  const advice = ride && leaveAdvice(ride, gps || (active && sameDay ? standing(active, null, now)?.origin : null));
   const near = ride && ride.start - now < 12 * 60 * minute;
   const slack = ride && advice.at - now;
   const mood = !ride || slack > 20 * minute ? 'calm' : slack > 0 ? 'soon' : 'rush';
@@ -61,7 +70,7 @@ export function GoPage() {
   const nowText = () => active
     ? (waiting ? '' : (active.between ? '上一项是 ' : '现在是 ') + current.title + '。') + (active.next ? '接下来是 ' + active.next.title + '。' : '') + rideText()
     : rideText();
-  const say = text => { setAsk(null); setAnswer(text); speak(text); };
+  const say = (text, link = null) => { setAsk(null); setAnswer(text); setHeading(link); speak(text); };
 
   function late(min) {
     if (!active) return say('旅行当天才能调整。');
@@ -80,13 +89,27 @@ export function GoPage() {
       if (!stop || stop.fixed) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
       request = { ...request, stop };
     }
+    if (request.type === 'visit') {
+      const stop = replaceable(active);
+      const name = locations[request.row.place].name;
+      request = { ...request, stop, note: (stop ? '代替「' + stop.title + '」，' : '计划不变，') + '可以待到 ' + timeLabel(request.row.until) + '，赶车时间不动。' };
+      setAnswer('');
+      return setAsk({ ...request, question: '去 ' + name + '？' });
+    }
     const question = { skip: () => '跳过 ' + request.stop.title + '？', move: () => '切到 ' + request.stop.title + '？', late: () => '往后推 ' + request.min + ' 分钟？', undo: () => '撤销上一次改动？' }[request.type]();
     setAnswer('');
     setAsk({ ...request, heard, question });
     speak(question);
   }
-  const accept = () => ({ skip: () => skip(ask.stop), move: () => moveTo(ask.stop), late: () => late(ask.min), undo: revert })[ask.type]();
+  const accept = () => ({ skip: () => skip(ask.stop), move: () => moveTo(ask.stop), late: () => late(ask.min), visit: () => visit(ask), undo: revert })[ask.type]();
   const revert = () => say(undo() ? '已经改回去了。' : '没有可以撤销的改动。');
+  function visit({ row, stop }) {
+    const spot = locations[row.place];
+    if (!stop) { setAsk(null); location.assign(mapsDirection(spot.query)); return; }
+    change(active.day, c => ({ ...c, swap: { ...c.swap, [stop.index]: { place: row.place } } }));
+    select(active.day, stop.index);
+    say('好，去 ' + spot.name + '。', mapsDirection(spot.query));
+  }
   function skip(stop) {
     change(active.day, c => ({ ...c, skip: [...new Set([...c.skip, stop.index])] }));
     if (stop.index === active.index) select(active.day, null);
@@ -110,7 +133,7 @@ export function GoPage() {
     location.assign(mapsDirection(spot.query));
   }
   // Head for the platform once it is time, otherwise for the current plan.
-  const destination = ride && (!active || mood !== 'calm') ? locations[ride.place]
+  const destination = ride && (!active || waiting || mood !== 'calm') ? locations[ride.place]
     : active ? target(active.between && active.next ? active.next : current) : locations.ueno;
 
   function run(text) {
@@ -120,6 +143,10 @@ export function GoPage() {
       late: () => propose(intent, text), skip: () => propose(intent, text), undo: () => propose(intent, text),
       navigate: () => go(intent.place), food: () => { location.hash = 'food'; },
       locate: () => { say('正在定位。'); locate(); },
+      ideas: () => {
+        const names = suggest({ now, active, lists, ride, position: gps }).rows.filter(r => !r.unsure).map(r => locations[r.place].name);
+        say(names.length ? '来得及去的有 ' + names.join('、') + '。在屏幕上点一个就行。' : '赶下一趟之前，没有来得及去的地方。');
+      },
       backup: () => {
         const last = reminders.findLast(r => r.start <= now + 30 * minute && r.day === active?.day && r.backup) || (ride?.backup && ride);
         if (last) { say('备选打开了，看屏幕。'); open({ backup: last.backup }); }
@@ -153,52 +180,77 @@ export function GoPage() {
       if (text && failure !== 'aborted') return run(text);
       if (failure === 'aborted') return;
       say(failure === 'not-allowed' || failure === 'service-not-allowed' ? '没有麦克风权限，请在浏览器设置里打开。'
-        : failure === 'network' ? '没有信号，语音识别用不了，请点下面的大按钮。' : '没听清，再点一次试试。');
+        : failure === 'network' ? '没有信号，语音识别用不了，请直接看屏幕。' : '没听清，再点一次试试。');
     };
     try { heard.start(); setListening(true); setAnswer(''); navigator.vibrate?.(30); }
     catch { say('语音没有启动，再点一次试试。'); }
   }
 
+  const { rows, arriving, located } = suggest({ now, active, lists, ride, position: gps });
+  const today = active ? activeStops(lists[active.day]) : ride ? activeStops(lists[ride.day]).slice(0, 4) : [];
+  const later = active ? today.filter(e => waiting ? e.index >= active.index : e.index > active.index).slice(0, waiting ? 3 : 2) : today;
+  const planDay = active?.day ?? ride?.day;
+  const caption = listening ? answer || '在听，请说' : '点一下说话';
+
   return <div className="frame go-page">
-    <h1 className="sr-only">现在</h1>
+    <h1 className="sr-only">首页</h1>
     <section className={'go-ride ' + mood} aria-label="下一个要赶的时间">
       {ride ? <>
         <p>{sameDay ? '下一个要赶的' : days[ride.day].date + ' 要赶的'}</p>
-        <div className="go-time"><b>{timeLabel(ride.start)}</b><strong role="timer">{near ? '还有 ' + span(ride.start - now) : days[ride.day].week.split(' ')[0]}</strong></div>
+        <div className="go-time"><b>{timeLabel(ride.start)}</b>
+          <strong role="timer">{near ? <><small>还有</small>{span(ride.start - now).replaceAll(' ', '')}</> : days[ride.day].week.split(' ')[0]}</strong></div>
         <h2>{ride.title}</h2>
         <p className="go-leave">{slack > 0 ? timeLabel(advice.at) + ' 前动身' : '现在就动身'}
-          {advice.trip && <small>离{locations[ride.place].name}约 {advice.trip.minutes} 分钟，{advice.trip.walking ? '步行' : '乘车'}粗估</small>}</p>
+          {advice.trip?.minutes > 2 && (gps || advice.at < ride.start - ride.leave * minute) && <small>离{locations[ride.place].name}约 {advice.trip.minutes} 分钟</small>}</p>
       </> : <h2>全部赶车都结束了</h2>}
     </section>
-    {active && <section className="go-current">
-      {!waiting && <p>{active.between ? '上一项' : '现在'} <strong>{current.title}</strong></p>}
-      {active.next && <p>接下来 <strong>{active.next.start ? active.next.time.split(' – ')[0] + ' ' : ''}{active.next.title}</strong></p>}
-    </section>}
+
+    {(active || later.length > 0) && <ol className="go-today">
+      {active && !waiting && <li className="on"><a href={'#day-' + (planDay + 1) + '-' + active.index}><b>{active.between ? '刚才' : '现在'}</b><span>{current.title}</span></a></li>}
+      {later.map(e => <li key={e.index}><a href={'#day-' + (planDay + 1) + '-' + e.index}><b>{e.start ? timeLabel(e.start) : '之后'}</b><span>{e.title}</span></a></li>)}
+    </ol>}
+
     {arrived && <button className="go-arrived" onClick={() => moveTo(arrived)}>
       <Locate size={24}/>你在{locations[arrived.place].name}附近，切到这一项</button>}
-    {ask ? <section className="go-ask" role="alertdialog" aria-labelledby="go-question">
+
+    {rows.length > 0 && <section className="go-ideas">
+      <header><h2>{arriving ? '到了以后可以去' : '来得及去'}</h2>
+        {!located && !arriving && <button onClick={() => locate()} disabled={geo === '定位中…'}><Locate size={18}/>{geo || '按我的位置'}</button>}</header>
+      <ul>{rows.map(row => <li key={row.place}><button className={row.unsure ? 'unsure' : ''} onClick={() => row.unsure ? open({ place: row.place }) : propose({ type: 'visit', row })}>
+        <span><strong>{locations[row.place].name}</strong><small>{row.why}</small></span>
+        <span><b>{row.there ? (row.walking ? '步行 ' : '乘车 ') + row.there + ' 分' : '就在这里'}</b>
+          <small>{row.unsure ? '营业未核实' : '待到 ' + timeLabel(row.until)}</small></span></button></li>)}</ul>
+    </section>}
+
+    <div className={'go-deck' + (listening ? ' on' : '')}>
+      <svg className="rings" viewBox="-200 -100 400 200" aria-hidden="true">{[66, 79, 93, 108, 124, 141, 159, 178].map((r, i) =>
+        <circle key={r} r={r} pathLength={Math.round(r * .7)} style={{ '--i': i }}/>)}</svg>
+      <button className="side" onClick={() => say(nowText())}><Volume2 size={26}/><span>朗读</span></button>
+      <button className="go-mic" aria-pressed={listening} aria-label={listening ? '停止听' : '说话'} onClick={listen}><Mic size={44} strokeWidth={1.6}/></button>
+      <a className="side" href={mapsDirection(destination.query)} target="_blank" rel="noopener noreferrer" aria-label={'导航到' + destination.name}><Navigation size={26}/><span>导航</span></a>
+      <p aria-live="polite">{caption}</p>
+    </div>
+
+    {active && <details className="go-edit">
+      <summary>改计划</summary>
+      <div>
+        <button onClick={() => propose({ type: 'skip' })}><SkipForward size={26}/>跳过</button>
+        <button onClick={() => late(15)}><Clock3 size={26}/>晚 15 分</button>
+        <button onClick={() => done()} disabled={!active.next}><ArrowRight size={26}/>下一项</button>
+      </div>
+    </details>}
+
+    {ask ? <section className="go-panel" role="alertdialog" aria-labelledby="go-question">
       {ask.heard && <p>听到「{ask.heard}」</p>}
       <h2 id="go-question">{ask.question}</h2>
-      <div><button onClick={() => say('好，计划没变。')}>不改</button>
-        <button className="yes" onClick={accept}>{{ skip: '跳过', move: '切换', late: '推迟', undo: '撤销' }[ask.type]}</button></div>
-    </section> : <div className={'go-deck' + (listening ? ' on' : '')}>
-      <svg className="rings" viewBox="-200 -100 400 200" aria-hidden="true">{[80, 94, 109, 125, 142, 160, 179].map((r, i) =>
-        <circle key={r} r={r} pathLength={Math.round(r * .7)} style={{ '--i': i }}/>)}</svg>
-      <button className="side" onClick={() => say(nowText())}><Volume2 size={28}/><span>朗读</span></button>
-      <button className="go-mic" aria-pressed={listening} aria-label={listening ? '停止听' : '说话'} onClick={listen}><Mic size={52} strokeWidth={1.6}/></button>
-      <a className="side" href={mapsDirection(destination.query)} target="_blank" rel="noopener noreferrer" aria-label={'导航到' + destination.name}><Navigation size={28}/><span>导航</span></a>
-    </div>}
-    <div className="go-answer" role="status">{answer || (listening ? '在听，请说' : ask ? '' : '点一下，说「下一班车几点」')}
-      {canUndo && !ask && !listening && <button onClick={revert}><Undo2 size={20}/>撤销刚才的改动</button>}</div>
-    <div className="go-grid">
-      <button onClick={() => done()} disabled={!active?.next}><ArrowRight size={28}/>下一项</button>
-      <button onClick={() => late(15)} disabled={!active}><Clock3 size={28}/>晚 15 分钟</button>
-      <button onClick={() => propose({ type: 'skip' })} disabled={!active}><SkipForward size={28}/>跳过</button>
-      <button onClick={() => locate()} disabled={geo === '定位中…'}><Locate size={28}/>{geo === '定位中…' ? geo : gps ? '更新位置' : '按位置算时间'}</button>
-      <a href="#food"><Utensils size={28}/>附近美食</a>
-      <a href="#remind"><BellRing size={28}/>提醒与分享</a>
-    </div>
-    {geo && geo !== '定位中…' && <p className="go-note" role="status">{geo}</p>}
+      {ask.note && <p>{ask.note}</p>}
+      <div><button onClick={() => say('好，计划没变。')}>{ask.type === 'visit' ? '不去' : '不改'}</button>
+        <button className="yes" onClick={accept}>{{ skip: '跳过', move: '切换', late: '推迟', undo: '撤销', visit: '去这里' }[ask.type]}</button></div>
+    </section> : answer && !listening && <section className="go-panel" role="status">
+      <h2>{answer}</h2>
+      <div>{canUndo && <button onClick={revert}>撤销改动</button>}{heading ? <a className="yes" href={heading} target="_blank" rel="noopener noreferrer">导航</a>
+        : <button className={canUndo ? '' : 'wide'} onClick={() => setAnswer('')}>知道了</button>}</div>
+    </section>}
   </div>;
 }
 

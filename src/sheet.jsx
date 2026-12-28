@@ -4,6 +4,7 @@ import { ArrowRight, Phone, X } from 'lucide-react';
 import { useTrip } from './context.jsx';
 import { locations } from './locations.js';
 import { days, scenarios } from './itinerary.js';
+import { openHours } from './ideas.js';
 import { distance, stopForPlace } from './trip.js';
 import { External, mapSearch, mapsDirection, NavigateLink, photo, telephone } from './shared.jsx';
 import { Returns } from './practical.jsx';
@@ -83,15 +84,17 @@ function SwapPicker({ day, index }) {
   const [title,setTitle] = useState('');
   const origin = gps || locations[lists[day][index].place];
   const choices = Object.entries(locations).filter(([,p])=>!['station','hotel'].includes(p.kind))
-    .map(([id,p])=>({id,p,meters:distance(origin,p)})).sort((a,b)=>a.meters-b.meters).slice(0,24);
+    
+    .map(([id,p])=>({id,p,meters:distance(origin,p),closed:p.kind==='food' ? !!service(p,days[day].full).closed : openHours(id,day)?.hours===null}))
+    .sort((a,b)=>a.closed-b.closed || a.meters-b.meters).slice(0,24);
   const use = value => { change(day,c=>({...c,swap:{...c.swap,[index]:value}})); open(null); };
   return <>
     <form className="swap-form" onSubmit={e=>{e.preventDefault(); if(title.trim()) use({title:title.trim()});}}>
       <input type="text" aria-label="地点名称" placeholder="写地名，最好用日文" autoComplete="off" maxLength={40} value={title} onChange={e=>setTitle(e.target.value)}/>
       <button disabled={!title.trim()}>就去这里</button>
     </form>
-    <ul className="swap-list">{choices.map(({id,p,meters})=><li key={id}><button onClick={()=>use({place:id})}>
-      <span>{p.name}</span><small>{distanceText(meters)}</small></button></li>)}</ul>
+    <ul className="swap-list">{choices.map(({id,p,meters,closed})=><li key={id}><button disabled={closed} onClick={()=>use({place:id})}>
+      <span>{p.name}</span><small>{closed ? '当日休' : distanceText(meters)}</small></button></li>)}</ul>
   </>;
 }
 
