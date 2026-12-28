@@ -38,11 +38,11 @@ test('maps, connections, and official sources remain linked to itinerary dates',
 test('New Year’s Day starts at Apple Land and reaches the swans before closing', () => {
   const visits = days[3].events.filter(({ kind }) => kind === 'visit');
   assert.deepEqual(visits.map(({ title }) => title), [
-    appleLand.name, '弘前城、弘前公园', '白鳥ふれあい広場', '弘前公园冬樱点灯',
+    appleLand.name, '白鳥ふれあい広場', '弘前城、弘前公园', '弘前公园冬樱点灯',
   ]);
-  assert.deepEqual(visits.map(({ time }) => time), ['10:00 – 11:15', '12:30 – 13:30', '14:40 – 15:35', '16:30 – 18:00']);
+  assert.deepEqual(visits.map(({ time }) => time), ['10:30 – 11:30', '13:10 – 14:40', '15:45 – 16:30', '16:30 – 18:00']);
   assert.deepEqual(dayRoutes[3].filter((stop) => ['appleLand', 'castle', 'swans', 'blossoms'].includes(stop)), [
-    'appleLand', 'castle', 'swans', 'blossoms',
+    'appleLand', 'swans', 'castle', 'blossoms',
   ]);
   assert.equal(locations.appleLand.query, appleLand.map);
   assert.ok(tasks.some(({ id }) => id === 'apple-land-day-use'));

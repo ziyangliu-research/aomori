@@ -380,7 +380,7 @@ export const days = [
         "title": "弘前 → 平贺 → Apple Land",
         "summary": "弘南线约 15 分钟，另购票 · 步行约 15 分钟到温泉",
         "kind": "transport",
-        "detail": "在弘前站换乘弘南线至平贺站，弘南铁道另购票。NAVITIME 所列元日班次：08:38 → 08:53、09:50 → 10:07。温泉 10:30 开门，乘 09:50 就来得及。衔接不便时从弘前站搭出租车直达。",
+        "detail": "在弘前站换乘弘南线至平贺站，弘南铁道另购票。NAVITIME 所列元日班次：08:38 → 08:53、09:50 → 10:07。温泉 10:30 开门，乘 09:50 正好。再晚一班就没时间泡了。衔接不便时从弘前站搭出租车直达。",
         "url": "https://konantetsudo.jp/",
         "place": "hirosaki",
         "end": "hiraka",
@@ -389,101 +389,84 @@ export const days = [
         "estimated": true
       },
       {
-        "time": "10:00 – 11:15",
+        "time": "10:30 – 11:30",
         "title": "Apple Land 苹果温泉",
-        "summary": "日归 10:30 起，大人 ¥630 · 元日不在休馆日内",
+        "summary": "日归 10:30 起，大人 ¥630 · 11:33 前离开去平贺站",
         "kind": "visit",
-        "detail": "招牌浴池里漂着苹果。官网日归时段为 10:30–14:30，最晚 14:00 入场，比计划的 10:00 晚半小时。官网公布的休馆日是 12/31、1/5、1/6，元日不在其中。",
+        "detail": "招牌浴池里漂着苹果。官网日归时段为 10:30–14:30。官网公布的休馆日是 12/31、1/5、1/6，元日不在其中。步行回平贺站约 15 分钟，雪地要多留时间。",
         "url": "https://www.apple-land.co.jp/onsen.php",
         "place": "appleLand",
         "backup": "bath",
         "phone": "0172-44-3711"
       },
       {
-        "time": "11:15 – 12:30",
-        "title": "Apple Land → 弘前城",
-        "summary": "弘南线转巴士或出租车 · 途中午餐",
+        "time": "11:58 – 12:14",
+        "title": "平贺 → 弘前",
+        "summary": "弘南线，另购票 · 到弘前有 26 分钟，买好午餐带走",
         "kind": "transport",
-        "detail": "从平贺站乘弘南线回弘前（11:58 → 12:14，元日前请在车站再看一眼），再搭市内巴士或出租车到弘前公园。午餐选站前或公园附近营业的店。入浴结束偏晚时，可从温泉直接搭车去弘前城。",
-        "place": "appleLand",
-        "end": "castle",
+        "detail": "弘南线每小时一班，下一班 12:58 接不上去藤崎的 JR。班次来自 NAVITIME 的 1/1 时刻，上午到平贺站时再看一眼站内时刻表。元日店铺可能不开，午餐最好早上先买好。",
+        "url": "https://konantetsudo.jp/",
+        "place": "hiraka",
+        "end": "hirosaki",
         "backup": "bath",
-        "dining": { "area": "hirosaki", "meal": "lunch" },
+        "dining": {
+          "area": "hirosaki",
+          "meal": "lunch"
+        },
         "departure": true,
-        "estimated": true,
-        "via": [
-          "hiraka",
-          "hirosaki"
-        ],
-        "leisure": 25
+        "leisure": 15
       },
       {
-        "time": "12:30 – 13:30",
-        "title": "弘前城、弘前公园",
-        "summary": "雪中城郭 · 天守内部暂停开放",
-        "kind": "visit",
-        "detail": "冬季本丸、北之郭区域通常免费，天守内部因保存修理与抗震工程暂停开放；休息设施可能休馆。",
-        "url": "https://aomori-tourism.com/spot/detail_205.html",
-        "place": "castle"
-      },
-      {
-        "time": "13:30 – 14:40",
-        "title": "弘前城 → 藤崎",
-        "summary": "白神4号 14:30 → 14:47，指定席需另订 · 或出租车",
+        "time": "12:40 – 12:59",
+        "title": "弘前 → 藤崎",
+        "summary": "JR 五能线普通车 · 不用订座，可用 Pass",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "能对上 14:40 的是リゾートしらかみ4号，弘前 14:30 → 藤崎 14:47，全车指定席，需另订座位。前一班普通车是弘前 12:40 → 藤崎 13:00。没订到座位时，从弘前城搭出租车直达白鸟观赏广场。",
+        "detail": "往五所川原、深浦方向，元日运行。下一班普通车是 16:29，看不成天鹅，所以这班不能错过。",
         "url": "https://timetables.jreast.co.jp/",
-        "place": "castle",
-        "end": "swans",
+        "place": "hirosaki",
+        "end": "fujisaki",
         "backup": "swans",
-        "departure": true,
-        "estimated": true,
-        "via": [
-          "hirosaki",
-          "fujisaki"
-        ]
+        "departure": true
       },
       {
-        "time": "14:40 – 15:35",
+        "time": "13:10 – 14:40",
         "title": "白鳥ふれあい広場",
-        "summary": "看天鹅 · 室内观赏设施 16:00 关闭",
+        "summary": "看天鹅 · 室内观赏设施 09:00–16:00",
         "kind": "visit",
         "status": [
           "suggest"
         ],
-        "detail": "藤崎站步行约 10 分钟。观赏设施冬季开放 09:00–16:00，安排在白天到访。",
+        "detail": "藤崎站步行约 10 分钟。河边很冷，可以到观赏设施里取暖。元日设施是否开放没有查到公告。",
         "url": "https://aomori-tourism.com/spot/detail_323.html",
         "place": "swans",
         "backup": "swans"
       },
       {
-        "time": "15:35 以后",
+        "time": "15:02 – 15:22",
         "title": "藤崎 → 弘前",
-        "summary": "JR 15:02 后要等到 17:18 · 建议出租车",
+        "summary": "JR 普通车 · 下一班要等到 17:18",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "藤崎往弘前的 JR，15:02 之后下一班是 17:18（JR 1 月休日时刻表），接不上点灯。建议提前约出租车回酒店或前往弘前公园外濠。",
+        "detail": "往弘前方向，元日运行。错过后下一班是 17:18，17:37 到弘前。",
+        "url": "https://timetables.jreast.co.jp/",
         "place": "fujisaki",
         "end": "hirosaki",
         "backup": "swans",
-        "departure": true,
-        "estimated": true
+        "departure": true
       },
       {
-        "time": "16:15 左右",
-        "title": "Art Hotel 弘前シティ 入住",
-        "summary": "弘前站旁 · 次日清晨退房，最晚 11:00",
-        "kind": "stay",
-        "status": [
-          "book"
-        ],
-        "detail": "弘前市大町 1-1-2。1/2 清晨提前退房，最晚退房时间 11:00。",
-        "place": "artHotel"
+        "time": "15:45 – 16:30",
+        "title": "弘前城、弘前公园",
+        "summary": "趁天黑前看雪中城郭 · 天守内部暂停开放",
+        "kind": "visit",
+        "detail": "从弘前站乘市内巴士或出租车过去。冬季本丸、北之郭区域通常免费，天守内部因保存修理与抗震工程暂停开放；休息设施可能休馆。太冷时可以先回站旁的酒店入住，再来看点灯。",
+        "url": "https://aomori-tourism.com/spot/detail_205.html",
+        "place": "castle"
       },
       {
         "time": "16:30 – 18:00",
@@ -499,22 +482,36 @@ export const days = [
         "place": "blossoms"
       },
       {
-        "time": "18:00 以后",
+        "time": "18:15 左右",
+        "title": "Art Hotel 弘前シティ 入住",
+        "summary": "弘前站旁 · 次日清晨退房，最晚 11:00",
+        "kind": "stay",
+        "status": [
+          "book"
+        ],
+        "detail": "弘前市大町 1-1-2。1/2 清晨提前退房，最晚退房时间 11:00。",
+        "place": "artHotel"
+      },
+      {
+        "time": "18:30 以后",
         "title": "弘前晚餐、休息",
         "summary": "弘前站周边",
         "kind": "food",
         "detail": "翌日早起赶白神号。",
         "place": "hirosaki",
-        "dining": { "area": "hirosaki", "meal": "dinner" }
+        "dining": {
+          "area": "hirosaki",
+          "meal": "dinner"
+        }
       }
     ],
     "highlights": [
       "appleLand",
-      "castle",
       "swans",
+      "castle",
       "blossoms"
     ],
-    "keyTimes": "约 08:00 青森出发 · 14:40 看天鹅 · 16:30 点灯",
+    "keyTimes": "11:58 平贺 · 12:40 去藤崎 · 15:02 回弘前 · 16:30 点灯",
     "stay": "artHotel"
   },
   {
@@ -718,7 +715,7 @@ export const tasks = [
   {
     "id": "day4-transit",
     "title": "元日藤崎往返交通",
-    "detail": "去程订白神4号指定席（弘前 14:30 → 藤崎 14:47）或出租车。回程 15:02 后要等到 17:18，建议先约出租车。"
+    "detail": "JR 普通车往返，不用订座：弘前 12:40 → 藤崎 12:59，藤崎 15:02 → 弘前 15:22。前面要赶上弘南线平贺 11:58。"
   },
   {
     "id": "taxi1",
@@ -871,15 +868,15 @@ export const scenarios = [
   {
     "day": 3,
     "title": "Apple Land 上午入浴时段有变",
-    "detail": "官网日归时段 10:30 开始。时间紧时可从温泉乘出租车直达弘前城，并尽量在 15:00 前抵达藤崎。若当天暂停接待日归客，可从弘前站直接前往弘前城。",
+    "detail": "官网日归时段 10:30 开始。赶不上平贺 11:58 时，从温泉叫出租车去弘前站接 12:40，或直接去藤崎的白鸟观赏广场。若当天暂停接待日归客，可先去弘前城，再回弘前站乘 12:40。",
     "url": "https://www.apple-land.co.jp/",
     "phone": "0172-44-3711",
     "id": "bath"
   },
   {
     "day": 3,
-    "title": "藤崎 JR 班次不便",
-    "detail": "去程可订白神4号（弘前 14:30 → 藤崎 14:47，指定席），或从弘前城搭出租车直达白鸟观赏广场，室内观赏设施 16:00 关闭。返程 JR 在 15:02 后要等到 17:18，提前约车去酒店或外濠。",
+    "title": "错过去藤崎或回弘前的 JR",
+    "detail": "错过弘前 12:40 时，下一班普通车是 16:29，太晚了。可以从弘前站搭出租车去白鸟观赏广场，或者改为先逛弘前城。错过藤崎 15:02 时，叫出租车回弘前，或等 17:18 → 17:37 的 JR，点灯到 21:30，仍然来得及。",
     "id": "swans"
   },
   {
