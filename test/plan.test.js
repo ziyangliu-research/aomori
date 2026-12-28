@@ -98,7 +98,7 @@ test('leaving time follows the distance to the platform and stays earlier than t
 test('spoken Chinese maps to one clear action',()=>{
   for (const [text,type] of [['下一班车几点','departure'],['还有多久','departure'],['来得及吗','departure'],['我们晚了二十分钟','late'],
     ['车晚点了','late'],['今天晚上去哪','now'],['跳过这个','skip'],['这个不去了','skip'],['导航','navigate'],['带我去弘前城','navigate'],['错过车了','backup'],
-    ['到了','done'],['下一项','done'],['饿了','food'],['现在干什么','now'],['撤销','undo'],['嗯','unknown']]) assert.equal(understand(text).type,type,text);
+    ['到了','done'],['下一项','done'],['饿了','food'],['现在干什么','now'],['撤销','undo'],['嗯','unknown'],['不要跳过','unknown'],['先不推迟','unknown']]) assert.equal(understand(text).type,type,text);
   assert.equal(understand('我们晚了二十分钟').min,20);
   assert.equal(understand('多待半小时').min,30);
   assert.equal(understand('带我去弘前城').place,'castle');

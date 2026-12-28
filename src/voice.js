@@ -25,6 +25,8 @@ function placeIn(text) {
 export function understand(raw) {
   const text = raw.replace(/[\s，。？！,.?!]/g, '');
   const min = minutesIn(text);
+  // A refusal must not be read as the command it refuses.
+  if (/(别|不要|不用|不能|先不|不想)(跳过|取消|推迟|撤销)/.test(text)) return { type:'unknown' };
   if (/撤销|撤回|恢复|改回/.test(text)) return { type:'undo' };
   if (/错过|赶不上|没赶上|备选/.test(text)) return { type:'backup' };
   if (/推迟|延后|多待|多玩|再待|再玩|迟到|晚点|晚了|延误/.test(text) || (/晚/.test(text) && min)) return { type:'late', min: Math.min(240, min || 15) };
