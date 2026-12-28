@@ -18,8 +18,10 @@ npm run preview
 
 ## 界面维护
 
-- 外观默认随系统，页头的外观按钮可手动切换。主题偏好保存在 `aomori-theme`。初始配色见 `index.html`，主题切换见 `src/appearance.jsx`，色彩与布局见 `src/styles.css`。
+- 外观默认夜间，页头的外观按钮可切换浅色或跟随系统。主题偏好保存在 `aomori-theme`。初始配色见 `index.html`，主题切换见 `src/appearance.jsx`，色彩与布局见 `src/styles.css`。
 - 时间线标记按日本当地计划时间移动，手动选择独立保存。倒计时基于计划发车时刻，切回前台时刷新。没有具体时刻的接驳不推算时间。
+- 首页立体地形由 `src/terrain.jsx` 用离线海岸线绘制。山峰位置与海拔为真实值，坡面经过风格化处理。只在切换日期或拖动时重绘。
+- 时间轴条目点开后显示说明与链接，当前项和深链接目标自动展开。左右滑动切换日期。
 - [项目设计技能](.agents/skills/README.md) 附带来源和使用方式。验收时切换深浅色、减少动态效果，检查地图、抽屉、车次和窄屏换行。
 
 ## 更新行程
@@ -45,8 +47,8 @@ npm run preview
 ## 素材
 
 - 摄影清单和原图链接见网站 [摄影来源](#摄影来源维护)。Amazing AOMORI 青森县官方旅游图库允许用于推广青森旅游的网站，条款见各原图详情。保留作者权利。照片以 WebP 优化。
-- 首页八甲田树冰照片由 [Raita Futo](https://commons.wikimedia.org/wiki/File:Hakkoda_snow_monsters_(51885476927).jpg) 拍摄，采用 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)，已调整尺寸并在网站中裁切。雪中弘前城照片由 [Saalhaj](https://commons.wikimedia.org/wiki/File:Hirosaki-castle-winter.JPG) 提供，为公有领域。
-- 底图来自日本国土地理院，离线海岸线取自公有领域的 Natural Earth 1:10m 国界数据。字体为 Noto CJK 简体中文子集和 [Inter](https://rsms.me/inter/) 拉丁字符可变字重版（@fontsource-variable/inter 5.2.5），随带 SIL Open Font License。
+- 雪中弘前城照片由 [Saalhaj](https://commons.wikimedia.org/wiki/File:Hirosaki-castle-winter.JPG) 提供，为公有领域。
+- 底图来自日本国土地理院，离线海岸线取自公有领域的 Natural Earth 1:10m 国界数据。数字与拉丁字符使用 [Saira](https://github.com/Omnibus-Type/Saira) 可变字体（@fontsource-variable/saira 5.3.1）。中文优先使用系统字体，Noto CJK 简体中文子集作为后备。均随带 SIL Open Font License。
 
 ### 摄影来源维护
 

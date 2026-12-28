@@ -39,9 +39,9 @@ export const days = [
       {
         "time": "12:00 – 13:00",
         "title": "青森午餐",
-        "summary": "海鲜或乡土料理 · 鱼菜中心通常周二休息",
+        "summary": "海鲜或乡土料理 · 鱼菜中心 12/29 照常营业",
         "kind": "food",
-        "detail": "优先海鲜、当地料理。鱼菜中心当日常规休息，若未特别营业就改去其他店。",
+        "detail": "优先海鲜、当地料理。鱼菜中心平时周二休息，官方公告 12/29 照常营业，可以吃のっけ丼。",
         "place": "aomori",
         "dining": { "area": "aomori", "meal": "lunch" }
       },
@@ -192,7 +192,7 @@ export const days = [
         "departure": true
       },
       {
-        "time": "18:52 / 19:17",
+        "time": "18:52 / 19:10",
         "title": "新青森 → 青森",
         "summary": "JR 普通车 · 两班候选，回青森站",
         "kind": "transport",
@@ -229,7 +229,7 @@ export const days = [
           "book",
           "pass"
         ],
-        "detail": "已预约便指定券；乘车出示确认邮件及 JR Pass。车上无厕所。",
+        "detail": "已预约便指定券；乘车出示确认邮件及 JR Pass。JR EAST PASS 与 JAPAN RAIL PASS 可用，两种 South Hokkaido Rail Pass 不可用。车上无厕所。",
         "url": "https://www.jrbustohoku.co.jp/route/11/287/",
         "place": "aomori",
         "end": "hakkoda",
@@ -321,7 +321,7 @@ export const days = [
         "title": "新年初诣",
         "summary": "金生稻荷神社 · 参拜后回酒店",
         "kind": "visit",
-        "detail": "金生稻荷神社在广田神社境内。若深夜开放或祭事不合适，改去善知鸟神社。参拜后回酒店。",
+        "detail": "金生稻荷神社在广田神社境内。神社官网：参拜 24 小时可行，社务所 12/31 23:00 至次日 02:00 开放。备选善知鸟神社。参拜后回酒店。",
         "place": "shrine",
         "alternative": "uto"
       }
@@ -360,7 +360,7 @@ export const days = [
         "status": [
           "pass"
         ],
-        "detail": "以 09:00 前后抵达弘前为目标。先确认元日日归入浴的开放时段，再核对当天车次。",
+        "detail": "以 09:00 前后抵达弘前为目标。元日可乘 07:34 或 07:56 从青森发车的班次，约 45 分钟到弘前。",
         "url": "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=25",
         "place": "aomori",
         "end": "hirosaki",
@@ -380,7 +380,7 @@ export const days = [
         "title": "弘前 → 平贺 → Apple Land",
         "summary": "弘南线约 15 分钟，另购票 · 步行约 15 分钟到温泉",
         "kind": "transport",
-        "detail": "在弘前站换乘弘南线至平贺站，弘南铁道另购票。如班次衔接不便，可在弘前站搭出租车直达。",
+        "detail": "在弘前站换乘弘南线至平贺站，弘南铁道另购票。平日参考车次 08:38 → 08:53、09:50 → 10:07，两班之间空 72 分钟。衔接不便时从弘前站搭出租车直达。",
         "url": "https://konantetsudo.jp/",
         "place": "hirosaki",
         "end": "hiraka",
@@ -391,10 +391,10 @@ export const days = [
       {
         "time": "10:00 – 11:15",
         "title": "Apple Land 苹果温泉",
-        "summary": "计划日归入浴 · 元日开放时段待核实",
+        "summary": "日归 10:30 起，大人 ¥630 · 元日不在休馆日内",
         "kind": "visit",
-        "detail": "酒店在平川市，招牌浴池里漂着苹果。此处为计划时段，出发前向酒店确认元日接待非住客的时间、苹果浴开放和收费。",
-        "url": "https://www.apple-land.co.jp/",
+        "detail": "招牌浴池里漂着苹果。官网日归时段为 10:30–14:30，最晚 14:00 入场，比计划的 10:00 晚半小时。官网公布的休馆日是 12/31、1/5、1/6，元日不在其中。",
+        "url": "https://www.apple-land.co.jp/onsen.php",
         "place": "appleLand",
         "backup": "bath",
         "phone": "0172-44-3711"
@@ -404,7 +404,7 @@ export const days = [
         "title": "Apple Land → 弘前城",
         "summary": "弘南线转巴士或出租车 · 途中午餐",
         "kind": "transport",
-        "detail": "从平贺站乘弘南线回弘前，再搭市内巴士或出租车到弘前公园。午餐选站前或公园附近营业的店。入浴结束偏晚时，可从温泉直接搭车去弘前城。",
+        "detail": "从平贺站乘弘南线回弘前（平日参考 11:58 → 12:14），再搭市内巴士或出租车到弘前公园。午餐选站前或公园附近营业的店。入浴结束偏晚时，可从温泉直接搭车去弘前城。",
         "place": "appleLand",
         "end": "castle",
         "backup": "bath",
@@ -429,12 +429,12 @@ export const days = [
       {
         "time": "13:30 – 14:40",
         "title": "弘前城 → 藤崎",
-        "summary": "乘停靠藤崎的 JR，出站步行约 10 分钟",
+        "summary": "白神4号 14:30 → 14:47，指定席需另订 · 或出租车",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "从弘前站选停靠藤崎的 JR 班次。时间紧时从弘前城搭车直达白鸟观赏广场。",
+        "detail": "能对上 14:40 的是リゾートしらかみ4号，弘前 14:30 → 藤崎 14:47，全车指定席，需另订座位。前一班普通车是弘前 12:40 → 藤崎 13:00。没订到座位时，从弘前城搭出租车直达白鸟观赏广场。",
         "url": "https://timetables.jreast.co.jp/",
         "place": "castle",
         "end": "swans",
@@ -462,12 +462,12 @@ export const days = [
       {
         "time": "15:35 以后",
         "title": "藤崎 → 弘前",
-        "summary": "JR 优先 · 按元日班次返程",
+        "summary": "JR 15:02 后要等到 17:18 · 建议出租车",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "优先从藤崎站搭 JR 回弘前。班次衔接不便时，可搭出租车回酒店或前往弘前公园外濠。",
+        "detail": "藤崎往弘前的 JR，15:02 之后下一班是 17:18（JR 1 月休日时刻表），接不上点灯。建议提前约出租车回酒店或前往弘前公园外濠。",
         "place": "fujisaki",
         "end": "hirosaki",
         "backup": "swans",
@@ -717,7 +717,12 @@ export const days = [
 ];
 
 export const tasks = [
-  { id: 'apple-land-day-use', title: '确认元日 Apple Land 日归入浴', detail: '确认 1 月 1 日非住客可入浴的时段、苹果浴开放及收费。' },
+  { id: 'apple-land-day-use', title: '元日 Apple Land 日归入浴', detail: '官网日归 10:30–14:30，大人 ¥630，休馆日不含元日。出发前可电话 0172-44-3711 再确认。' },
+  {
+    "id": "day4-transit",
+    "title": "元日藤崎往返交通",
+    "detail": "去程订白神4号指定席（弘前 14:30 → 藤崎 14:47）或出租车。回程 15:02 后要等到 17:18，建议先约出租车。"
+  },
   {
     "id": "taxi1",
     "title": "预约两段出租车 · 1/2",
@@ -732,11 +737,6 @@ export const tasks = [
     "id": "bus",
     "title": "弘南巴士正月运行公告",
     "detail": "09:45 五所川原 → 高山神社入口。若官网仍无明确公告，可询问五所川原営業所 0173-35-3212。"
-  },
-  {
-    "id": "day4-transit",
-    "title": "元日列车接驳",
-    "detail": "按温泉开放时段核对青森到弘前的 JR 早班、弘南线往返平贺及午后藤崎接驳。"
   },
   {
     "id": "jr",
@@ -884,7 +884,7 @@ export const scenarios = [
   {
     "day": 3,
     "title": "Apple Land 上午入浴时段有变",
-    "detail": "若元日午前开放较晚，可缩短泡汤后的接驳，乘出租车直达弘前城，并尽量在 15:00 前抵达藤崎。若当天暂停接待日归客，可从弘前站直接前往弘前城。",
+    "detail": "官网日归时段 10:30 开始。时间紧时可从温泉乘出租车直达弘前城，并尽量在 15:00 前抵达藤崎。若当天暂停接待日归客，可从弘前站直接前往弘前城。",
     "url": "https://www.apple-land.co.jp/",
     "phone": "0172-44-3711",
     "id": "bath"
@@ -892,7 +892,7 @@ export const scenarios = [
   {
     "day": 3,
     "title": "藤崎 JR 班次不便",
-    "detail": "优先使用停靠藤崎的 JR 班次。时间紧时，从弘前城搭出租车直达白鸟观赏广场，室内观赏设施 16:00 关闭。返程可搭车去酒店或外濠。",
+    "detail": "去程可订白神4号（弘前 14:30 → 藤崎 14:47，指定席），或从弘前城搭出租车直达白鸟观赏广场，室内观赏设施 16:00 关闭。返程 JR 在 15:02 后要等到 17:18，提前约车去酒店或外濠。",
     "id": "swans"
   },
   {

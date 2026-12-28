@@ -56,14 +56,15 @@ export function Prep() {
       await navigator.clipboard.writeText(taxiScript);
       setCopyStatus('已复制');
     } catch {
-      setCopyStatus('请选择下方话术手动复制');
+      setCopyStatus('请长按话术手动复制');
     }
   }
   return <div className="frame subpage">
     <PageIntro title="行前准备" />
     <div className="practical-grid">
       <section aria-labelledby="check-title">
-        <h2 id="check-title">待办与复核</h2>
+        <h2 id="check-title">待办与复核 <small>{tasks.filter(task=>checklist[task.id]).length} / {tasks.length}</small></h2>
+        <progress className="done" aria-label="已完成待办" max={tasks.length} value={tasks.filter(task=>checklist[task.id]).length}/>
         <ul className="checklist">
           {tasks.map((task) => <li key={task.id}>
             <label><input name={task.id} type="checkbox" checked={Boolean(checklist[task.id])} onChange={(e) => check(task.id, e.target.checked)} />
@@ -79,8 +80,10 @@ export function Prep() {
           <p>つがる交通 · 两段均为 4 人</p>
           <CallLink number="0173-56-2261" />
           <dl className="taxi-legs"><dt>10:31</dt><dd>高山神社入口 → 高山稻荷神社</dd><dt>12:25</dt><dd>高山稻荷神社 → 津轻中里站</dd></dl>
-          <div className="copy-row"><h3>日语预约话术</h3><button type="button" className="text-link" onClick={copy}><Copy size={15} aria-hidden="true" />复制</button></div>
-          <pre lang="ja" className="taxi-script">{taxiScript}</pre>
+          <details className="plain-details"><summary>日语预约话术<ChevronDown size={17} aria-hidden="true"/></summary>
+            <pre lang="ja" className="taxi-script">{taxiScript}</pre>
+            <button type="button" className="text-link" onClick={copy}><Copy size={15} aria-hidden="true" />复制</button>
+          </details>
           <span className="copy-feedback" role="status">{copyStatus}</span>
         </section>
         <section>
@@ -90,7 +93,7 @@ export function Prep() {
         </section>
         <section>
           <h2>1 月 1 日 · Apple Land</h2>
-          <p>向酒店确认元日上午非住客能否入浴，以及苹果浴开放时间。使用弘南线到平贺站可步行前往。</p>
+          <p>日归 10:30–14:30，最晚 14:00 入场。官网休馆日不含元日。使用弘南线到平贺站可步行前往。</p>
           <div className="action-links"><CallLink number={appleLand.phone} /><External href={appleLand.website}>酒店官网</External><External href={appleLand.tourism}>青森县旅游资料</External></div>
         </section>
         <section>
@@ -138,7 +141,7 @@ export function Sources() {
 }
 
 const photoCredits = [
-  ['hero', '八甲田雪山', 'https://commons.wikimedia.org/wiki/File:Hakkoda_snow_monsters_(51885476927).jpg', 'Raita Futo', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'], ['harbor', '青森海滨和纸灯饰', 49], ['river', '奥入濑溪流冰瀑', 8705],
+  ['harbor', '青森海滨和纸灯饰', 49], ['river', '奥入濑溪流冰瀑', 8705],
   ['mountain', '八甲田缆车与树冰', 30], ['blossoms', '弘前冬季樱花点灯', 8008], ['apple-land', 'Apple Land 苹果浴', 2089], ['torii','高山稻荷神社的千本鸟居',8744],
   ['nebuta','睡魔之家',7344], ['ship','八甲田丸',89], ['castle','弘前城','https://commons.wikimedia.org/wiki/File:Hirosaki-castle-winter.JPG','Saalhaj','公有领域'], ['rail','暖炉列车车内',1039], ['factory','A-FACTORY',8651],
 ];

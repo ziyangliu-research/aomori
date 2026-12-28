@@ -20,6 +20,15 @@ function shop(name, area, address, coords, budget, signature, text, options) {
     query:name+' '+address, pick:2, ...options };
 }
 
+const nokkeNotice = 'https://nokkedon.jp/news/detail.php?id=56';
+const nokkeNotices = {
+  '2026-12-29': { hours:'07:00–16:00', url:nokkeNotice },
+  '2026-12-30': { hours:'07:00–16:00', url:nokkeNotice },
+  '2026-12-31': { hours:'07:00–15:00', url:nokkeNotice },
+  '2027-01-01': { closed:true, url:nokkeNotice },
+  '2027-01-02': { closed:true, url:nokkeNotice },
+};
+
 export const restaurants = {
   osanai: shop('お食事処 おさない', 'aomori', '青森市新町1丁目', [40.8276,140.7368],
     [1000,2200], '陆奥湾扇贝 · 貝焼き味噌、炸扇贝定食',
@@ -32,7 +41,7 @@ export const restaurants = {
   nokke: shop('青森魚菜センター（のっけ丼）', 'aomori', '青森市古川1-11-16', [40.82590,140.73591],
     [2200,3000], '市场自选海鲜丼 · 陆奥湾扇贝、当日刺身',
     '案内所售 12 张一组的餐券，¥2,200。先用券换米饭，再在不同摊位选扇贝、鱼片、鱼籽等配料。每种食材用券数不同，米饭售完会提前结束。',
-    { pick:3, hours:'07:00–16:00', off:[2], phone:'017-763-0085', source:spot(3676), url:'https://nokkedon.jp/' }),
+    { pick:3, hours:'07:00–16:00', off:[2], notices:nokkeNotices, phone:'017-763-0085', source:spot(3676), url:'https://nokkedon.jp/' }),
   onishi: shop('味の札幌 大西', 'aomori', '青森市古川1-15-6', [40.82394,140.73797],
     [950,1500], '味噌咖喱牛奶拉面 · 黄油、豆芽、叉烧',
     '点「味噌カレー牛乳ラーメン」。味噌打底，咖喱香气明显，黄油融化后汤会更浓。古川市场往南，饭点可能排队。18:00 为通常末点时间。',
@@ -96,7 +105,7 @@ export const restaurants = {
     { hours:'11:00–15:00', rest:'通常全年无休', source:spot(211), url:'http://neputamura.com/' }),
   roman: shop('大正浪漫喫茶室', 'castle', '弘前市上白銀町8-1 藤田記念庭園', [40.60382,140.46124],
     [800,1600], '洋馆咖啡厅 · 一次尝几家弘前苹果派',
-    '在藤田纪念庭园洋馆一楼。看柜台当天的苹果派，四个人可以分别选酥皮、肉桂或酸度不同的款式。冬季洋馆 09:00–16:30，咖啡厅另查。',
+    '在藤田纪念庭园洋馆一楼。看柜台当天的苹果派，四个人可以分别选酥皮、肉桂或酸度不同的款式。咖啡厅常规 09:30–16:30，假期另查。',
     { pick:3, meals:['cafe'], source:spot(213), menuSource:feature(52), url:'https://www.hirosaki-kanko.or.jp/web/edit.html?id=taishoroman_cafe' }),
   brick: shop('CAFÉ & RESTAURANT BRICK', 'castle', '弘前市吉野町2-1 弘前れんが倉庫美術館', [40.59794,140.47296],
     [800,1800], '红砖仓库旁 · 南部铁器烤制的苹果派',

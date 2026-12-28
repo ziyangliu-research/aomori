@@ -1,10 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, BedDouble, CalendarDays, ChevronRight, Clock3, Ellipsis, Map as MapIcon, Utensils } from 'lucide-react';
+import { BedDouble, CalendarDays, ChevronRight, Ellipsis, Map as MapIcon, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
-import { Brand, photo } from './shared.jsx';
+import { locations } from './locations.js';
+import { Brand } from './shared.jsx';
 import { TripProvider, Place, useTrip } from './context.jsx';
-import { timeLabel } from './trip.js';
+import { departureClock, schedules, timeLabel } from './trip.js';
+import { transition, useSwipe } from './motion.js';
+import Terrain from './terrain.jsx';
 import DayPage, { Now } from './day.jsx';
 import { Sheet } from './sheet.jsx';
 import FoodPage from './food.jsx';
@@ -23,50 +26,63 @@ function Header({ section }) {
       <Brand />
       <nav aria-label="主导航">
         {nav.map(([id,label,Icon]) => <a key={id} href={'#'+id} aria-current={section===id ? 'page' : undefined}>
-          <Icon size={19} strokeWidth={1.8}/>{label}
+          <Icon size={21} strokeWidth={1.7}/>{label}
         </a>)}
       </nav>
-      <div className="clock"><Clock3 size={15}/><span>日本时间</span><strong>{timeLabel(now)}</strong><Appearance/></div>
+      <div className="clock"><span>日本</span><strong>{timeLabel(now)}</strong><Appearance/></div>
     </div>
   </header>;
 }
 
+const departure = schedules[0][0].start;
+function Launch() {
+  const [now,setNow] = useState(Date.now);
+  useEffect(()=>{
+    const timer = setInterval(()=>{ if (!document.hidden) setNow(Date.now()); },1000);
+    return ()=>clearInterval(timer);
+  },[]);
+  const left = departure-now;
+  if (left<=0) return null;
+  const whole = Math.floor(left/86400000);
+  return <div className="launch" role="timer">
+    <span>距 {timeLabel(departure)} 上野发车</span>
+    <strong>{whole>0 && <>{whole}<small>天</small></>}{departureClock(departure-whole*86400000,now).padStart(8,'00:')}</strong>
+  </div>;
+}
+
 function Overview() {
   const { today, active } = useTrip();
-  return <>
-    {!active && <div className="banner">
-      <picture><source media="(max-width:640px)" srcSet={photo('hero-small')} />
-        <img src={photo('hero')} width="1600" height="400" fetchPriority="high" alt="八甲田山坡上的树冰群" /></picture>
-      <div className="frame">
-        <h1>青森，雪国跨年</h1>
-        <p>2026.12.29 — 2027.01.02 <span>4 人 · 5 天 4 晚</span></p>
-        {today<0 && <div className="countdown">距出发 <strong>{-today}</strong> 天</div>}
-      </div>
-    </div>}
-    <div className="frame spread" id="itinerary">
-      <section>
-        {active && <Now state={active}/>}
-        {active && <h1 className="sr-only">青森冬行</h1>}
-        <div className="heading"><h2>五日行程</h2><a href="#backup" className="text-link">交通备选 <ArrowUpRight size={16}/></a></div>
-        {days.map((d,i) => <article className={'chapter'+(today===i?' today':'')} key={d.full}>
-          <img src={photo(d.image)} width="160" height="125" loading={i>1?"lazy":"eager"} alt=""/>
-          <div>
-            <a href={'#day-'+(i+1)} className="chapter-link">
-              <div className="date">{today===i?'今天 · ':''}{d.date}　{d.week}</div>
-              <h3>{d.title}<ChevronRight size={20}/></h3>
-            </a>
-            <p>{d.keyTimes.split(/(\d{2}:\d{2})/).map((part,k)=>k%2 ? <b key={k}>{part}</b> : part)}</p>
-            <div className="stops">{d.highlights.map(key => <Place id={key} key={key}/>)}</div>
-            {d.stay && <div className="stay"><BedDouble size={15}/><Place id={d.stay}/></div>}
-          </div>
-        </article>)}
-      </section>
-      <aside className="rail">
-        <div className="heading"><h2>路线地图</h2><a href="#map" className="text-link">展开地图 <ArrowUpRight size={16}/></a></div>
-        <TripMap compact initialDay={active?.day ?? null} key={today}/>
-      </aside>
+  const [day,setDay] = useState(()=>active?.day ?? 0);
+  const step = by => setDay(value=>Math.max(0,Math.min(days.length-1,value+by)));
+  const swipe = useSwipe(step);
+  const d = days[day];
+  return <div className={'frame home'+(active?' live':'')}>
+    <h1 className="sr-only">青森冬行</h1>
+    {active && <Now state={active}/>}
+    <div className="stage">
+      <Terrain day={day} here={active?.day===day ? active.anchor : null}/>
+      {!active && <Launch/>}
     </div>
-  </>;
+    <div className="board">
+      <div className="dayline" role="group" aria-label="选择日期" style={{'--at':day}}>
+        {days.map((item,i)=><button key={item.full} aria-pressed={day===i} onClick={()=>setDay(i)}>
+          <b>{item.date}</b><small>{today===i?'今天':item.week.split(' ')[0]}</small>
+        </button>)}
+      </div>
+      <section className="daycard" {...swipe} aria-live="polite">
+        <div key={day} className="daycard-in">
+          <h2>{d.title}</h2>
+          <ol className="keytimes">{d.keyTimes.split(' · ').map(part=>{
+            const [,about,time,label] = /^(约 )?(\d{2}:\d{2})?\s*(.*)$/.exec(part);
+            return <li key={part}><b>{time}</b><span>{about && '左右，'}{label}</span></li>;
+          })}</ol>
+          <div className="stops">{d.highlights.map(key => <Place id={key} key={key}/>)}
+            {d.stay && <Place id={d.stay} className="stay"><BedDouble size={14}/>{locations[d.stay].name}</Place>}</div>
+        </div>
+        <a className="open-day" href={'#day-'+(day+1)}>查看 {d.date} 时间轴<ChevronRight size={19}/></a>
+      </section>
+    </div>
+  </div>;
 }
 
 function App() {
@@ -78,7 +94,14 @@ function App() {
   const section = more ? 'prep' : ['food','map'].includes(page) ? page : 'overview';
   const [title,Aux] = more ? auxiliary[page] : [(page==='day' && days[day]?.title) || nav.find(([id]) => id===section)[1]];
   useEffect(() => {
-    const update = () => { open(null); setHash(location.hash.slice(1)); };
+    const order = value => Number(/^day-([1-5])/.exec(value)?.[1] || 0);
+    let previous = location.hash.slice(1);
+    const update = () => {
+      const next = location.hash.slice(1);
+      const [from,to] = [order(previous),order(next)];
+      previous = next;
+      transition(()=>{ open(null); setHash(next); }, from && to && from!==to ? (to>from?'next':'back') : '');
+    };
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, [open]);
@@ -107,7 +130,7 @@ function App() {
       {section==='overview' && (page==='day' && day!==null ? <DayPage day={day} key={day} focus={Number(stop)}/> : <Overview/>)}
       {page==='map' && <div className="frame map-page"><TripMap key={mapDay} initialDay={mapDay}/></div>}
       {page==='food' && <FoodPage views={diningViews.current} route={route} day={day} stop={stop}/>}
-      {more && <><div className="frame subnav">{Object.entries(auxiliary).map(([id,[label]]) =>
+      {more && <><div className="frame subnav" role="navigation" aria-label="更多内容">{Object.entries(auxiliary).map(([id,[label]]) =>
         <a key={id} href={'#'+id} aria-current={id===page?'page':undefined}>{label}</a>)}</div><Aux/></>}
     </main>
     <Sheet/>

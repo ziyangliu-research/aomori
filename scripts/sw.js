@@ -40,6 +40,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (assets.has(request.url)) {
-    event.respondWith(caches.open(cacheName).then(async (cache) => (await cache.match(request)) ?? fetch(request)));
+    event.respondWith(caches.open(cacheName).then(async (cache) => (await cache.match(request, { ignoreVary: true })) ?? fetch(request)));
   }
 });

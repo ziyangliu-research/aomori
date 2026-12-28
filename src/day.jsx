@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, BedDouble, BusFront, Car, Camera, Check, ChevronRight, Map, Phone, TrainFront, Utensils } from 'lucide-react';
+import { BedDouble, BusFront, Car, Camera, Check, ChevronRight, CloudSnow, Map, Navigation, Phone, TrainFront, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { External, mapsDirection, NavigateLink, telephone } from './shared.jsx';
 import { Place, PositionControl, useTrip } from './context.jsx';
 import { Note } from './practical.jsx';
 import { departureClock, progress, timelinePosition, timeLabel } from './trip.js';
+import { useSwipe } from './motion.js';
 import TripMap from './trip-map.jsx';
 
 const icons = { stay:BedDouble, transport:TrainFront, food:Utensils, visit:Camera };
@@ -100,19 +101,21 @@ function Timing({ time, clock }) {
   </div>;
 }
 
+const tags = { pass:'JR Pass', book:'预约制', pending:'待确认' };
+
 function Line({ event, day, marked, focus, position, now }) {
   const { select } = useTrip();
-  const { index, time, title, place, end, kind, summary, departure, backup, price, phone, dining, status, alternative } = event;
+  const { index, time, title, place, end, kind, summary, detail, departure, backup, price, phone, dining, status, alternative } = event;
   const Icon = iconFor(event);
   const here = position?.index===index;
   const elapsed = position?.index>index;
+  const [open,setOpen] = useState(focus || here || marked);
   const destination = departure || kind==='visit' ? place : end || place;
   const url = event.url || (!phone && (departure || kind==='visit' || kind==='stay') && locations[place].url);
-  const endpoints = kind==='transport' && end;
-  const route = endpoints && <><Place id={place}/>{event.via?.map(id=><React.Fragment key={id}> → <Place id={id}/></React.Fragment>)} → <Place id={end}/></>;
-  const named = !title.includes('→');
+  const stops = [...new Set([place,...(event.via||[]),end].filter(Boolean))];
   const taxi = title.startsWith("出租车");
-  return <article id={eventLink(day,index).slice(1)} className={'line'+(marked?' marked':'')+(focus?' focused':'')+(here?' on-clock':'')+(elapsed?' elapsed':'')}
+  const id = eventLink(day,index).slice(1);
+  return <article id={id} className={'line '+kind+(marked?' marked':'')+(focus?' focused':'')+(here?' on-clock':'')+(elapsed?' elapsed':'')+(open?' open':'')}
     aria-current={here?'time':undefined}>
     <Timing time={time} clock={here ? timeLabel(now) : null}/>
     <div className="symbol">
@@ -123,19 +126,31 @@ function Line({ event, day, marked, focus, position, now }) {
       <Icon size={16}/>
     </div>
     <div className="entry">
-      <div className="line-title">{endpoints ? (named ? title : route) : <Place id={end||place}>{title}</Place>}</div>
-      {endpoints && named && <div className="endpoints">{route}</div>}
-      <p>{summary}{status?.includes('pass') && <span className="pass">JR Pass</span>}{price && <span className="price">{price}</span>}</p>
-      <div className="action-links">
-        <NavigateLink query={locations[destination].query}>{departure?'去乘车点':kind==='visit' && end?'去集合点':'导航'}</NavigateLink>
-        {taxi && <External href={mapsDirection(locations[end].query,locations[place].query)+'&travelmode=driving'}>路线</External>}
-        {url && <External href={url}>{url.includes('timetable')?'时刻表':'官网'}</External>}
-        {phone && <a href={telephone(phone)} className="text-link" aria-label={'电话 '+phone}><Phone size={15}/>电话</a>}
-        {backup && <BackupButton id={backup}/>}
-        {alternative && <Place id={alternative}>备选神社</Place>}
-        {dining && <a className="text-link" href={'#food-'+(day+1)+'-'+index}>查看美食</a>}
-        <button className="mark" aria-label={(marked?'取消当前 · ':'设为当前 · ')+title} aria-pressed={marked} onClick={()=>select(day,marked?null:index)}>{marked && <Check size={14}/>}{marked?'当前':'设为当前'}</button>
-      </div>
+      <button className="entry-toggle" aria-expanded={open} aria-controls={id+'-more'} onClick={()=>setOpen(!open)}>
+        <span className="line-title">{title}</span>
+        {summary && <span className="line-summary">{summary}</span>}
+        <span className="tags">
+          {Object.entries(tags).map(([key,label])=>status?.includes(key) && <span key={key} className={'tag '+key}>{label}</span>)}
+          {price && <span className="tag">{price}</span>}
+        </span>
+      </button>
+      <a className="go" href={mapsDirection(locations[destination].query)} target="_blank" rel="noopener noreferrer"
+        aria-label={'导航到'+locations[destination].name}><Navigation size={18}/></a>
+      <div className="entry-more" id={id+'-more'} inert={!open}><div>
+        <p>{detail}</p>
+        <div className="chips">
+          {stops.map(stop=><Place id={stop} key={stop}/>)}
+          {alternative && <Place id={alternative}>备选 {locations[alternative].name}</Place>}
+        </div>
+        <div className="action-links">
+          {dining && <a className="text-link" href={'#food-'+(day+1)+'-'+index}><Utensils size={15}/>附近美食</a>}
+          {taxi && <External href={mapsDirection(locations[end].query,locations[place].query)+'&travelmode=driving'}>路线</External>}
+          {phone && <a href={telephone(phone)} className="text-link" aria-label={'电话 '+phone}><Phone size={15}/>{phone}</a>}
+          {url && <External href={url}>{url.includes('timetable')?'时刻表':'官网'}</External>}
+          <BackupButton id={backup}/>
+          <button className="mark" aria-label={(marked?'取消当前 · ':'设为当前 · ')+title} aria-pressed={marked} onClick={()=>select(day,marked?null:index)}>{marked && <Check size={14}/>}{marked?'当前':'设为当前'}</button>
+        </div>
+      </div></div>
     </div>
   </article>;
 }
@@ -145,19 +160,22 @@ export default function DayPage({ day, focus }) {
   const state = progress(day,now,choices[day]);
   const d = days[day];
   const position = timelinePosition(day,now);
+  const swipe = useSwipe(by=>{ if (days[day+by]) location.hash = 'day-'+(day+by+1); });
   return <div className="frame daily">
-    <div className="day-tabs">{days.map((item,i)=><a key={i} href={'#day-'+(i+1)} aria-current={i===day?'page':undefined}>
-      <small>{today===i?'今天':item.week.split(' ')[0]}</small>{item.date}
-    </a>)}</div>
+    <nav className="day-tabs" aria-label="日期">{days.map((item,i)=><a key={i} href={'#day-'+(i+1)} aria-current={i===day?'page':undefined}>
+      <b>{item.date}</b><small>{today===i?'今天':item.week.split(' ')[0]}</small>
+    </a>)}</nav>
     <div className="spread">
-      <section>
-        <div className="heading"><h1>{d.title} <small>{d.week}</small></h1>
-          <External className="weather" href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=020000">天气</External>
-          <a href={'#map-'+(day+1)} className="text-link"><Map size={16}/>当日地图</a></div>
+      <section {...swipe}>
+        <div className="heading day-heading"><h1>{d.title}</h1>
+          <a className="tool" href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=020000" target="_blank" rel="noopener noreferrer"><CloudSnow size={17}/>天气</a>
+          <a className="tool" href={'#map-'+(day+1)}><Map size={17}/>地图</a></div>
         {(state.live || state.manual) && <Now state={state}/>}
-        {d.events.map((event,index)=><Line key={index} position={position} now={now} day={day} event={{...event,index}} marked={choices[day]===index} focus={focus===index}/>)}
+        <div className="timeline">
+          {d.events.map((event,index)=><Line key={index} position={position} now={now} day={day} event={{...event,index}} marked={choices[day]===index} focus={focus===index}/>)}
+        </div>
         <Note id={'day'+day} label="当天备注"/>
-        {day<4 && <a className="text-link following" href={'#day-'+(day+2)}>{days[day+1].date}　{days[day+1].title} <ArrowUpRight size={17}/></a>}
+        {day<4 && <a className="open-day" href={'#day-'+(day+2)}>{days[day+1].date} {days[day+1].title}<ChevronRight size={19}/></a>}
       </section>
       <aside className="rail day-map"><TripMap compact initialDay={day}/></aside>
     </div>
