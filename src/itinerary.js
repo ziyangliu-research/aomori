@@ -17,13 +17,13 @@ export const days = [
       {
         "time": "07:56 – 11:11",
         "title": "上野 → 新青森",
-        "summary": "新干线指定席 · 转 JR 普通车至青森站，约 5 分钟",
+        "summary": "新干线指定席 · 转 11:37 普通车，11:43 到青森站",
         "kind": "transport",
         "status": [
           "book",
           "pass"
         ],
-        "detail": "乘已预约的新干线；抵达后换乘 JR 普通车去青森站（车程约 5 分钟，接驳班次灵活）。",
+        "detail": "乘已预约的新干线；11:11 抵达后换乘 JR 普通车。11:12 的特急つがる只差 1 分钟，赶不上，乘 11:37 → 11:43 青森，再下一班是 12:21。",
         "place": "ueno",
         "end": "shinAomori",
         "departure": true
@@ -179,7 +179,7 @@ export const days = [
       {
         "time": "18:25 – 18:39",
         "title": "七戸十和田 → 新青森",
-        "summary": "はやぶさ29号 · 指定席",
+        "summary": "はやぶさ31号 · 指定席",
         "kind": "transport",
         "status": [
           "book",
@@ -538,13 +538,13 @@ export const days = [
       {
         "time": "08:48 – 09:26",
         "title": "白神号 · リゾートしらかみ2号",
-        "summary": "全车指定席",
+        "summary": "指定席已订好",
         "kind": "transport",
         "status": [
-          "book",
+          "reserved",
           "pass"
         ],
-        "detail": "全车指定席，已预约。停运备选 06:47→07:31 JR 普通车（出发前复核）。",
+        "detail": "全车指定席，已订好。停运备选 06:47→07:31 JR 普通车（出发前复核）。",
         "place": "hirosaki",
         "end": "goshogawara",
         "backup": "konan",
@@ -564,10 +564,7 @@ export const days = [
         "title": "弘南巴士 · 市浦庁舎线",
         "summary": "五所川原站前乘车，下车换预约车",
         "kind": "transport",
-        "status": [
-          "pending"
-        ],
-        "detail": "从五所川原站前乘市浦庁舎线，到站后衔接第一段出租车。",
+        "detail": "1/2 有这一班。从五所川原站前乘市浦庁舎线，到站后衔接第一段出租车。",
         "price": "¥1,000 多/人",
         "url": "https://www.konanbus.com/1352.html",
         "place": "goshogawara",
@@ -734,16 +731,6 @@ export const tasks = [
     "detail": "确认四人餐厅营业及是否需要预约；不是硬性待办。"
   },
   {
-    "id": "bus",
-    "title": "弘南巴士正月运行公告",
-    "detail": "09:45 五所川原 → 高山神社入口。若官网仍无明确公告，可询问五所川原営業所 0173-35-3212。"
-  },
-  {
-    "id": "jr",
-    "title": "1/2 JR 接驳",
-    "detail": "核对川部换乘和 16:46 备选。"
-  },
-  {
     "id": "onsen",
     "title": "浅虫温泉备选（可选）",
     "detail": "海景浴场维修中；如想泡汤才需确认其他日归温泉的年末营业。"
@@ -800,7 +787,7 @@ export const sources = [
   },
   {
     "name": "弘南巴士 · 市浦庁舎线",
-    "detail": "重点：正月 09:45 班次尚待核实",
+    "detail": "五所川原 09:45 → 高山神社入口 10:31",
     "url": "https://www.konanbus.com/1352.html"
   },
   {
