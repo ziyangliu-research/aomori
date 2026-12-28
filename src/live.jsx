@@ -33,8 +33,15 @@ export function GoPage() {
   const { today, active, lists, gps, locate, geo, change, undo, canUndo, select, open } = useTrip();
   const [answer, setAnswer] = useState('');
   const [listening, setListening] = useState(false);
+  // A plan change waiting for a tap: { type:'skip', stop } | { type:'move', stop } | { type:'late', min } | { type:'undo' }
+  const [ask, setAsk] = useState(null);
   const session = useRef(null);
   useEffect(() => () => session.current?.abort(), []);
+  useEffect(() => {
+    if (!ask) return undefined;
+    const timer = setTimeout(() => { setAsk(null); setAnswer('没有点确认，计划没变。'); }, 15000);
+    return () => clearTimeout(timer);
+  }, [ask]);
   const ride = nextReminder(now, lists);
   const advice = ride && leaveAdvice(ride, gps);
   const sameDay = ride && ride.day === tripDay(now);
@@ -54,7 +61,7 @@ export function GoPage() {
   const nowText = () => active
     ? (waiting ? '' : (active.between ? '上一项是 ' : '现在是 ') + current.title + '。') + (active.next ? '接下来是 ' + active.next.title + '。' : '') + rideText()
     : rideText();
-  const say = text => { setAnswer(text); speak(text); };
+  const say = text => { setAsk(null); setAnswer(text); speak(text); };
 
   function late(min) {
     if (!active) return say('旅行当天才能调整。');
@@ -66,21 +73,36 @@ export function GoPage() {
       : item.clipped ? '最多只能待到 ' + timeLabel(item.endTime) + '，再晚就赶不上下一趟了。'
         : '好，往后推 ' + min + ' 分钟。' + (gone.length ? gone.map(e => e.title).join('、') + ' 放不下了，已经略过。' : '赶车时间不变。'));
   }
-  function skip() {
-    if (!active) return say('旅行当天才能调整。');
-    const stop = active.between || current.fixed ? active.next : current;
-    if (!stop || stop.fixed) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
+  function propose(request, heard) {
+    if (request.type === 'undo' ? !canUndo : !active) return say(request.type === 'undo' ? '没有可以撤销的改动。' : '旅行当天才能调整。');
+    if (request.type === 'skip') {
+      const stop = active.between || current.fixed ? active.next : current;
+      if (!stop || stop.fixed) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
+      request = { ...request, stop };
+    }
+    const question = { skip: () => '跳过 ' + request.stop.title + '？', move: () => '切到 ' + request.stop.title + '？', late: () => '往后推 ' + request.min + ' 分钟？', undo: () => '撤销上一次改动？' }[request.type]();
+    setAnswer('');
+    setAsk({ ...request, heard, question });
+    speak(question);
+  }
+  const accept = () => ({ skip: () => skip(ask.stop), move: () => moveTo(ask.stop), late: () => late(ask.min), undo: revert })[ask.type]();
+  const revert = () => say(undo() ? '已经改回去了。' : '没有可以撤销的改动。');
+  function skip(stop) {
     change(active.day, c => ({ ...c, skip: [...new Set([...c.skip, stop.index])] }));
     if (stop.index === active.index) select(active.day, null);
     say('跳过了 ' + stop.title + '。');
   }
-  function done() {
+  function done(heard) {
     if (!active) return say(rideText());
     if (waiting && !active.manual) return say(current.title + ' 还没开始。' + rideText());
     const next = waiting ? activeStops(lists[active.day]).find(e => e.index > active.index) : active.next;
     if (!next) return say('今天没有下一项了。');
-    select(active.day, next.index);
-    say('好，切到 ' + next.title + '。');
+    if (heard) return propose({ type: 'move', stop: next }, heard);
+    moveTo(next);
+  }
+  function moveTo(stop) {
+    select(active.day, stop.index);
+    say('好，切到 ' + stop.title + '。');
   }
   function go(place) {
     const spot = place ? locations[place] : destination;
@@ -94,10 +116,10 @@ export function GoPage() {
   function run(text) {
     const intent = understand(text);
     const actions = {
-      departure: () => say(rideText()), now: () => say(nowText()), late: () => late(intent.min), skip, done,
+      departure: () => say(rideText()), now: () => say(nowText()), done: () => done(text),
+      late: () => propose(intent, text), skip: () => propose(intent, text), undo: () => propose(intent, text),
       navigate: () => go(intent.place), food: () => { location.hash = 'food'; },
       locate: () => { say('正在定位。'); locate(); },
-      undo: () => say(undo() ? '已经改回去了。' : '没有可以撤销的改动。'),
       backup: () => {
         const last = reminders.findLast(r => r.start <= now + 30 * minute && r.day === active?.day && r.backup) || (ride?.backup && ride);
         if (last) { say('备选打开了，看屏幕。'); open({ backup: last.backup }); }
@@ -110,6 +132,7 @@ export function GoPage() {
   function listen() {
     if (listening) return session.current?.stop();
     globalThis.speechSynthesis?.cancel();
+    setAsk(null);
     if (!Recognition) return say('这个浏览器不支持语音识别，请换 Safari 或 Chrome。先为你念一遍：' + nowText());
     const heard = new Recognition();
     session.current = heard;
@@ -122,7 +145,10 @@ export function GoPage() {
       setAnswer(text);
     };
     heard.onerror = e => { failure = e.error; };
+    // Never keep listening to the conversation around the phone.
+    const limit = setTimeout(() => heard.stop(), 8000);
     heard.onend = () => {
+      clearTimeout(limit);
       setListening(false);
       if (text && failure !== 'aborted') return run(text);
       if (failure === 'aborted') return;
@@ -148,19 +174,26 @@ export function GoPage() {
       {!waiting && <p>{active.between ? '上一项' : '现在'} <strong>{current.title}</strong></p>}
       {active.next && <p>接下来 <strong>{active.next.start ? active.next.time.split(' – ')[0] + ' ' : ''}{active.next.title}</strong></p>}
     </section>}
-    {arrived && <button className="go-arrived" onClick={() => { select(active.day, arrived.index); say('好，切到 ' + arrived.title + '。'); }}>
+    {arrived && <button className="go-arrived" onClick={() => moveTo(arrived)}>
       <Locate size={24}/>你在{locations[arrived.place].name}附近，切到这一项</button>}
-    <button className={'go-mic' + (listening ? ' on' : '')} aria-pressed={listening} onClick={listen}>
-      <Mic size={40} strokeWidth={1.8}/><span>{listening ? '在听，请说' : '按一下说话'}</span>
-    </button>
-    <div className="go-answer" role="status">{answer || '「下一班车几点」「晚二十分钟」「跳过」「导航」'}
-      {canUndo && <button onClick={() => say(undo() ? '已经改回去了。' : '没有可以撤销的改动。')}><Undo2 size={20}/>撤销刚才的改动</button>}</div>
+    {ask ? <section className="go-ask" role="alertdialog" aria-labelledby="go-question">
+      {ask.heard && <p>听到「{ask.heard}」</p>}
+      <h2 id="go-question">{ask.question}</h2>
+      <div><button onClick={() => say('好，计划没变。')}>不改</button>
+        <button className="yes" onClick={accept}>{{ skip: '跳过', move: '切换', late: '推迟', undo: '撤销' }[ask.type]}</button></div>
+    </section> : <div className={'go-deck' + (listening ? ' on' : '')}>
+      <svg className="rings" viewBox="-200 -100 400 200" aria-hidden="true">{[80, 94, 109, 125, 142, 160, 179].map((r, i) =>
+        <circle key={r} r={r} pathLength={Math.round(r * .7)} style={{ '--i': i }}/>)}</svg>
+      <button className="side" onClick={() => say(nowText())}><Volume2 size={28}/><span>朗读</span></button>
+      <button className="go-mic" aria-pressed={listening} aria-label={listening ? '停止听' : '说话'} onClick={listen}><Mic size={52} strokeWidth={1.6}/></button>
+      <a className="side" href={mapsDirection(destination.query)} target="_blank" rel="noopener noreferrer" aria-label={'导航到' + destination.name}><Navigation size={28}/><span>导航</span></a>
+    </div>}
+    <div className="go-answer" role="status">{answer || (listening ? '在听，请说' : ask ? '' : '点一下，说「下一班车几点」')}
+      {canUndo && !ask && !listening && <button onClick={revert}><Undo2 size={20}/>撤销刚才的改动</button>}</div>
     <div className="go-grid">
-      <button onClick={() => say(nowText())}><Volume2 size={28}/>念给我听</button>
-      <a href={mapsDirection(destination.query)} target="_blank" rel="noopener noreferrer"><Navigation size={28}/><span>去{destination.name}</span></a>
-      <button onClick={done} disabled={!active?.next}><ArrowRight size={28}/>下一项</button>
+      <button onClick={() => done()} disabled={!active?.next}><ArrowRight size={28}/>下一项</button>
       <button onClick={() => late(15)} disabled={!active}><Clock3 size={28}/>晚 15 分钟</button>
-      <button onClick={skip} disabled={!active}><SkipForward size={28}/>跳过</button>
+      <button onClick={() => propose({ type: 'skip' })} disabled={!active}><SkipForward size={28}/>跳过</button>
       <button onClick={() => locate()} disabled={geo === '定位中…'}><Locate size={28}/>{geo === '定位中…' ? geo : gps ? '更新位置' : '按位置算时间'}</button>
       <a href="#food"><Utensils size={28}/>附近美食</a>
       <a href="#remind"><BellRing size={28}/>提醒与分享</a>

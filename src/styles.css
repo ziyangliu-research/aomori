@@ -402,11 +402,25 @@ dialog.closing::backdrop { opacity:0; }
 .go-current { padding:0 4px; font-size:1.05rem; }
 .go-current p { color:var(--muted); line-height:1.6; }
 .go-current strong { color:var(--ink); font-weight:620; margin-left:6px; }
-.go-mic { display:flex; align-items:center; justify-content:center; gap:14px; min-height:124px; border-radius:22px; background:var(--accent); color:var(--paper); font-size:1.6rem; font-weight:680; }
-.go-mic.on { background:var(--lantern); color:var(--on-lantern); }
-.go-mic.on svg { animation:listen 1s ease-in-out infinite alternate; }
-@keyframes listen { to { transform:scale(1.22); } }
-.go-answer { min-height:52px; padding:0 4px; font-size:1.08rem; line-height:1.55; }
+/* The microphone sits in dotted snow contours that light up while it listens. */
+.go-deck { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; justify-items:center; height:196px; margin-inline:-18px; padding-inline:8px; }
+.go-deck .rings { position:absolute; z-index:-1; inset:0; width:100%; height:100%; overflow:visible; fill:none; stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; }
+.rings circle { stroke-dasharray:0 1; opacity:calc(.62 - var(--i) * .08); transition:stroke .3s; }
+.on .rings { stroke:var(--lantern); }
+.on .rings circle { animation:ripple 1.5s calc(var(--i) * .11s) ease-in-out infinite; }
+@keyframes ripple { 30% { opacity:1; stroke-width:5; } }
+.go-mic { display:grid; place-items:center; width:136px; height:136px; border-radius:50%; background:var(--paper); color:var(--accent); box-shadow:inset 0 0 0 3px var(--accent); transition:background .25s,color .25s,transform .15s; }
+.go-mic:active { transform:scale(.95); }
+.on .go-mic { background:var(--lantern); color:var(--on-lantern); box-shadow:none; }
+.side { display:grid; justify-items:center; align-content:center; gap:4px; width:min(92px,23.5vw); aspect-ratio:1; border-radius:50%; background:var(--soft); font-size:1rem; font-weight:620; }
+.side svg { color:var(--accent); }
+.go-ask { min-height:196px; display:grid; align-content:center; gap:8px; padding:16px; border-radius:18px; box-shadow:inset 0 0 0 2px var(--lantern); }
+.go-ask p { color:var(--muted); }
+.go-ask h2 { font-size:1.45rem; line-height:1.35; }
+.go-ask div { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px; }
+.go-ask button { min-height:84px; border-radius:16px; background:var(--soft); font-size:1.3rem; font-weight:660; }
+.go-ask .yes { background:var(--lantern); color:var(--on-lantern); }
+.go-answer { min-height:30px; padding:0 4px; font-size:1.12rem; line-height:1.55; text-align:center; text-wrap:balance; }
 .go-answer button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:60px; margin-top:10px; border-radius:14px; box-shadow:inset 0 0 0 2px var(--lantern); color:var(--lantern); font-weight:650; }
 .go-arrived { display:flex; align-items:center; gap:12px; min-height:76px; padding:10px 18px; text-align:left; border-radius:16px; font-size:1.1rem; font-weight:620; box-shadow:inset 0 0 0 2px var(--lantern); }
 .go-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
