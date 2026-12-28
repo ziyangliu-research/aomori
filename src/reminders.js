@@ -4,7 +4,7 @@ import { locations } from './locations.js';
 // Departures and meeting times that cannot move. `alarms` are minutes before the time:
 // a first notice, then the moment to leave. `tentative` stops depend on a booking still to be made.
 const anchors = [
-  { day:0, index:0, at:'07:56', alarms:[90,30], title:'上野上车 → 新青森', note:'はやぶさ，指定席，11:11 到新青森。' },
+  { day:0, index:0, at:'07:56', alarms:[90,65], title:'上野上车 → 新青森', note:'はやぶさ，指定席，11:11 到新青森。' },
   { day:1, index:0, at:'09:52', alarms:[35,15], title:'青森站上车 → 新青森', note:'JR 普通车，换 10:39 新干线。' },
   { day:1, index:1, at:'10:39', alarms:[20,10], title:'新青森上新干线 → 七户十和田', note:'はやぶさ，指定席，10:53 到。' },
   { day:1, index:3, at:'12:30', alarms:[30,10], title:'奥入濑团集合，七户十和田站南口', note:'南口ロータリー，17:35 解散。' },
