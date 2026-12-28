@@ -32,6 +32,7 @@ export function understand(raw) {
   if (/推迟|延后|多待|多玩|再待|再玩|迟到|晚点|晚了|延误/.test(text) || (/晚/.test(text) && min)) return { type:'late', min: Math.min(240, min || 15) };
   if (/跳过|不去了?|取消/.test(text)) return { type:'skip' };
   if (/导航|怎么走|带我去|路线/.test(text)) return { type:'navigate', place: placeIn(text) };
+  if (/推荐|不知道去|没地方去|去哪里?玩|哪里好玩|来得及去|无聊/.test(text)) return { type:'ideas' };
   if (/吃|饿|餐|美食/.test(text)) return { type:'food' };
   if (/车|多久|来得及|动身|出发|几点/.test(text)) return { type:'departure' };
   if (/到了|下一项|下一个|下一站|完成|结束了|走了/.test(text)) return { type:'done' };

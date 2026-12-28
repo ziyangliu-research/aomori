@@ -13,8 +13,8 @@ const anchors = [
   { day:2, index:2, at:'13:43', alarms:[40,25], title:'八甲田山脚站上巴士 → 青森站', note:'不能预约，要提前排队。末班 15:03。' },
   { day:2, index:7, at:'23:50', alarms:[45,30], title:'八甲田丸跨年倒数', note:'从青森站西口步行约 5 分钟。' },
   { day:3, index:1, at:'07:56', alarms:[40,20], tentative:true, title:'青森站上车 → 弘前（建议班次）', note:'约 45 分钟到弘前。早一班是 07:34。' },
-  { day:3, index:7, at:'14:30', alarms:[30,15], tentative:true, title:'弘前站上白神 4 号 → 藤崎（订到座位才乘）', note:'全车指定席，14:47 到藤崎。没订到就从弘前城乘出租车。' },
-  { day:3, index:9, at:'15:35', alarms:[20,5], tentative:true, title:'离开天鹅广场，乘出租车（要提前约）', note:'JR 在 15:02 之后要等到 17:18。' },
+  { day:3, index:7, at:'14:30', from:'hirosaki', alarms:[75,60], tentative:true, title:'弘前站上白神 4 号 → 藤崎（订到座位才乘）', note:'全车指定席，14:47 到藤崎。没订到就从弘前城乘出租车。' },
+  { day:3, index:9, at:'15:35', from:'swans', alarms:[20,5], tentative:true, title:'离开天鹅广场，乘出租车（要提前约）', note:'JR 在 15:02 之后要等到 17:18。' },
   { day:4, index:1, at:'08:48', alarms:[40,15], title:'弘前站上白神 2 号 → 五所川原', note:'全车指定席，09:26 到，只有 19 分钟换巴士。' },
   { day:4, index:3, at:'09:45', alarms:[15,7], title:'五所川原站前上巴士 → 高山神社入口', note:'弘南巴士，市浦庁舎线。10:31 下车换出租车。' },
   { day:4, index:6, at:'12:25', alarms:[20,10], title:'高山稻荷神社乘出租车 → 津轻中里', note:'つがる交通 0173-56-2261。' },
@@ -27,7 +27,7 @@ const anchors = [
 export const reminders = anchors.map(anchor => {
   const start = Date.parse(days[anchor.day].full + 'T' + anchor.at + ':00+09:00');
   const event = days[anchor.day].events[anchor.index];
-  return { ...anchor, id: 'd' + (anchor.day + 1) + '-' + anchor.index, start, place: event.place, backup: event.backup,
+  return { ...anchor, id: 'd' + (anchor.day + 1) + '-' + anchor.index, start, place: anchor.from || event.place, backup: event.backup,
     leave: anchor.alarms.at(-1) };
 });
 export const reminderFor = (day, index) => reminders.find(r => r.day === day && r.index === index);

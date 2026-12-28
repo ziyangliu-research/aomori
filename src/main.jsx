@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BedDouble, CalendarDays, ChevronRight, Ellipsis, Map as MapIcon, Mic, Utensils } from 'lucide-react';
+import { BedDouble, CalendarDays, ChevronRight, Ellipsis, House, Map as MapIcon, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { Brand } from './shared.jsx';
@@ -18,13 +18,13 @@ import { Alarm, GoPage, ImportPage, Remind } from './live.jsx';
 import './styles.css';
 
 const auxiliary = { remind: ['提醒与分享', Remind], prep: ['预约与待办', Prep], backup: ['交通备选', Backup], sources: ['资料', Sources], credits: ['摄影', Credits] };
-const nav = [['overview','行程',CalendarDays], ['map','地图',MapIcon], ['go','现在',Mic], ['food','美食',Utensils], ['remind','更多',Ellipsis]];
+const nav = [['go','首页',House], ['overview','行程',CalendarDays], ['map','地图',MapIcon], ['food','美食',Utensils], ['remind','更多',Ellipsis]];
 
 function Header({ section }) {
   const { now } = useTrip();
   return <header className="site-header">
     <div className="nav-wrap">
-      <Brand />
+      <Brand href="#go"/>
       <nav aria-label="主导航">
         {nav.map(([id,label,Icon]) => <a key={id} href={'#'+id} aria-current={section===id ? 'page' : undefined}>
           <Icon size={21} strokeWidth={1.7}/>{label}
@@ -88,7 +88,7 @@ function Overview() {
 
 function App() {
   const { active, open } = useTrip();
-  // During the trip the site opens on the large-button page.
+  // During the trip the site opens on the page that answers everything at a glance.
   const [hash, setHash] = useState(() => location.hash.slice(1) || (active ? 'go' : ''));
   const [,page,number,stop] = /^(day|map|food)-([1-5])(?:-(\d+))?$/.exec(hash) || ['', hash==='nearby' ? 'food' : hash];
   const day = number ? Number(number)-1 : null;
