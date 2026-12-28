@@ -10,8 +10,11 @@ test('the five fixed Japan dates and trip segments are present', () => {
   assert.equal(days[1].events.find((event) => event.summary.includes('Plan002')).time, '12:30 – 17:35');
   assert.equal(days[2].events.find((event) => event.title.includes('八甲田丸跨年')).time, '23:50 – 00:30');
   const lastDay = days[4].events;
-  assert.ok(lastDay.find((event) => event.title.includes('市浦庁舎')).status.includes('pending'));
-  assert.equal(lastDay.filter((event) => event.title.startsWith('出租车')).length, 2);
+  assert.ok(!lastDay.find((event) => event.title.includes('市浦庁舎')).status?.includes('pending'));
+  assert.ok(lastDay.find((event) => event.title.includes('しらかみ2号')).status.includes('reserved'));
+  const taxis = lastDay.filter((event) => event.title.startsWith('出租车'));
+  assert.equal(taxis.length, 2);
+  assert.ok(taxis.every((event) => event.status.includes('pending')));
   assert.equal(lastDay.at(-1).time, '19:32 – 22:52');
   assert.equal(lastDay.at(-1).title, 'はやぶさ98号');
   assert.ok(days.every(d => d.highlights.every(id => locations[id])));

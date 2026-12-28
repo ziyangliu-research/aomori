@@ -103,7 +103,7 @@ function Timing({ time, clock }) {
   </div>;
 }
 
-const tags = { pass:'JR Pass', book:'预约制', pending:'待确认' };
+const tags = { pass:'JR Pass', book:'预约制', reserved:'已订', pending:'待确认' };
 
 function Line({ event, day, marked, focus, position, now }) {
   const { select, change, open:show } = useTrip();
