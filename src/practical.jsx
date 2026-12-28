@@ -87,8 +87,8 @@ export function Prep() {
           <span className="copy-feedback" role="status">{copyStatus}</span>
         </section>
         <section>
-          <h2>弘南巴士 · 正月班次</h2>
-          <p>重点核实 1 月 2 日五所川原駅前 09:45 发车、10:31 到高山神社入口的班次。可查年末年始公告或拨打五所川原营业所。</p>
+          <h2>1 月 2 日 · 弘南巴士</h2>
+          <p>五所川原駅前 09:45 发车，10:31 到高山神社入口。大雪或晚点时可打给五所川原营业所。</p>
           <div className="action-links"><CallLink number="0173-35-3212" /><External href="https://www.konanbus.com/">弘南巴士官网</External></div>
         </section>
         <section>
@@ -99,7 +99,7 @@ export function Prep() {
         <section>
           <h2>行程复核</h2>
           <ul className="check-notes">
-            <li>1/1 按元日时刻核对弘南线往返平贺及抵达藤崎的 JR 班次，争取在 15:00 前到白鸟观赏广场。</li>
+            <li>1/1 争取在 15:00 前到白鸟观赏广场，室内设施 16:00 关闭。</li>
             <li>五所川原站的投币柜容量、元日及年末餐厅营业、12/31 深夜初诣开放情况。</li>
             <li>1/2 五所川原两次衔接为 19 分钟和 12 分钟。出发前复核当日班次与行李安排。</li>
           </ul>
