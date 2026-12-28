@@ -5,7 +5,7 @@ import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
 import { useTrip } from './context.jsx';
 import { distance, timeLabel, tripDay } from './trip.js';
-import { reminders, googleCalendar } from './reminders.js';
+import { changed as changedRides, reminders, googleCalendar } from './reminders.js';
 import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
 import { replaceable, standing, suggest } from './ideas.js';
 import { Recognition, speak, understand } from './voice.js';
@@ -329,6 +329,8 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
+        <p className="page-lead"><b>以前加过提醒的话：</b>1/1 改坐 JR 了。请在日历里删掉 1/1 的 14:30 和 15:35 两项，再补上新的 {changedRides.map(r => r.at).join('、')}。</p>
+        {!android && <a className="big" href="./reminders-0101.ics"><CalendarPlus size={24}/>只补 1/1 的 {changedRides.length} 个提醒</a>}
         <p className="page-lead">日历提醒只响一声。早上 07:56 那班请另外设一个闹钟。</p>
       </section>
       <section>
