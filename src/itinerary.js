@@ -342,134 +342,111 @@ export const days = [
     "image": "blossoms",
     "events": [
       {
-        "time": "早班车前",
+        "time": "08:00 – 08:42",
         "title": "青森酒店退房",
-        "summary": "APA 青森駅東 → 青森站",
+        "summary": "先看 JR 运行情报 · 08:44 前出门",
         "kind": "stay",
         "status": [
           "book"
         ],
-        "detail": "从 APA 青森駅東 提早退房，步行前往青森站。",
-        "place": "apa"
+        "detail": "JR 预告奥羽线从中午前后起可能晚点或停运。情报要是写着上午就会停，就尽早出发，青森往弘前还有 07:34、07:56 两班。",
+        "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+        "place": "apa",
+        "backup": "snow1"
       },
       {
-        "time": "08:00 前后",
+        "time": "09:04 – 09:38",
         "title": "青森 → 弘前",
-        "summary": "JR 奥羽本线 · 目标 09:00 前后抵达",
+        "summary": "特急つがる 42 号 · 有自由席，不用订座",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "以 09:00 前后抵达弘前为目标。元日可乘 07:34 或 07:56 从青森发车的班次，约 45 分钟到弘前。",
-        "url": "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=25",
+        "detail": "青森站 5 番线，元日运行。自由席坐不下时可以站着，也可以在车站订指定席。没赶上就坐 09:52 → 10:37 的普通车，再晚就不保险了。",
+        "url": "https://timetables.jreast.co.jp/2701/train/005/008181.html",
         "place": "aomori",
         "end": "hirosaki",
-        "departure": true,
-        "estimated": true
+        "backup": "snow1",
+        "departure": true
       },
       {
-        "time": "抵达弘前后",
+        "time": "09:40 – 10:30",
         "title": "酒店寄存行李",
         "summary": "Art Hotel 弘前シティ · 弘前站旁",
         "kind": "stay",
-        "detail": "先到酒店寄存行李，下午回弘前后再办理入住。",
+        "detail": "先寄存行李，14:00 以后再办入住。顺便买点吃的带着，午饭要到 13:15 左右。",
         "place": "artHotel"
       },
       {
-        "time": "寄存后",
-        "title": "弘前 → 平贺 → Apple Land",
-        "summary": "弘南线约 15 分钟，另购票 · 步行约 15 分钟到温泉",
+        "time": "10:50 – 11:07",
+        "title": "弘前 → 平贺",
+        "summary": "弘南线，另购票",
         "kind": "transport",
-        "detail": "在弘前站换乘弘南线至平贺站，弘南铁道另购票。NAVITIME 所列元日班次：08:38 → 08:53、09:50 → 10:07。温泉 10:30 开门，乘 09:50 正好。再晚一班就没时间泡了。衔接不便时从弘前站搭出租车直达。",
+        "detail": "班次来自 NAVITIME，每小时一班。没赶上就坐 11:50 → 12:07，那样温泉泡到 13:30，坐 13:58 回来。",
         "url": "https://konantetsudo.jp/",
         "place": "hirosaki",
         "end": "hiraka",
         "backup": "bath",
-        "departure": true,
-        "estimated": true
+        "departure": true
       },
       {
-        "time": "10:30 – 11:30",
+        "time": "11:25 – 12:30",
         "title": "Apple Land 苹果温泉",
-        "summary": "日归 10:30 起，大人 ¥630 · 11:33 前离开去平贺站",
+        "summary": "日归大人 ¥630 · 12:33 前离开去平贺站",
         "kind": "visit",
-        "detail": "招牌浴池里漂着苹果。官网日归时段为 10:30–14:30。官网公布的休馆日是 12/31、1/5、1/6，元日不在其中。步行回平贺站约 15 分钟，雪地要多留时间。",
+        "detail": "招牌浴池里漂着苹果。日归时段 10:30–14:30，元日不在官网公布的休馆日内。步行回平贺站约 15 分钟，雪地要多留时间。",
         "url": "https://www.apple-land.co.jp/onsen.php",
         "place": "appleLand",
         "backup": "bath",
         "phone": "0172-44-3711"
       },
       {
-        "time": "11:58 – 12:14",
+        "time": "12:58 – 13:14",
         "title": "平贺 → 弘前",
-        "summary": "弘南线，另购票 · 到弘前有 26 分钟，买好午餐带走",
+        "summary": "弘南线，另购票 · 每小时一班",
         "kind": "transport",
-        "detail": "弘南线每小时一班，下一班 12:58 接不上去藤崎的 JR。班次来自 NAVITIME 的 1/1 时刻，上午到平贺站时再看一眼站内时刻表。元日店铺可能不开，午餐最好早上先买好。",
+        "detail": "错过就坐 13:58。班次来自 NAVITIME，上午到平贺站时看一眼站内时刻表。",
         "url": "https://konantetsudo.jp/",
         "place": "hiraka",
         "end": "hirosaki",
         "backup": "bath",
+        "departure": true
+      },
+      {
+        "time": "13:15 – 14:15",
+        "title": "弘前午餐",
+        "summary": "弘前站周边 · 元日有些店不开",
+        "kind": "food",
+        "detail": "站前找营业的店。顺便买好明天的早餐，明早 06:47 就发车。",
+        "place": "hirosaki",
         "dining": {
           "area": "hirosaki",
           "meal": "lunch"
-        },
-        "departure": true,
-        "leisure": 15
+        }
       },
       {
-        "time": "12:40 – 12:59",
-        "title": "弘前 → 藤崎",
-        "summary": "JR 五能线普通车 · 不用订座，可用 Pass",
-        "kind": "transport",
+        "time": "14:15 – 15:15",
+        "title": "Art Hotel 弘前シティ 入住",
+        "summary": "弘前站旁 · 放行李、暖和一下",
+        "kind": "stay",
         "status": [
-          "pass"
+          "book"
         ],
-        "detail": "往五所川原、深浦方向，元日运行。下一班普通车是 16:29，看不成天鹅，所以这班不能错过。",
-        "url": "https://timetables.jreast.co.jp/",
-        "place": "hirosaki",
-        "end": "fujisaki",
-        "backup": "swans",
-        "departure": true
+        "detail": "弘前市大町 1-1-2，14:00 起入住。",
+        "place": "artHotel"
       },
       {
-        "time": "13:10 – 14:40",
-        "title": "白鳥ふれあい広場",
-        "summary": "看天鹅 · 室内观赏设施 09:00–16:00",
-        "kind": "visit",
-        "status": [
-          "suggest"
-        ],
-        "detail": "藤崎站步行约 10 分钟。河边很冷，可以到观赏设施里取暖。元日设施是否开放没有查到公告。",
-        "url": "https://aomori-tourism.com/spot/detail_323.html",
-        "place": "swans",
-        "backup": "swans"
-      },
-      {
-        "time": "15:02 – 15:22",
-        "title": "藤崎 → 弘前",
-        "summary": "JR 普通车 · 下一班要等到 17:18",
-        "kind": "transport",
-        "status": [
-          "pass"
-        ],
-        "detail": "往弘前方向，元日运行。错过后下一班是 17:18，17:37 到弘前。",
-        "url": "https://timetables.jreast.co.jp/",
-        "place": "fujisaki",
-        "end": "hirosaki",
-        "backup": "swans",
-        "departure": true
-      },
-      {
-        "time": "15:45 – 16:30",
+        "time": "15:30 – 16:30",
         "title": "弘前城、弘前公园",
-        "summary": "趁天黑前看雪中城郭 · 天守内部暂停开放",
+        "summary": "风雪大就留在酒店",
         "kind": "visit",
-        "detail": "从弘前站乘市内巴士或出租车过去。冬季本丸、北之郭区域通常免费，天守内部因保存修理与抗震工程暂停开放；休息设施可能休馆。太冷时可以先回站旁的酒店入住，再来看点灯。",
+        "detail": "从弘前站乘市内巴士或出租车过去。冬季本丸、北之郭区域通常免费，天守内部暂停开放。",
         "url": "https://aomori-tourism.com/spot/detail_205.html",
-        "place": "castle"
+        "place": "castle",
+        "backup": "snow1"
       },
       {
-        "time": "16:30 – 18:00",
+        "time": "16:30 – 17:30",
         "title": "弘前公园冬樱点灯",
         "summary": "外濠冬樱点灯 · 日落至 21:30",
         "kind": "visit",
@@ -479,25 +456,15 @@ export const days = [
         "detail": "2026/12/1–2027/2/28，日落至 21:30。粉色灯光照亮护城河边积雪的樱花树，免费。",
         "price": "免费",
         "url": "https://aomori-tourism.com/event/detail_8176.html",
-        "place": "blossoms"
+        "place": "blossoms",
+        "backup": "snow1"
       },
       {
-        "time": "18:15 左右",
-        "title": "Art Hotel 弘前シティ 入住",
-        "summary": "弘前站旁 · 次日清晨退房，最晚 11:00",
-        "kind": "stay",
-        "status": [
-          "book"
-        ],
-        "detail": "弘前市大町 1-1-2。1/2 清晨提前退房，最晚退房时间 11:00。",
-        "place": "artHotel"
-      },
-      {
-        "time": "18:30 以后",
-        "title": "弘前晚餐、休息",
-        "summary": "弘前站周边",
+        "time": "18:00 以后",
+        "title": "弘前晚餐、早睡",
+        "summary": "弘前站周边 · 明早 06:47 发车",
         "kind": "food",
-        "detail": "翌日早起赶白神号。",
+        "detail": "睡前再看一次 JR 运行情报，准备好暖炉列车要用的现金。",
         "place": "hirosaki",
         "dining": {
           "area": "hirosaki",
@@ -505,151 +472,110 @@ export const days = [
         }
       }
     ],
-    "highlights": [
-      "appleLand",
-      "swans",
-      "castle",
-      "blossoms"
-    ],
-    "keyTimes": "11:58 平贺 · 12:40 去藤崎 · 15:02 回弘前 · 16:30 点灯",
+    "highlights": ["appleLand", "castle", "blossoms"],
+    "keyTimes": "09:04 青森 · 10:50 弘前 · 12:58 平贺 · 16:30 点灯",
     "stay": "artHotel"
   },
   {
     "date": "1/2",
     "week": "周六",
     "full": "2027-01-02",
-    "title": "津轻冬日铁道",
-    "image": "torii",
+    "title": "暖炉列车与归途",
+    "image": "rail",
     "events": [
       {
-        "time": "07:45 – 08:25",
-        "title": "退房、早餐",
-        "summary": "弘前站旁 · 提前准备午餐",
+        "time": "05:45 – 06:25",
+        "title": "退房，决定去不去",
+        "summary": "先看 JR 五能线 · 停了就直接去新青森",
         "kind": "stay",
         "status": [
           "book"
         ],
-        "detail": "酒店在弘前站旁，早起退房；行李尽量轻便。",
-        "place": "artHotel"
+        "detail": "五能线正常，才去坐暖炉列车。一停就改走备选，弘前去新青森的车早上每小时都有。酒店在弘前站旁。",
+        "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+        "place": "artHotel",
+        "backup": "snow2"
       },
       {
-        "time": "08:48 – 09:26",
-        "title": "白神号 · リゾートしらかみ2号",
-        "summary": "指定席已订好",
+        "time": "06:47 – 07:31",
+        "title": "弘前 → 五所川原",
+        "summary": "JR 五能线 · 不用订座",
         "kind": "transport",
         "status": [
-          "reserved",
           "pass"
         ],
-        "detail": "全车指定席，已订好。停运备选 06:47→07:31 JR 普通车（出发前复核）。",
+        "detail": "起不来或这班停运时，还有白神 2 号 08:48 → 09:26，票先别退。",
+        "url": "https://timetables.jreast.co.jp/",
         "place": "hirosaki",
         "end": "goshogawara",
-        "backup": "konan",
+        "backup": "snow2",
         "departure": true
       },
       {
-        "time": "09:26 – 09:45",
-        "title": "寄存行李、换巴士",
-        "summary": "19 分钟 · 站内投币柜，转站前巴士",
-        "kind": "transport",
-        "detail": "投币柜容量未确认。建议轻装或提前考虑寄送行李。分工取放行李；错过巴士再考虑出租车。",
+        "time": "07:31 – 09:15",
+        "title": "早餐、寄存行李",
+        "summary": "打 0173-34-2148 确认暖炉列车 · 问好回程的车",
+        "kind": "food",
+        "detail": "在站里等车、吃早餐。投币柜容量未确认。先问清楚 14:33 的 JR 开不开，弘南巴士去新青森几点有车。",
         "place": "goshogawara",
-        "backup": "konan"
+        "backup": "snow2",
+        "phone": "0173-34-2148"
       },
       {
-        "time": "09:45 – 10:31",
-        "title": "弘南巴士 · 市浦庁舎线",
-        "summary": "五所川原站前乘车，下车换预约车",
+        "time": "09:35 – 10:18",
+        "title": "暖炉列车 去程",
+        "summary": "津轻五所川原 → 津轻中里 · 提前买票排队",
         "kind": "transport",
-        "detail": "1/2 有这一班。从五所川原站前乘市浦庁舎线，到站后衔接第一段出租车。",
-        "price": "¥1,000 多/人",
-        "url": "https://www.konanbus.com/1352.html",
-        "place": "goshogawara",
-        "end": "busStop",
-        "backup": "konan",
-        "departure": true
-      },
-      {
-        "time": "10:31 – 10:40",
-        "title": "出租车①",
-        "summary": "提前电话预约",
-        "kind": "transport",
-        "status": [
-          "pending"
-        ],
-        "detail": "つがる交通 0173-56-2261。预约配合巴士到达、4人，确认晚点时如何处理。步行需约40分钟以上，雪天更久。",
-        "price": "¥1,000 多/车",
-        "place": "busStop",
-        "end": "torii",
-        "backup": "taxi",
-        "departure": true,
-        "phone": "0173-56-2261"
-      },
-      {
-        "time": "10:40 – 12:25",
-        "title": "高山稻荷神社",
-        "summary": "千本鸟居、初诣 · 自备午餐，12:25 离开",
-        "kind": "visit",
-        "detail": "正月参拜可能排队，约1小时45分钟。境内午餐营业未确认，自备简单食物。12:25 目标离开。",
-        "url": "https://takayamainari.jp/access/",
-        "place": "torii",
-        "backup": "taxi"
-      },
-      {
-        "time": "12:25 – 约13:00",
-        "title": "出租车②",
-        "summary": "提前电话预约",
-        "kind": "transport",
-        "status": [
-          "pending"
-        ],
-        "detail": "与第一段一起预约。向司机确认冬季车程，尽量在13:00左右到达，预留购票排队时间。",
-        "price": "约 ¥4,000–5,000/车",
-        "place": "torii",
+        "detail": "不能预约，先到先坐，在窗口用现金买票。票价是乘车券加 ¥1,000 暖炉列车票，不能用 JR Pass。12/1–3/31 每天运行，天气不好会停。",
+        "price": "约 ¥1,870/人",
+        "url": "https://tsutetsu.com/lp",
+        "phone": "0173-34-2148",
+        "place": "tsugaru",
         "end": "nakasato",
-        "backup": "taxi",
-        "departure": true,
-        "phone": "0173-56-2261"
+        "backup": "stove",
+        "departure": true
       },
       {
-        "time": "13:00 – 13:37",
-        "title": "窗口买票、排队",
-        "summary": "津轻中里站 · 现金购票，暖炉车厢排队",
-        "kind": "transport",
-        "detail": "提前准备现金；13:37 容易拥挤，满员时可尝试普通车厢或备选方案。",
+        "time": "10:18 – 10:46",
+        "title": "津轻中里站",
+        "summary": "28 分钟 · 买回程票，别走远",
+        "kind": "visit",
+        "detail": "暖炉列车的下一班回程是 13:37，所以 10:46 这班别错过。",
         "place": "nakasato",
         "backup": "stove"
       },
       {
-        "time": "13:37 – 14:21",
-        "title": "津轻铁道暖炉列车",
-        "summary": "另购票",
+        "time": "10:46 – 11:29",
+        "title": "暖炉列车 回程",
+        "summary": "津轻中里 → 津轻五所川原",
         "kind": "transport",
-        "status": [
-          "suggest"
-        ],
-        "detail": "冬季限定；不在 JR Pass 内。天气可能导致晚点、停运。",
-        "price": "约 ¥1,900/人",
-        "url": "https://tsutetsu.com/",
+        "detail": "单程另买一张票。到站后步行到相邻的 JR 五所川原站。",
+        "price": "约 ¥1,870/人",
+        "url": "https://tsutetsu.com/lp",
+        "phone": "0173-34-2148",
         "place": "nakasato",
         "end": "tsugaru",
         "backup": "stove",
         "departure": true
       },
       {
-        "time": "14:21 – 14:33",
-        "title": "取行李、换乘 JR",
-        "summary": "12 分钟 · 步行换站，取回行李",
-        "kind": "transport",
-        "detail": "两站相邻。若来不及，直接切换16:46免费备选。",
-        "place": "tsugaru",
-        "end": "goshogawara",
-        "backup": "return"
+        "time": "11:29 – 14:10",
+        "title": "五所川原午餐",
+        "summary": "听说 JR 要停，就马上坐巴士或打车走",
+        "kind": "food",
+        "detail": "别走太远，隔一会儿看一次运行情报。白神 1 号如果开，12:10 有直达新青森的车，13:27 到，要先订座。",
+        "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+        "place": "goshogawara",
+        "backup": "return",
+        "dining": {
+          "area": "goshogawara",
+          "meal": "lunch"
+        }
       },
       {
         "time": "14:33 – 15:05",
-        "title": "JR 五能线",
-        "summary": "下车换乘，间隔 33 分钟",
+        "title": "五所川原 → 川部",
+        "summary": "JR 五能线 · 上车前取回行李",
         "kind": "transport",
         "status": [
           "pass"
@@ -662,13 +588,13 @@ export const days = [
       },
       {
         "time": "15:38 – 16:09",
-        "title": "JR 奥羽本线 661M",
-        "summary": "",
+        "title": "川部 → 新青森",
+        "summary": "JR 奥羽本线 · 换车间隔 33 分钟",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "本方案按此前核查时刻整理，出发前复核实际日期。",
+        "detail": "后面还有 16:26 → 16:57、16:59 → 17:33 和 17:47 → 18:13。",
         "place": "kawabe",
         "end": "shinAomori",
         "backup": "return",
@@ -677,12 +603,15 @@ export const days = [
       {
         "time": "16:09 – 19:32",
         "title": "新青森站休息、晚餐",
-        "summary": "站内用餐、购买伴手礼 · 预留 3 小时 23 分钟",
+        "summary": "站内用餐、购买伴手礼",
         "kind": "food",
-        "detail": "购买伴手礼、吃饭，关注新干线运行状态。",
+        "detail": "留意新干线运行状态。JR 预告东北新幹线 1/1 至 1/2 也可能晚点或停运。",
         "place": "shinAomori",
         "backup": "return",
-        "dining": { "area": "shinAomori", "meal": "dinner" }
+        "dining": {
+          "area": "shinAomori",
+          "meal": "dinner"
+        }
       },
       {
         "time": "19:32 – 22:52",
@@ -700,12 +629,8 @@ export const days = [
         "departure": true
       }
     ],
-    "highlights": [
-      "torii",
-      "nakasato",
-      "shinAomori"
-    ],
-    "keyTimes": "08:48 白神号 · 13:37 暖炉列车 · 19:32 → 22:52 东京",
+    "highlights": ["nakasato", "goshogawara", "shinAomori"],
+    "keyTimes": "06:47 弘前 · 09:35 暖炉列车 · 14:33 五所川原 · 19:32 → 22:52 东京",
     "stay": null
   }
 ];
@@ -713,14 +638,14 @@ export const days = [
 export const tasks = [
   { id: 'apple-land-day-use', title: '元日 Apple Land 日归入浴', detail: '官网日归 10:30–14:30，大人 ¥630，休馆日不含元日。出发前可电话 0172-44-3711 再确认。' },
   {
-    "id": "day4-transit",
-    "title": "元日藤崎往返交通",
-    "detail": "JR 普通车往返，不用订座：弘前 12:40 → 藤崎 12:59，藤崎 15:02 → 弘前 15:22。前面要赶上弘南线平贺 11:58。"
+    "id": "snow-check",
+    "title": "1/1、1/2 出门前看 JR 运行情报",
+    "detail": "1/1 看奥羽线，1/2 看五能线。停了就按「交通备选」走。"
   },
   {
-    "id": "taxi1",
-    "title": "预约两段出租车 · 1/2",
-    "detail": "つがる交通 0173-56-2261；10:31 高山神社入口接人、12:25 高山稻荷神社出发，4人。确认巴士晚点处理及雪天所需时间。"
+    "id": "cancel",
+    "title": "取消 1/2 的两段出租车",
+    "detail": "约过的话，打 つがる交通 0173-56-2261 取消。白神 2 号的票先留着当备用。"
   },
   {
     "id": "dinner",
@@ -754,8 +679,8 @@ export const sources = [
   { name: '弘南铁道 · 弘南线', detail: '弘前至平贺的元日班次', url: 'https://konantetsudo.jp/' },
   {
     "name": "JR 东日本",
-    "detail": "时刻表、运行状态、车次复核",
-    "url": "https://www.jreast.co.jp/"
+    "detail": "东北地区运行情报、停运预告",
+    "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx"
   },
   {
     "name": "JR 东日本时刻表",
@@ -783,11 +708,6 @@ export const sources = [
     "url": "https://www.city.aomori.aomori.jp/bunka_sports_kankou/bunka_geijutsu/events/1009345.html"
   },
   {
-    "name": "弘南巴士 · 市浦庁舎线",
-    "detail": "五所川原 09:45 → 高山神社入口 10:31",
-    "url": "https://www.konanbus.com/1352.html"
-  },
-  {
     "name": "弘南巴士 · 五所川原—青森线",
     "detail": "返程付费备选，待核实当天班次",
     "url": "https://www.konanbus.com/1367.html"
@@ -796,11 +716,6 @@ export const sources = [
     "name": "弘南巴士官网",
     "detail": "查看年末年始公告",
     "url": "https://www.konanbus.com/"
-  },
-  {
-    "name": "高山稻荷神社",
-    "detail": "官方交通指引",
-    "url": "https://takayamainari.jp/access/"
   },
   {
     "name": "津轻铁道",
@@ -829,8 +744,6 @@ export const sources = [
   }
 ]
 
-export const taxiScript = "1月2日（土）に、4名でタクシーを2回予約したいのですが、可能でしょうか。\n1回目は10時31分ごろ、高山神社入口のバス停から高山稲荷神社までです。\n2回目は12時25分ごろ、高山稲荷神社から津軽中里駅までです。13時37分のストーブ列車に乗りたいので、雪道でも13時ごろに到着できるか確認したいです。バスが遅れた場合の対応も教えていただけますか。"
-
 export const stays = [
   { name: 'APA 青森駅東', dates: '12/29 15:00 — 1/1 10:00 前', nights: '3 晚', address: '青森市安方 1-11-2', map: 'アパホテル 青森駅東' },
   { name: 'Art Hotel 弘前シティ', dates: '1/1 14:00 — 1/2 清晨', nights: '1 晚', address: '弘前市大町 1-1-2', map: 'アートホテル弘前シティ' },
@@ -839,6 +752,7 @@ export const stays = [
 export const returnOptions = [
   { title: 'JR · 主方案', arrival: '16:09', legs: ['14:33 五所川原 → 15:05 川部', '15:38 川部 → 16:09 新青森'], detail: 'JR Pass · 距新干线发车 3 小时 23 分钟。' },
   { title: 'JR · 后续班次', arrival: '18:13', legs: ['16:46 五所川原 → 17:23 川部', '17:47 川部 → 18:13 新青森'], detail: 'JR Pass · 余量 1 小时 19 分钟。大雪时留意列车延误。' },
+  { title: '白神 1 号 · 早走', arrival: '13:27', legs: ['12:10 五所川原 → 13:27 新青森'], detail: '直达，全车指定席，要先订座。大雪时可能停运。' },
   { title: '弘南巴士', arrival: '17:06 / 18:31', legs: ['五所川原駅前 → 新青森駅南口', '候选发车 16:13 / 17:38'], detail: '付费。按当天运行公告或现场信息复核这两班。', url: 'https://www.konanbus.com/1367.html' },
   { title: '出租车', legs: ['五所川原 → 新青森站'], detail: '铁路和巴士难以衔接时，直接联系车行确认车辆、雪天车程及到站时间。', from: '五所川原駅', to: '新青森駅' },
 ];
@@ -867,36 +781,33 @@ export const scenarios = [
   },
   {
     "day": 3,
-    "title": "Apple Land 上午入浴时段有变",
-    "detail": "官网日归时段 10:30 开始。赶不上平贺 11:58 时，从温泉叫出租车去弘前站接 12:40，或直接去藤崎的白鸟观赏广场。若当天暂停接待日归客，可先去弘前城，再回弘前站乘 12:40。",
-    "url": "https://www.apple-land.co.jp/",
+    "title": "弘南线停运，或没赶上 10:50",
+    "detail": "停运就不去温泉，在弘前吃饭、入住、休息。没赶上时坐 11:50 → 12:07，13:58 → 14:14 回来，温泉日归到 14:30。",
+    "url": "https://konantetsudo.jp/",
     "phone": "0172-44-3711",
     "id": "bath"
   },
   {
     "day": 3,
-    "title": "错过去藤崎或回弘前的 JR",
-    "detail": "错过弘前 12:40 时，下一班普通车是 16:29，太晚了。可以从弘前站搭出租车去白鸟观赏广场，或者改为先逛弘前城。错过藤崎 15:02 时，叫出租车回弘前，或等 17:18 → 17:37 的 JR，点灯到 21:30，仍然来得及。",
-    "id": "swans"
+    "title": "元日风雪变大",
+    "detail": "没赶上 09:04 就坐 09:52 → 10:37 的普通车，那样换弘南线只有 13 分钟，先别放行李。再晚不保险，JR 预告中午前后起可能停运。人在弘前时风雪变大，就不去弘前城，留在车站旁的酒店。",
+    "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+    "id": "snow1"
   },
   {
     "day": 4,
-    "title": "白神号晚点，或弘南巴士停运",
-    "detail": "白神号停运时，可复核 06:47 → 07:31 的早班 JR 普通车。错过 09:45 或巴士停运时，优先联系已约车行，改在五所川原接人并直达神社。若暖炉列车衔接不上，缩短在神社的停留或取舍两处行程。",
-    "phone": "0173-56-2261",
-    "id": "konan"
+    "title": "早上 JR 或暖炉列车停运",
+    "detail": "有一个不开，就不去五所川原，从弘前直接去新青森：07:06 → 07:39、08:04 → 08:45、08:56 → 09:39、09:51 → 10:29、10:57 → 11:36、11:39 → 12:19。风雪天越早越好。只是起晚了，就坐白神 2 号 08:48 → 09:26，再坐 12:00 → 12:44 的暖炉列车，13:37 返回，14:21 到，14:33 接不上就坐 16:46。",
+    "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+    "phone": "0173-34-2148",
+    "id": "snow2"
   },
   {
     "day": 4,
-    "title": "未能约到两段出租车",
-    "detail": "第一段步行约 40 分钟以上，雪地更慢。第二段缺乏衔接当日列车的直达公共交通。优先在神社和暖炉列车之间取舍，有雪地驾驶经验时再考虑租车。",
-    "id": "taxi"
-  },
-  {
-    "day": 4,
-    "title": "暖炉列车满员或晚点",
-    "detail": "先询问 13:37 同列车普通车厢能否乘坐。15:54 → 16:37 是暖炉班次候选，至 16:46 的 JR 仅 9 分钟且要取行李。若难以衔接，优先返回五所川原转往新青森，赶 19:32 新干线。",
-    "url": "https://tsutetsu.com/",
+    "title": "暖炉列车满员、晚点或错过",
+    "detail": "满员时先问同一列车的普通车厢能不能坐。错过 10:46 时，下一班暖炉列车是 13:37 → 14:21，接 14:33 或 16:46 的 JR。中途停运就打车去新青森，或打电话问车站。",
+    "url": "https://tsutetsu.com/lp",
+    "phone": "0173-34-2148",
     "id": "stove"
   },
   {

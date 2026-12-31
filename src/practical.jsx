@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, Copy, Phone } from 'lucide-react';
-import { appleLand, returnOptions, scenarios, sources, tasks, taxiScript, days } from './itinerary.js';
+import { ArrowRight, ChevronDown, Phone } from 'lucide-react';
+import { appleLand, returnOptions, scenarios, sources, tasks, days } from './itinerary.js';
 import { External, mapsDirection, photo, telephone } from './shared.jsx';
 
 const storageKey = 'aomori-trip-v12';
@@ -46,18 +46,9 @@ function CallLink({ number }) {
 
 export function Prep() {
   const [checklist, setChecklist] = useState(() => readSaved().tasks ?? {});
-  const [copyStatus, setCopyStatus] = useState('');
   function check(id, done) {
     setChecklist((current) => ({ ...current, [id]: done }));
     writeSaved('tasks', id, done);
-  }
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(taxiScript);
-      setCopyStatus('已复制');
-    } catch {
-      setCopyStatus('请长按话术手动复制');
-    }
   }
   return <div className="frame subpage">
     <PageIntro title="行前准备" />
@@ -76,19 +67,13 @@ export function Prep() {
       </section>
       <aside className="prep-aside">
         <section>
-          <h2>1 月 2 日 · 出租车预约</h2>
-          <p>つがる交通 · 两段均为 4 人</p>
-          <CallLink number="0173-56-2261" />
-          <dl className="taxi-legs"><dt>10:31</dt><dd>高山神社入口 → 高山稻荷神社</dd><dt>12:25</dt><dd>高山稻荷神社 → 津轻中里站</dd></dl>
-          <details className="plain-details"><summary>日语预约话术<ChevronDown size={17} aria-hidden="true"/></summary>
-            <pre lang="ja" className="taxi-script">{taxiScript}</pre>
-            <button type="button" className="text-link" onClick={copy}><Copy size={15} aria-hidden="true" />复制</button>
-          </details>
-          <span className="copy-feedback" role="status">{copyStatus}</span>
+          <h2>1 月 2 日 · 暖炉列车</h2>
+          <p>09:35 五所川原发车，10:46 返回。不能预约，窗口现金买票。出发前打电话确认当天开不开。</p>
+          <div className="action-links"><CallLink number="0173-34-2148" /><External href="https://tsutetsu.com/lp">津轻铁道</External></div>
         </section>
         <section>
           <h2>1 月 2 日 · 弘南巴士</h2>
-          <p>五所川原駅前 09:45 发车，10:31 到高山神社入口。大雪或晚点时可打给五所川原营业所。</p>
+          <p>JR 停运时，五所川原有巴士去新青森，约 1 小时。1/2 的班次没有查到，要打电话问。</p>
           <div className="action-links"><CallLink number="0173-35-3212" /><External href="https://www.konanbus.com/">弘南巴士官网</External></div>
         </section>
         <section>
@@ -99,9 +84,9 @@ export function Prep() {
         <section>
           <h2>行程复核</h2>
           <ul className="check-notes">
-            <li>1/1 两处换乘要赶紧：平贺 11:58 的弘南线，弘前 12:40 的 JR。</li>
-            <li>五所川原站的投币柜容量、元日及年末餐厅营业、12/31 深夜初诣开放情况。</li>
-            <li>1/2 五所川原两次衔接为 19 分钟和 12 分钟。出发前复核当日班次与行李安排。</li>
+            <li>1/1 没赶上 09:04 时坐 09:52，到弘前换 10:50 的弘南线只有 13 分钟。</li>
+            <li>五所川原站的投币柜容量、元日餐厅营业没有查到。</li>
+            <li>1/2 JR 或暖炉列车有一个不开，就直接去新青森。</li>
           </ul>
           <a className="text-link" href="#sources">官方信息 <ArrowRight size={16} aria-hidden="true" /></a>
         </section>

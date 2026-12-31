@@ -17,8 +17,7 @@ test('every timed departure has a reminder that agrees with the itinerary',()=>{
     assert.ok(googleCalendar(r).startsWith('https://calendar.google.com/'));
   }
   for (const [day,list] of schedules.entries()) for (const e of list) {
-    // The bus drops the group at the waiting taxi, so that ride needs no alarm of its own.
-    if (e.departure && e.start && !e.estimated && !(day===4 && e.index===4)) {
+    if (e.departure && e.start && !e.estimated) {
       assert.ok(reminders.some(r=>r.day===day && r.index===e.index), day+'-'+e.index+' '+e.title);
     }
   }
@@ -55,9 +54,9 @@ test('delays move flexible stops and never move a departure',()=>{
   assert.equal(timeLabel(mountain[1].endTime),'13:18');
   assert.ok(mountain[1].clipped);
   assert.equal(mountain[2].time, schedules[2][2].time);
-  const bus = planDay(4,{late:[{from:1,min:30}]});
-  assert.ok(bus[3].risk);
-  assert.equal(bus[3].start, schedules[4][3].start);
+  const stove = planDay(4,{late:[{from:3,min:40}]});
+  assert.ok(stove[5].risk);
+  assert.equal(stove[5].start, schedules[4][5].start);
 });
 
 test('skipping a stop absorbs the delay and progress passes over it',()=>{
@@ -82,12 +81,12 @@ test('replaced stops use the new place and shared links survive a round trip',()
 test('a damaged or hostile link cannot skip a train or add bad values',()=>{
   assert.equal(decodePlan('#plan-%%%'),null);
   assert.equal(decodePlan('hello'),null);
-  assert.ok(isFixed(4,13));
-  assert.deepEqual(cleanPlan({4:{skip:[13,99,'x'],swap:{13:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
+  assert.ok(isFixed(4,10));
+  assert.deepEqual(cleanPlan({4:{skip:[10,99,'x'],swap:{10:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
 });
 
 test('leaving time follows the distance to the platform and stays earlier than the usual margin',()=>{
-  const r = reminders.find(x=>x.id==='d5-13');
+  const r = reminders.find(x=>x.id==='d5-10');
   assert.equal(timeLabel(leaveAdvice(r).at),'19:12');
   assert.equal(timeLabel(leaveAdvice(r,locations.shinAomori).at),'19:12');
   const far = leaveAdvice(r,locations.aomori);

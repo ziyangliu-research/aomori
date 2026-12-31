@@ -84,8 +84,8 @@ const labels = [
   [['aomori', '青森', 1]],
   [['aomori', '青森', -1], ['shichinohe', '七户十和田', 1], ['oirase', '奥入濑', 1]],
   [['aomori', '青森', 1], ['hakkoda', '八甲田', 1]],
-  [['aomori', '青森', 1], ['hirosaki', '弘前', -1], ['appleLand', '苹果温泉', 1], ['swans', '藤崎', -1]],
-  [['hirosaki', '弘前', 1], ['torii', '高山稻荷', -1], ['nakasato', '津轻中里', 1], ['shinAomori', '新青森', 1]],
+  [['aomori', '青森', 1], ['hirosaki', '弘前', -1], ['appleLand', '苹果温泉', 1]],
+  [['hirosaki', '弘前', 1], ['goshogawara', '五所川原', -1], ['nakasato', '津轻中里', 1], ['shinAomori', '新青森', 1]],
 ];
 const TILT = .82;
 const ease = t => 1 - (1 - t) ** 4;

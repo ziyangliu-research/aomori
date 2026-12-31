@@ -12,18 +12,15 @@ const anchors = [
   { day:2, index:0, at:'09:20', alarms:[35,20], title:'青森站前上巴士 → 八甲田', note:'はっこうだ号 4 号，出示确认邮件。车上没有厕所。' },
   { day:2, index:2, at:'13:43', alarms:[40,25], title:'八甲田山脚站上巴士 → 青森站', note:'不能预约，要提前排队。末班 15:03。' },
   { day:2, index:7, at:'23:50', alarms:[45,30], title:'八甲田丸跨年倒数', note:'从青森站西口步行约 5 分钟。' },
-  { day:3, index:1, at:'07:56', alarms:[40,20], tentative:true, title:'青森站上车 → 弘前（建议班次）', note:'约 45 分钟到弘前。早一班是 07:34。' },
-  { day:3, index:3, at:'09:50', alarms:[30,10], tentative:true, title:'弘前站上弘南线 → 平贺', note:'10:07 到，步行约 15 分钟到苹果温泉。早一班是 08:38。' },
-  { day:3, index:5, at:'11:58', alarms:[40,25], title:'平贺站上弘南线 → 弘前', note:'从苹果温泉步行约 15 分钟。12:14 到，换 12:40 的 JR。' },
-  { day:3, index:6, at:'12:40', alarms:[15,8], title:'弘前站上 JR 普通车 → 藤崎', note:'五能线，不用订座，12:59 到。下一班普通车是 16:29。' },
-  { day:3, index:8, at:'15:02', alarms:[35,20], title:'藤崎站上 JR 普通车 → 弘前', note:'15:22 到弘前。下一班是 17:18。' },
-  { day:4, index:1, at:'08:48', alarms:[40,15], title:'弘前站上白神 2 号 → 五所川原', note:'全车指定席，09:26 到，只有 19 分钟换巴士。' },
-  { day:4, index:3, at:'09:45', alarms:[15,7], title:'五所川原站前上巴士 → 高山神社入口', note:'弘南巴士，市浦庁舎线。10:31 下车换出租车。' },
-  { day:4, index:6, at:'12:25', alarms:[20,10], title:'高山稻荷神社乘出租车 → 津轻中里', note:'つがる交通 0173-56-2261。' },
-  { day:4, index:8, at:'13:37', alarms:[30,12], title:'津轻中里上暖炉列车 → 五所川原', note:'先在窗口用现金买票。14:21 到。' },
-  { day:4, index:10, at:'14:33', alarms:[12,5], title:'五所川原上 JR → 川部', note:'先取行李。15:05 到川部换车。' },
-  { day:4, index:11, at:'15:38', alarms:[10,4], title:'川部上 JR → 新青森', note:'16:09 到新青森。' },
-  { day:4, index:13, at:'19:32', alarms:[40,20], title:'新青森上新干线 → 东京', note:'はやぶさ98号，指定席，22:52 到东京。不能错过。' },
+  { day:3, index:1, at:'09:04', alarms:[60,20], title:'青森站上特急 → 弘前', note:'つがる 42 号，有自由席，不用订座，09:38 到。没赶上就坐 09:52 的普通车。' },
+  { day:3, index:3, at:'10:50', alarms:[30,15], title:'弘前站上弘南线 → 平贺', note:'先在酒店寄存行李。要另买票。11:07 到。下一班 11:50。' },
+  { day:3, index:5, at:'12:58', alarms:[40,25], title:'平贺站上弘南线 → 弘前', note:'从苹果温泉步行约 15 分钟。13:14 到。下一班 13:58。' },
+  { day:4, index:1, at:'06:47', alarms:[65,20], title:'弘前站上 JR → 五所川原', note:'先看五能线停没停。07:31 到。停了就直接去新青森。' },
+  { day:4, index:3, at:'09:35', alarms:[40,20], title:'津轻五所川原上暖炉列车 → 津轻中里', note:'窗口现金买票，先到先坐。确认电话 0173-34-2148。' },
+  { day:4, index:5, at:'10:46', alarms:[15,8], title:'津轻中里上暖炉列车 → 五所川原', note:'11:29 到。下一班回程是 13:37。' },
+  { day:4, index:7, at:'14:33', alarms:[40,20], title:'五所川原上 JR → 川部', note:'先取行李。15:05 到川部换车。下一班 16:46。' },
+  { day:4, index:8, at:'15:38', alarms:[10,4], title:'川部上 JR → 新青森', note:'16:09 到新青森。' },
+  { day:4, index:10, at:'19:32', alarms:[40,20], title:'新青森上新干线 → 东京', note:'はやぶさ98号，指定席，22:52 到东京。不能错过。' },
 ];
 
 export const reminders = anchors.map(anchor => {
@@ -32,8 +29,8 @@ export const reminders = anchors.map(anchor => {
   return { ...anchor, id: 'd' + (anchor.day + 1) + '-' + anchor.index, start, place: event.place, backup: event.backup,
     leave: anchor.alarms.at(-1) };
 });
-// January 1 moved to local trains after the calendar file was first shared.
-export const changed = reminders.filter(r => r.day === 3 && r.index >= 3);
+// January 1 and 2 were rearranged for the snowstorm after the calendar file was first shared.
+export const changed = reminders.filter(r => r.day >= 3);
 export const reminderFor = (day, index) => reminders.find(r => r.day === day && r.index === index);
 
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -57,7 +54,7 @@ const length = 10 * 60000;
 export function calendarFile(list = reminders) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//aomori-winter-journey//ZH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const r of list) {
-    lines.push('BEGIN:VEVENT', 'UID:' + r.id + '@aomori-winter-journey', 'DTSTAMP:20261229T000000Z',
+    lines.push('BEGIN:VEVENT', 'UID:' + r.id + (r.day >= 3 ? '-snow' : '') + '@aomori-winter-journey', 'DTSTAMP:20261231T110000Z',
       'DTSTART:' + stamp(r.start), 'DTEND:' + stamp(r.start + length), 'SUMMARY:' + escape(label(r)),
       'LOCATION:' + escape(locations[r.place].query), 'DESCRIPTION:' + escape(r.note + '（日本时间）'));
     for (const minutes of r.alarms) {

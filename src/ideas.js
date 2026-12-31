@@ -20,7 +20,6 @@ export const ideas = [
   { place:'factory', why:'苹果酒和苹果甜点', stay:25, pick:3, hours:daily('10:00–19:00'), unsure:[0,1,2,3,4], source:'https://afactory-abc.com/news/2026-2027_business_hours_change/' },
   { place:'nokke', why:'自选海鲜丼，售完提前结束', meal:true, stay:40, pick:2, hours:['07:00–16:00','07:00–16:00','07:00–15:00',null,null], source:'https://nokkedon.jp/news/detail.php?id=56' },
   { place:'michi', why:'站旁买当地食品', stay:20, pick:2, hours:['09:00–18:00','09:00–18:00',null,null,'09:00–18:00'], source:'https://aomori-tourism.com/spot/detail_332.html' },
-  { place:'neputaMura', why:'室内看灯车、听三味线，¥600', stay:45, pick:3, hours:daily('09:00–17:00'), source:'https://aomori-tourism.com/spot/detail_211.html' },
   { place:'castle', why:'雪中石垣和城门，免费', stay:30, pick:2, hours:daily('08:00–16:30'), source:'https://aomori-tourism.com/spot/detail_205.html' },
   { place:'blossoms', why:'外濠的粉色冬樱灯光', stay:20, pick:3, hours:daily('16:30–21:30'), source:'https://aomori-tourism.com/event/detail_8176.html' },
   { place:'shunmikan', why:'站内吃饭、买苹果派', stay:20, pick:1, hours:['09:00–19:00','09:00–19:00','09:00–18:00','09:00–18:00','09:00–20:00'], source:'https://syunmikan-abc.com/' },
@@ -79,6 +78,8 @@ export function suggest({ now, active, lists, ride, position }) {
     const spot = locations[idea.place];
     const trip = reach(here.origin, spot);
     if (trip.meters > 12000) return [];
+    // Trains may stop in the snowstorm on the way home, so only places within a walk are offered.
+    if (day === 4 && !trip.walking) return [];
     const there = trip.minutes;
     const [open, close] = hours.split('–').map(clock => at(day, clock));
     const start = Math.max(here.from + there * minute, open);
