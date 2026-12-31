@@ -14,7 +14,7 @@ const dayChoices = [{ value: null, label: '全程' }, ...days.map((day, value) =
 const regionalArea = L.latLngBounds([40.49, 140.28], [41.02, 141.24]);
 const journeys = new Set(['tokyo', 'ueno']);
 const amenities = Object.keys(locations).filter(id=>locations[id].kind==='amenity');
-const focusForDay = ['harbor', 'oirase', 'hakkoda', 'appleLand', 'nakasato'];
+const focusForDay = ['harbor', 'oirase', 'hakkoda', 'torii', 'appleLand'];
 
 function fit(map, area, maxZoom = 13, transition = true) {
   const options = { padding: [32, 46], maxZoom, duration:.32 };

@@ -39,8 +39,8 @@ export const dayRoutes = [
   ['ueno','shinAomori','aomori','apa','hirota','nebuta','apa','factory','harbor'],
   ['aomori','shinAomori','shichinohe','oirase','shichinohe','shinAomori','aomori'],
   ['aomori','hakkoda','aomori','ship','shrine','apa'],
-  ['aomori','hirosaki','artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','artHotel','castle','blossoms','artHotel'],
-  ['artHotel','hirosaki','goshogawara','tsugaru','nakasato','tsugaru','goshogawara','kawabe','shinAomori','tokyo'],
+  ['aomori','goshogawara','busStop','torii','busStop','goshogawara','tsugaru','nakasato','tsugaru','goshogawara','hirosaki','artHotel'],
+  ['artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','shinAomori','tokyo'],
 ];
 
 export const routeColors = ['#e0653a', '#1c9a86', '#3b82c4', '#a566b5', '#c98a1e'];
@@ -66,7 +66,7 @@ const info = {
   aomori: { text: '东口一侧通往站前市场、海滨和睡魔之家。前往八甲田时在站前巴士乘车点候车。', url: 'https://www.jreast.co.jp/estation/station/info.aspx?StationCd=25' },
   shinAomori: { text: '奥羽本线与东北新干线换乘站。1 楼有餐饮和土产，2 楼设旅游信息中心。' },
   apa: { text: '青森市安方 1-11-2 · 连住三晚。', hours: '12/29 15:00 起入住，1/1 10:00 前退房' },
-  artHotel: { text: '弘前站中央口旁，弘前市大町 1-1-2。', hours: '1/1 14:00 起入住，次日清晨退房', url: 'https://www.art-hirosaki-city.com/' },
+  artHotel: { text: '弘前站中央口旁，弘前市大町 1-1-2。', hours: '1/1 14:00 起入住，次日上午退房', url: 'https://www.art-hirosaki-city.com/' },
   hirota: { text: '金生稻荷神社也在境内，参拜区域以现场整修围挡为准。', url: 'https://hirotajinja.or.jp/' },
   nebuta: { text: '展厅保留青森睡魔祭使用的大型灯车。沿侧面绕行，可以近看和纸、彩绘和骨架。', hours: '冬季 09:00–18:00 · 12/31、1/1 休馆', url: 'https://www.nebuta.jp/warasse/' },
   factory: { text: '青森站旁的苹果酒工房。短暂停留可买苹果汁、甜点和果酱，餐厅通常 11:00–18:00。', hours: '商店 10:00–19:00', url: 'https://afactory-abc.com/' },
@@ -84,7 +84,7 @@ const info = {
   fujisaki: { text: 'JR 五能线车站。步行至白鸟观赏广场约 10 分钟。往弘前 15:02 后下一班 17:18。' },
   castle: { text: '天守内部因保存修缮暂停开放。白天可沿城门、石垣和本丸散步，外濠市役所一侧适合拍冬樱倒影。', url: tourism(205) },
   blossoms: { text: '冬に咲くさくらライトアップ。沿追手门一带的外濠，粉色灯光投在积雪的樱树上。', hours: '12/1–2/28 日落至 21:30 · 免费', url: 'https://aomori-tourism.com/event/detail_8176.html' },
-  goshogawara: { text: 'JR 站与津轻铁道站相邻。往新青森的 JR 是 14:33 和 16:46，在川部换车。' },
+  goshogawara: { text: 'JR 站与津轻铁道站相邻。回弘前的 JR 是 14:33、16:46 和 19:33。' },
   busStop: { text: '在「高山神社入口」巴士站下车后换预约出租车，步行到神社超过 40 分钟。', url: 'https://www.konanbus.com/1352.html' },
   torii: { text: '穿过朱红鸟居，在尽头高处回望，可拍到鸟居沿雪中庭园曲折延伸的全景。正月参拜可能排队。', url: 'https://takayamainari.jp/access/' },
   nakasato: { text: '津轻铁道起点之一，先到窗口买暖炉列车票。车厢内使用达磨煤炉，常可买鱿鱼干烤着吃。', url: tsutetsu },
