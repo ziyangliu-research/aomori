@@ -72,12 +72,13 @@ test('an idea only replaces a flexible stop', () => {
 });
 
 test('the snowstorm plan leaves enough time before every ride', () => {
-  assert.deepEqual(reminders.filter(r => r.day === 3).map(r => [r.at, r.place]), [['09:04', 'aomori'], ['10:21', 'hirosaki'], ['12:00', 'tsugaru'], ['13:37', 'nakasato'], ['14:33', 'goshogawara']]);
+  assert.deepEqual(reminders.filter(r => r.day === 3).map(r => [r.at, r.place]), [['07:53', 'aomori'], ['09:45', 'goshogawara'], ['12:12', 'torii'], ['14:40', 'tsugaru'], ['15:54', 'nakasato'], ['16:46', 'goshogawara']]);
   assert.deepEqual(reminders.filter(r => r.day === 4).map(r => r.at), ['09:50', '11:58', '13:06', '19:32']);
   for (const ride of reminders.filter(r => r.day >= 3)) {
     const list = lists[ride.day];
     assert.ok(list[ride.index].fixed);
-    const before = list[ride.index - 1];
+    // The booked taxi between the shrine and the bus stop counts as part of the ride.
+    const before = list[ride.index - (ride.at === '12:12' ? 2 : 1)];
     // The stove train and the JR station at Goshogawara stand next to each other.
     assert.ok(before.endTime <= ride.start - ride.leave * 60000 || (before.end || before.place) === ride.place
       || before.end === 'tsugaru' && ride.place === 'goshogawara', ride.at);

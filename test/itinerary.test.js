@@ -5,7 +5,7 @@ import { dayRoutes, locations, routeLine } from '../src/locations.js';
 
 test('the five fixed Japan dates and trip segments are present', () => {
   assert.deepEqual(days.map(({ full }) => full), ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
-  assert.deepEqual(days.map(({ events }) => events.length), [9, 6, 9, 12, 8]);
+  assert.deepEqual(days.map(({ events }) => events.length), [9, 6, 9, 15, 8]);
   assert.match(days[0].events[0].time, /07:56.*11:11/);
   assert.equal(days[1].events.find((event) => event.summary.includes('Plan002')).time, '12:30 – 17:35');
   assert.equal(days[2].events.find((event) => event.title.includes('八甲田丸跨年')).time, '23:50 – 00:30');
@@ -32,12 +32,12 @@ test('maps, connections, and official sources remain linked to itinerary dates',
   assert.ok(sources.every((source) => new URL(source.url).protocol === 'https:'));
 });
 
-test('the stove train comes on New Year’s Day and the bath on the way home', () => {
+test('the shrine and the stove train come on New Year’s Day and the bath on the way home', () => {
   const visits = days[4].events.filter(({ kind }) => kind === 'visit');
   assert.deepEqual(visits.map(({ title, time }) => [title, time]), [[appleLand.name, '10:30 – 11:30']]);
-  assert.ok(dayRoutes[3].includes('nakasato') && !dayRoutes[3].includes('appleLand') && dayRoutes[4].includes('appleLand'));
+  assert.ok(dayRoutes[3].includes('nakasato') && dayRoutes[3].includes('torii') && !dayRoutes[3].includes('appleLand') && dayRoutes[4].includes('appleLand'));
   // Each day has a way out when the storm stops the trains.
-  for (const id of ['snow1', 'late1', 'stove']) assert.equal(scenarios.find((x) => x.id === id).day, 3);
+  for (const id of ['planb', 'shrine', 'stove']) assert.equal(scenarios.find((x) => x.id === id).day, 3);
   for (const id of ['snow2', 'bath', 'again']) assert.equal(scenarios.find((x) => x.id === id).day, 4);
   assert.equal(new Set(scenarios.map((x) => x.id)).size, scenarios.length);
   assert.equal(locations.appleLand.query, appleLand.map);

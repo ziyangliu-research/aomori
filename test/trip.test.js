@@ -41,8 +41,8 @@ test('next departures respect transfer windows and two candidate trains',()=>{
   assert.equal(p.anchor,'shichinohe');
   assert.equal(timeLabel(p.departure),'18:25');
   assert.equal(timeLabel(progress(1,at(1,'19:01')).departure),'19:10');
-  assert.equal(progress(3,at(3,'14:21')).remaining,12);
-  assert.equal(progress(3,at(3,'14:21')).free,12);
+  assert.equal(progress(3,at(3,'16:37')).remaining,9);
+  assert.equal(progress(3,at(3,'16:37')).free,9);
 });
 
 test('manual progress survives a missed connection without shifting the booking',()=>{
@@ -68,7 +68,7 @@ test('clock marker follows the Japanese timetable across gaps, midnight and unti
   assert.equal(timelinePosition(4,at(4,'08:44')),null);
   assert.equal(timelinePosition(3,at(3,'00:15')),null);
   assert.deepEqual(timelinePosition(2,at(3,'00:10')), {index:7,fraction:0.5});
-  assert.deepEqual(timelinePosition(3,at(3,'09:04')), {index:1,fraction:0});
+  assert.deepEqual(timelinePosition(3,at(3,'07:53')), {index:1,fraction:0});
   assert.deepEqual(timelinePosition(4,at(4,'09:50')), {index:1,fraction:0});
   assert.deepEqual(timelinePosition(4,at(4,'23:30')), {index:7,fraction:1});
   assert.equal(timelinePosition(4,at(4,'09:26')).fraction,41/65);

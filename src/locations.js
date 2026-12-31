@@ -39,7 +39,7 @@ export const dayRoutes = [
   ['ueno','shinAomori','aomori','apa','hirota','nebuta','apa','factory','harbor'],
   ['aomori','shinAomori','shichinohe','oirase','shichinohe','shinAomori','aomori'],
   ['aomori','hakkoda','aomori','ship','shrine','apa'],
-  ['aomori','hirosaki','goshogawara','tsugaru','nakasato','tsugaru','goshogawara','hirosaki','artHotel','blossoms','artHotel'],
+  ['aomori','goshogawara','busStop','torii','busStop','goshogawara','tsugaru','nakasato','tsugaru','goshogawara','hirosaki','artHotel'],
   ['artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','shinAomori','tokyo'],
 ];
 
