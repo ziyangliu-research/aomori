@@ -321,7 +321,7 @@ export function Remind() {
       <section>
         <h1>赶车提醒</h1>
         <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
-        <p className="page-lead"><b>先删旧的：</b>1/1 和 1/2 改成了风雪版。请在日历里删掉这两天以前加的赶车提醒，再加新的。</p>
+        <p className="page-lead"><b>先删旧的：</b>1/1 和 1/2 的安排对调了。请在日历里删掉这两天以前加的全部赶车提醒，再加新的。</p>
         <div className="sorts platform" role="group" aria-label="手机类型">
           <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
           <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
@@ -336,7 +336,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead">日历提醒只响一声。1/2 早上 06:47 那班请另外设一个闹钟。</p>
+        <p className="page-lead">日历提醒只响一声。1/1 早上 09:04 那班请另外设一个闹钟。</p>
       </section>
       <section>
         <h2>把改动发给同伴</h2>

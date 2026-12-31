@@ -67,26 +67,26 @@ export function Prep() {
       </section>
       <aside className="prep-aside">
         <section>
-          <h2>1 月 2 日 · 暖炉列车</h2>
-          <p>09:35 五所川原发车，10:46 返回。不能预约，窗口现金买票。出发前打电话确认当天开不开。</p>
+          <h2>1 月 1 日 · 问弘前站窗口</h2>
+          <p lang="ja">今日の弘前10:21発 五所川原行きと、五所川原14:33発・16:46発 弘前行きは、運転する予定ですか？</p>
+          <p>去程要开，回程至少一班确定开，才去坐暖炉列车。</p>
+        </section>
+        <section>
+          <h2>1 月 1 日 · 暖炉列车</h2>
+          <p>12:00 五所川原发车，13:37 返回。不能预约，窗口现金买票。先打电话确认当天开不开。</p>
           <div className="action-links"><CallLink number="0173-34-2148" /><External href="https://tsutetsu.com/lp">津轻铁道</External></div>
         </section>
         <section>
-          <h2>1 月 2 日 · 弘南巴士</h2>
-          <p>JR 停运时，五所川原有巴士去新青森，约 1 小时。1/2 的班次没有查到，要打电话问。</p>
-          <div className="action-links"><CallLink number="0173-35-3212" /><External href="https://www.konanbus.com/">弘南巴士官网</External></div>
-        </section>
-        <section>
-          <h2>1 月 1 日 · Apple Land</h2>
-          <p>日归 10:30–14:30，最晚 14:00 入场。官网休馆日不含元日。使用弘南线到平贺站可步行前往。</p>
+          <h2>1 月 2 日 · Apple Land</h2>
+          <p>日归 10:30–14:30，最晚 14:00 入场，1/2 不休馆。坐弘南线到平贺站，再步行约 15 分钟。</p>
           <div className="action-links"><CallLink number={appleLand.phone} /><External href={appleLand.website}>酒店官网</External><External href={appleLand.tourism}>青森县旅游资料</External></div>
         </section>
         <section>
           <h2>行程复核</h2>
           <ul className="check-notes">
-            <li>1/1 没赶上 09:04 时坐 09:52，到弘前换 10:50 的弘南线只有 13 分钟。</li>
-            <li>五所川原站的投币柜容量、元日餐厅营业没有查到。</li>
-            <li>1/2 JR 或暖炉列车有一个不开，就直接去新青森。</li>
+            <li>1/1 暖炉列车 14:21 到五所川原，换 14:33 的 JR 只有 12 分钟。</li>
+            <li>元日餐厅营业没有查到，午餐早点买好。</li>
+            <li>1/2 泡完温泉就去新青森，别拖到后面的车。</li>
           </ul>
           <a className="text-link" href="#sources">官方信息 <ArrowRight size={16} aria-hidden="true" /></a>
         </section>
@@ -100,7 +100,7 @@ export function Backup() {
     <PageIntro title="交通备选" lead="优先使用 JR Pass，必要时以出租车接驳。1 月 2 日新青森固定 19:32 发车。" />
     <div className="practical-grid backup-grid">
       <section>
-        <h2>五所川原 → 新青森</h2>
+        <h2>1/2 弘前 → 新青森</h2>
         <Returns/>
       </section>
       <section>

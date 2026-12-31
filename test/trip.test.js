@@ -41,14 +41,14 @@ test('next departures respect transfer windows and two candidate trains',()=>{
   assert.equal(p.anchor,'shichinohe');
   assert.equal(timeLabel(p.departure),'18:25');
   assert.equal(timeLabel(progress(1,at(1,'19:01')).departure),'19:10');
-  assert.equal(progress(4,at(4,'10:18')).remaining,28);
-  assert.equal(progress(4,at(4,'10:18')).free,28);
+  assert.equal(progress(3,at(3,'14:21')).remaining,12);
+  assert.equal(progress(3,at(3,'14:21')).free,12);
 });
 
 test('manual progress survives a missed connection without shifting the booking',()=>{
-  const now=at(4,'14:49');
-  const p=progress(4,now,6);
-  assert.equal(p.index,6);
+  const now=at(4,'13:22');
+  const p=progress(4,now,4);
+  assert.equal(p.index,4);
   assert.equal(p.remaining,-16);
   assert.equal(p.transport.backup,'return');
   assert.equal(p.free,0);
@@ -65,13 +65,13 @@ test('the final connection still has forty minutes at 18:52',()=>{
 });
 
 test('clock marker follows the Japanese timetable across gaps, midnight and untimed transfers',()=>{
-  assert.equal(timelinePosition(4,at(4,'05:44')),null);
+  assert.equal(timelinePosition(4,at(4,'08:44')),null);
   assert.equal(timelinePosition(3,at(3,'00:15')),null);
   assert.deepEqual(timelinePosition(2,at(3,'00:10')), {index:7,fraction:0.5});
   assert.deepEqual(timelinePosition(3,at(3,'09:04')), {index:1,fraction:0});
-  assert.deepEqual(timelinePosition(4,at(4,'06:47')), {index:1,fraction:0});
-  assert.deepEqual(timelinePosition(4,at(4,'23:30')), {index:10,fraction:1});
-  assert.equal(timelinePosition(4,at(4,'06:26')).fraction,41/62);
+  assert.deepEqual(timelinePosition(4,at(4,'09:50')), {index:1,fraction:0});
+  assert.deepEqual(timelinePosition(4,at(4,'23:30')), {index:7,fraction:1});
+  assert.equal(timelinePosition(4,at(4,'09:26')).fraction,41/65);
 });
 
 test('countdown rounds to the next second without rolling over at one hour',()=>{

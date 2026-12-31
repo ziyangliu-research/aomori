@@ -77,15 +77,15 @@ const paths = dayRoutes.map(route => {
 const view = (lat, lng, span, yaw) => { const [x, y] = toKm(lat, lng); return { x, y, span, yaw }; };
 const views = [
   view(40.83, 140.74, 78, -.12), view(40.68, 140.96, 74, .16), view(40.745, 140.80, 46, -.2),
-  view(40.755, 140.61, 72, .14), view(40.80, 140.52, 78, -.1),
+  view(40.80, 140.55, 80, -.1), view(40.72, 140.62, 72, .14),
 ];
 // [place, label, side]: only the stops that orient the traveller at this scale.
 const labels = [
   [['aomori', '青森', 1]],
   [['aomori', '青森', -1], ['shichinohe', '七户十和田', 1], ['oirase', '奥入濑', 1]],
   [['aomori', '青森', 1], ['hakkoda', '八甲田', 1]],
-  [['aomori', '青森', 1], ['hirosaki', '弘前', -1], ['appleLand', '苹果温泉', 1]],
-  [['hirosaki', '弘前', 1], ['goshogawara', '五所川原', -1], ['nakasato', '津轻中里', 1], ['shinAomori', '新青森', 1]],
+  [['aomori', '青森', 1], ['hirosaki', '弘前', 1], ['goshogawara', '五所川原', -1], ['nakasato', '津轻中里', 1]],
+  [['hirosaki', '弘前', -1], ['appleLand', '苹果温泉', 1], ['shinAomori', '新青森', 1]],
 ];
 const TILT = .82;
 const ease = t => 1 - (1 - t) ** 4;
