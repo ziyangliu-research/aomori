@@ -504,7 +504,7 @@ export const days = [
         "status": [
           "pass"
         ],
-        "detail": "起不来或这班停运时，还有白神 2 号 08:48 → 09:26，票先别退。",
+        "detail": "这班或回程的 14:33 有一班不开，就不去五所川原，直接去新青森。",
         "url": "https://timetables.jreast.co.jp/",
         "place": "hirosaki",
         "end": "goshogawara",
@@ -563,7 +563,7 @@ export const days = [
         "title": "五所川原午餐",
         "summary": "听说 JR 要停，就马上坐巴士或打车走",
         "kind": "food",
-        "detail": "别走太远，隔一会儿看一次运行情报。白神 1 号如果开，12:10 有直达新青森的车，13:27 到，要先订座。",
+        "detail": "别走太远，隔一会儿看一次运行情报。",
         "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
         "place": "goshogawara",
         "backup": "return",
@@ -644,8 +644,8 @@ export const tasks = [
   },
   {
     "id": "cancel",
-    "title": "取消 1/2 的两段出租车",
-    "detail": "约过的话，打 つがる交通 0173-56-2261 取消。白神 2 号的票先留着当备用。"
+    "title": "取消出租车，退白神 2 号",
+    "detail": "约过的话，打 つがる交通 0173-56-2261 取消。1/2 的白神号全部停运，2 号的票可以去车站退。"
   },
   {
     "id": "dinner",
@@ -752,7 +752,6 @@ export const stays = [
 export const returnOptions = [
   { title: 'JR · 主方案', arrival: '16:09', legs: ['14:33 五所川原 → 15:05 川部', '15:38 川部 → 16:09 新青森'], detail: 'JR Pass · 距新干线发车 3 小时 23 分钟。' },
   { title: 'JR · 后续班次', arrival: '18:13', legs: ['16:46 五所川原 → 17:23 川部', '17:47 川部 → 18:13 新青森'], detail: 'JR Pass · 余量 1 小时 19 分钟。大雪时留意列车延误。' },
-  { title: '白神 1 号 · 早走', arrival: '13:27', legs: ['12:10 五所川原 → 13:27 新青森'], detail: '直达，全车指定席，要先订座。大雪时可能停运。' },
   { title: '弘南巴士', arrival: '17:06 / 18:31', legs: ['五所川原駅前 → 新青森駅南口', '候选发车 16:13 / 17:38'], detail: '付费。按当天运行公告或现场信息复核这两班。', url: 'https://www.konanbus.com/1367.html' },
   { title: '出租车', legs: ['五所川原 → 新青森站'], detail: '铁路和巴士难以衔接时，直接联系车行确认车辆、雪天车程及到站时间。', from: '五所川原駅', to: '新青森駅' },
 ];
@@ -797,7 +796,7 @@ export const scenarios = [
   {
     "day": 4,
     "title": "早上 JR 或暖炉列车停运",
-    "detail": "有一个不开，就不去五所川原，从弘前直接去新青森：07:06 → 07:39、08:04 → 08:45、08:56 → 09:39、09:51 → 10:29、10:57 → 11:36、11:39 → 12:19。风雪天越早越好。只是起晚了，就坐白神 2 号 08:48 → 09:26，再坐 12:00 → 12:44 的暖炉列车，13:37 返回，14:21 到，14:33 接不上就坐 16:46。",
+    "detail": "有一个不开，就不去五所川原，从弘前直接去新青森：07:06 → 07:39、08:04 → 08:45、08:56 → 09:39、09:51 → 10:29、10:57 → 11:36、11:39 → 12:19。风雪天越早越好。",
     "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
     "phone": "0173-34-2148",
     "id": "snow2"
