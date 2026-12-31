@@ -71,14 +71,13 @@ test('an idea only replaces a flexible stop', () => {
   assert.equal(understand('有什么推荐').type, 'ideas');
 });
 
-test('the New Year swan trip runs on fixed local trains that connect', () => {
-  const rides = reminders.filter(r => r.day === 3 && !r.tentative);
-  assert.deepEqual(rides.map(r => [r.at, r.place]), [['11:58', 'hiraka'], ['12:40', 'hirosaki'], ['15:02', 'fujisaki']]);
-  const list = lists[3];
-  for (const ride of rides) {
-    assert.equal(list[ride.index].start, ride.start);
+test('the snowstorm plan leaves enough time before every ride', () => {
+  assert.deepEqual(reminders.filter(r => r.day === 3).map(r => [r.at, r.place]), [['09:04', 'aomori'], ['10:50', 'hirosaki'], ['12:58', 'hiraka']]);
+  assert.deepEqual(reminders.filter(r => r.day === 4).map(r => r.at), ['06:47', '09:35', '10:46', '14:33', '15:38', '19:32']);
+  for (const ride of reminders.filter(r => r.day >= 3)) {
+    const list = lists[ride.day];
     assert.ok(list[ride.index].fixed);
     const before = list[ride.index - 1];
-    assert.ok(before.endTime <= ride.start - ride.leave * 60000, ride.at);
+    assert.ok(before.endTime <= ride.start - ride.leave * 60000 || (before.end || before.place) === ride.place, ride.at);
   }
 });

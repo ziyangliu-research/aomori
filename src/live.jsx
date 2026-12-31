@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Undo2, Volume2, X } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Snowflake, Undo2, Volume2, X } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
@@ -19,6 +19,9 @@ const span = ms => {
 };
 // Tentative rides vanish when their stop is skipped today.
 const nextReminder = (now, lists) => reminders.find(r => r.start > now && !(r.tentative && (lists[r.day][r.index].skipped || lists[r.day][r.index].dropped)));
+
+// JR East warned of cancellations for January 1 and 2.
+const storm = { from: Date.parse('2026-12-31T12:00:00+09:00'), until: Date.parse('2027-01-02T19:32:00+09:00'), url: 'https://traininfo.jreast.co.jp/train_info/tohoku.aspx' };
 
 function useSeconds() {
   const [now, setNow] = useState(Date.now);
@@ -205,6 +208,9 @@ export function GoPage() {
       </> : <h2>全部赶车都结束了</h2>}
     </section>
 
+    {now > storm.from && now < storm.until && <a className="go-storm" href={storm.url} target="_blank" rel="noopener noreferrer">
+      <Snowflake size={22}/><span>可能停运，出门前先看 JR</span><ArrowRight size={20}/></a>}
+
     {(active || later.length > 0) && <ol className="go-today">
       {active && !waiting && <li className="on"><a href={'#day-' + (planDay + 1) + '-' + active.index}><b>{active.between ? '刚才' : '现在'}</b><span>{current.title}</span></a></li>}
       {later.map(e => <li key={e.index}><a href={'#day-' + (planDay + 1) + '-' + e.index}><b>{e.start ? timeLabel(e.start) : '之后'}</b><span>{e.title}</span></a></li>)}
@@ -315,12 +321,13 @@ export function Remind() {
       <section>
         <h1>赶车提醒</h1>
         <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
+        <p className="page-lead"><b>先删旧的：</b>1/1 和 1/2 改成了风雪版。请在日历里删掉这两天以前加的赶车提醒，再加新的。</p>
         <div className="sorts platform" role="group" aria-label="手机类型">
           <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
           <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
         </div>
         {!android ? <>
-          <a className="big primary" href="./reminders.ics"><CalendarPlus size={26}/>加入全部 {reminders.length} 个提醒</a>
+          <a className="big primary" href="./reminders-0101.ics"><CalendarPlus size={26}/>加入 1/1 和 1/2 的 {changedRides.length} 个提醒</a>
           <ol className="steps"><li>用 Safari 打开这一页，再点上面的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
             <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
           <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
@@ -329,9 +336,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead"><b>以前加过提醒的话：</b>1/1 改坐 JR 了。请在日历里删掉 1/1 的 14:30 和 15:35 两项，再补上新的 {changedRides.map(r => r.at).join('、')}。</p>
-        {!android && <a className="big" href="./reminders-0101.ics"><CalendarPlus size={24}/>只补 1/1 的 {changedRides.length} 个提醒</a>}
-        <p className="page-lead">日历提醒只响一声。早上 07:56 那班请另外设一个闹钟。</p>
+        <p className="page-lead">日历提醒只响一声。1/2 早上 06:47 那班请另外设一个闹钟。</p>
       </section>
       <section>
         <h2>把改动发给同伴</h2>
