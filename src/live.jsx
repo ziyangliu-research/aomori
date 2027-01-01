@@ -5,7 +5,7 @@ import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
 import { useTrip } from './context.jsx';
 import { distance, timeLabel, tripDay } from './trip.js';
-import { lastDay, reminders, googleCalendar } from './reminders.js';
+import { lastDay, swans, reminders, googleCalendar } from './reminders.js';
 import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
 import { replaceable, standing, suggest } from './ideas.js';
 import { Recognition, speak, understand } from './voice.js';
@@ -89,7 +89,7 @@ export function GoPage() {
     if (request.type === 'undo' ? !canUndo : !active) return say(request.type === 'undo' ? '没有可以撤销的改动。' : '旅行当天才能调整。');
     if (request.type === 'skip') {
       const stop = active.between || current.fixed ? active.next : current;
-      if (!stop || stop.fixed) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
+      if (!stop || (stop.fixed && !stop.optional)) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
       request = { ...request, stop };
     }
     if (request.type === 'visit') {
@@ -99,7 +99,7 @@ export function GoPage() {
       setAnswer('');
       return setAsk({ ...request, question: '去 ' + name + '？' });
     }
-    const question = { skip: () => '跳过 ' + request.stop.title + '？', move: () => '切到 ' + request.stop.title + '？', late: () => '往后推 ' + request.min + ' 分钟？', undo: () => '撤销上一次改动？' }[request.type]();
+    const question = { skip: () => (request.stop.optional ? '不去' + request.stop.optional : '跳过 ' + request.stop.title) + '？', move: () => '切到 ' + request.stop.title + '？', late: () => '往后推 ' + request.min + ' 分钟？', undo: () => '撤销上一次改动？' }[request.type]();
     setAnswer('');
     setAsk({ ...request, heard, question });
     speak(question);
@@ -328,7 +328,7 @@ export function Remind() {
         </div>
         {!android ? <>
           <a className="big primary" href="./reminders-0102.ics"><CalendarPlus size={26}/>加入 1/2 的 {lastDay.length} 个提醒</a>
-          <a className="big" href="./reminders-swans.ics"><CalendarPlus size={26}/>加入 08:20 看天鹅的提醒</a>
+          <a className="big" href="./reminders-swans.ics"><CalendarPlus size={26}/>加入看天鹅的 {swans.length} 个提醒</a>
           <ol className="steps"><li>用 Safari 打开这一页，再点要加的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
             <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
           <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
@@ -337,7 +337,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead">日历提醒只响一声。1/2 早上 08:20 打车看天鹅，请另外设一个 07:30 的闹钟。</p>
+        <p className="page-lead">日历提醒只响一声。1/2 早上 06:47 坐火车看天鹅，请另外设一个 05:50 的闹钟。</p>
       </section>
       <section>
         <h2>把改动发给同伴</h2>

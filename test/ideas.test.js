@@ -73,8 +73,8 @@ test('an idea only replaces a flexible stop', () => {
 
 test('the snowstorm plan leaves enough time before every ride', () => {
   assert.deepEqual(reminders.filter(r => r.day === 3).map(r => [r.at, r.place]), [['07:53', 'aomori'], ['09:45', 'goshogawara'], ['13:37', 'nakasato'], ['14:33', 'goshogawara']]);
-  assert.deepEqual(reminders.filter(r => r.day === 4).map(r => r.at), ['08:20', '09:50', '11:58', '13:06', '19:32']);
-  for (const ride of reminders.filter(r => r.day >= 3 && !r.tentative)) {
+  assert.deepEqual(reminders.filter(r => r.day === 4).map(r => r.at), ['06:47', '08:34', '09:50', '11:58', '13:06', '19:32']);
+  for (const ride of reminders.filter(r => r.day >= 3)) {
     const list = lists[ride.day];
     assert.ok(list[ride.index].fixed);
     const before = list[ride.index - 1];

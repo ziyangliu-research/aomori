@@ -78,11 +78,22 @@ test('replaced stops use the new place and shared links survive a round trip',()
   assert.equal(describePlan(plan).length,4);
 });
 
+test('the swan outing is skipped as a whole and nothing else moves',()=>{
+  for (const index of [1,2,3]) {
+    const plan = cleanPlan({4:{skip:[index]}});
+    assert.deepEqual(plan[4].skip,[index]);
+    const list = planDay(4,plan[4]);
+    assert.deepEqual(list.filter(e=>e.skipped).map(e=>e.index),[1,2,3]);
+    assert.ok(list.every(e=>e.start===schedules[4][e.index].start));
+  }
+  assert.ok(planDay(4).every(e=>!e.skipped));
+});
+
 test('a damaged or hostile link cannot skip a train or add bad values',()=>{
   assert.equal(decodePlan('#plan-%%%'),null);
   assert.equal(decodePlan('hello'),null);
-  assert.ok(isFixed(4,10));
-  assert.deepEqual(cleanPlan({4:{skip:[10,99,'x'],swap:{10:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
+  assert.ok(isFixed(4,11));
+  assert.deepEqual(cleanPlan({4:{skip:[11,99,'x'],swap:{11:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
 });
 
 test('leaving time follows the distance to the platform and stays earlier than the usual margin',()=>{

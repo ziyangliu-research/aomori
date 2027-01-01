@@ -499,57 +499,70 @@ export const days = [
     "image": "apple-land",
     "events": [
       {
-        "time": "08:00 – 08:20",
+        "time": "06:10 – 06:30",
         "title": "退房、寄存行李",
-        "summary": "先看 JR 奥羽线 · 要停就马上去新青森",
+        "summary": "先看 JR · 行李寄前台，06:30 出门",
         "kind": "stay",
         "status": [
           "book"
         ],
-        "detail": "弘前到新青森照常开，才去看天鹅、泡温泉。已经有停运，或者说下午会停，就都不去了，有车马上走。行李寄存在站旁的酒店。",
+        "detail": "五能线停了，就按备选走。奥羽线要是说会停，天鹅和温泉都不去，有车马上去新青森。跟前台要一个出租车电话，回程火车停了用得上。",
         "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
         "place": "artHotel",
         "backup": "snow2"
       },
       {
-        "time": "08:20 – 08:45",
-        "title": "出租车 · 去看天鹅",
-        "summary": "今晚先让前台约车 · 请司机等 20 分钟",
+        "time": "06:47 – 07:07",
+        "title": "弘前 → 藤崎",
+        "summary": "JR 五能线快速，开往东能代 · 第 3 站下",
         "kind": "transport",
         "status": [
+          "pass",
           "pending"
         ],
-        "detail": "给司机看：藤崎町の白鳥ふれあい広場までお願いします。20分ほど待って、9時半までに弘前駅へ戻れますか？来回车费估 8,000–10,000 日元，上车前先问。路上时间也是估的。",
-        "place": "artHotel",
-        "end": "swans",
+        "detail": "开不开没确认。JR 说 1/2 五所川原到弘前减班，没写哪几班，进站先问。在川部停 8 分钟，别下车。",
+        "url": "https://timetables.jreast.co.jp/2701/train/050/051451.html",
+        "place": "hirosaki",
+        "end": "fujisaki",
         "backup": "swans",
         "departure": true,
-        "estimated": true
+        "optional": "看天鹅"
       },
       {
-        "time": "08:45 – 09:05",
+        "time": "07:20 – 08:10",
         "title": "白鸟观赏广场",
-        "summary": "平川河边 · 09:05 一定要走",
+        "summary": "藤崎站步行约 10 分钟 · 08:10 往回走",
         "kind": "visit",
-        "detail": "往年 12 月到 3 月末约有 300 只天鹅，今年来没来没查到。旁边的观察小屋 09:00 才开，先在河边看。",
+        "detail": "往年 12 月到 3 月末约有 300 只天鹅，今年来没来没查到。观察小屋 09:00 才开，在河边看，穿暖一点。",
         "url": "https://aomori-tourism.com/spot/detail_323.html",
         "place": "swans",
-        "backup": "swans"
+        "backup": "swans",
+        "optional": "看天鹅"
       },
       {
-        "time": "09:05 – 09:30",
-        "title": "出租车 · 回弘前站",
-        "summary": "坐等着的那辆车 · 接 09:50 弘南线",
+        "time": "08:34 – 08:56",
+        "title": "藤崎 → 弘前",
+        "summary": "JR 五能线普通车 · 别错过",
         "kind": "transport",
         "status": [
+          "pass",
           "pending"
         ],
-        "detail": "直接到弘前站，不用回酒店。",
-        "place": "swans",
+        "detail": "开不开没确认，到藤崎站时看一眼公告。停了就打车回弘前站，约 10 公里。",
+        "url": "https://timetables.jreast.co.jp/2701/train/050/051521.html",
+        "place": "fujisaki",
         "end": "hirosaki",
-        "backup": "bath",
+        "backup": "swans",
         "departure": true,
-        "estimated": true
+        "optional": "看天鹅"
+      },
+      {
+        "time": "08:56 – 09:30",
+        "title": "弘前站早餐、取暖",
+        "summary": "09:50 坐弘南线",
+        "kind": "food",
+        "place": "hirosaki",
+        "backup": "bath"
       },
       {
         "time": "09:50 – 10:07",
@@ -645,7 +658,7 @@ export const days = [
       }
     ],
     "highlights": ["appleLand", "hirosaki", "shinAomori"],
-    "keyTimes": "08:20 看天鹅 · 09:50 弘前 · 11:58 平贺 · 13:06 弘前 · 19:32 → 22:52 东京",
+    "keyTimes": "06:47 看天鹅 · 09:50 弘前 · 11:58 平贺 · 13:06 弘前 · 19:32 → 22:52 东京",
     "stay": null
   }
 ];
@@ -653,9 +666,9 @@ export const days = [
 export const tasks = [
   { id: 'apple-land-day-use', title: '1/2 Apple Land 日归入浴', detail: '官网日归 10:30–14:30，大人 ¥630，1/2 不休馆。出发前可电话 0172-44-3711 再确认。' },
   {
-    "id": "swan-taxi",
-    "title": "今晚约明早 08:20 的出租车",
-    "detail": "请酒店前台帮忙约，来回看天鹅，顺便问多少钱。要说的日语在这一页的「明早 · 约车看天鹅」。"
+    "id": "swan-train",
+    "title": "今晚问明早的五能线开不开",
+    "detail": "06:47 和 08:34 两班。要说的日语在这一页的「明早 · 看天鹅」。"
   },
   {
     "id": "snow-check",
@@ -795,8 +808,8 @@ export const scenarios = [
   },
   {
     "day": 4,
-    "title": "看不成天鹅",
-    "detail": "雪大、约不到车、太贵，或者听说没有天鹅，就不去了。09:30 前到弘前站，直接坐 09:50 去泡温泉。",
+    "title": "看天鹅的火车不开",
+    "detail": "06:47 不开：08:20 从酒店打车去，请司机等 20 分钟，09:30 前回弘前站。来回车费估 8,000–10,000 日元，太贵或雪大就不去。08:34 不开或没赶上：从藤崎打车回弘前站，约 10 公里。",
     "url": "https://aomori-tourism.com/spot/detail_323.html",
     "id": "swans"
   },

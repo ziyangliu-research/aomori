@@ -152,9 +152,9 @@ function Line({ event, day, marked, focus, position, now }) {
           {stops.map(stop=><Place id={stop} key={stop}/>)}
           {alternative && <Place id={alternative}>备选 {locations[alternative].name}</Place>}
         </div>
-        {!event.fixed && <div className="edit">
-          <button onClick={()=>change(day,c=>({...c,skip:event.skipped?c.skip.filter(i=>i!==index):[...c.skip,index]}))}>
-            {event.skipped?<><Undo2 size={18}/>恢复</>:<><SkipForward size={18}/>跳过</>}</button>
+        {(!event.fixed || event.optional) && <div className="edit">
+          <button onClick={()=>change(day,c=>({...c,skip:event.skipped?c.skip.filter(i=>i!==index && !(event.optional && days[day].events[i].optional)):[...c.skip,index]}))}>
+            {event.skipped?<><Undo2 size={18}/>恢复</>:<><SkipForward size={18}/>{event.optional?'不去'+event.optional:'跳过'}</>}</button>
           {!off && event.start!==null && <button onClick={()=>change(day,c=>({...c,late:[...c.late,{from:index,min:15}].slice(-12)}))}><Clock3 size={18}/>晚 15 分</button>}
           {!off && canSwap(event) && <button onClick={()=>show({swap:{day,index}})}><Replace size={18}/>换地方</button>}
           {event.swapped && <button onClick={()=>change(day,c=>({...c,swap:Object.fromEntries(Object.entries(c.swap).filter(([i])=>Number(i)!==index))}))}><Undo2 size={18}/>换回来</button>}

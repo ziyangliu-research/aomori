@@ -17,11 +17,12 @@ const anchors = [
   { day:3, index:3, at:'09:45', alarms:[20,8], title:'五所川原站前上巴士 → 高山神社入口', note:'10:31 到，出租车在那里接。' },
   { day:3, index:7, at:'13:37', alarms:[25,10], title:'津轻中里上暖炉列车 → 五所川原', note:'14:21 到，换 14:33 的 JR 只有 12 分钟。' },
   { day:3, index:8, at:'14:33', alarms:[12,6], title:'五所川原上 JR → 弘前', note:'15:22 到。' },
-  { day:4, index:1, id:'d5-swans', at:'08:20', alarms:[50,10], tentative:true, title:'酒店门口上出租车 → 看天鹅', note:'请司机等 20 分钟，09:30 前回到弘前站。没约到车就不去，09:50 直接去温泉。' },
-  { day:4, index:4, id:'d5-1', at:'09:50', alarms:[50,20], title:'弘前站上弘南线 → 平贺', note:'先看 JR 停没停。10:07 到，步行约 15 分钟到苹果温泉。' },
-  { day:4, index:6, id:'d5-3', at:'11:58', alarms:[40,25], title:'平贺站上弘南线 → 弘前', note:'从苹果温泉步行约 15 分钟。12:14 到。' },
-  { day:4, index:8, id:'d5-5', at:'13:06', alarms:[25,15], title:'弘前站上 JR → 新青森', note:'先取行李。13:42 到。下一班 13:45。' },
-  { day:4, index:10, id:'d5-7', at:'19:32', alarms:[40,20], title:'新青森上新干线 → 东京', note:'はやぶさ98号，指定席，22:52 到东京。不能错过。' },
+  { day:4, index:1, id:'d5-swans-go', at:'06:47', alarms:[57,17], tentative:true, title:'弘前站上 JR → 藤崎，看天鹅', note:'先问站员开不开，08:34 的回程也问。07:07 到，第 3 站下。' },
+  { day:4, index:3, id:'d5-swans-back', at:'08:34', alarms:[34,24], tentative:true, title:'藤崎站上 JR → 弘前', note:'从天鹅那边步行约 10 分钟。08:56 到。停了就打车回弘前站。' },
+  { day:4, index:5, id:'d5-1', at:'09:50', alarms:[50,20], title:'弘前站上弘南线 → 平贺', note:'先看 JR 停没停。10:07 到，步行约 15 分钟到苹果温泉。' },
+  { day:4, index:7, id:'d5-3', at:'11:58', alarms:[40,25], title:'平贺站上弘南线 → 弘前', note:'从苹果温泉步行约 15 分钟。12:14 到。' },
+  { day:4, index:9, id:'d5-5', at:'13:06', alarms:[25,15], title:'弘前站上 JR → 新青森', note:'先取行李。13:42 到。下一班 13:45。' },
+  { day:4, index:11, id:'d5-7', at:'19:32', alarms:[40,20], title:'新青森上新干线 → 东京', note:'はやぶさ98号，指定席，22:52 到东京。不能错过。' },
 ];
 
 export const reminders = anchors.map(anchor => {
@@ -32,7 +33,7 @@ export const reminders = anchors.map(anchor => {
 });
 // The last day has its own calendar file, because it was rearranged after the full one was shared.
 export const lastDay = reminders.filter(r => r.day === 4 && !r.tentative);
-export const swans = reminders.filter(r => r.id === 'd5-swans');
+export const swans = reminders.filter(r => r.day === 4 && r.tentative);
 export const reminderFor = (day, index) => reminders.find(r => r.day === day && r.index === index);
 
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');

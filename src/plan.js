@@ -4,6 +4,7 @@ import { reminderFor } from './reminders.js';
 
 // On-the-day changes sit on top of the published itinerary: { skip:[index], swap:{index:{title,place}}, late:[{from,min}] }.
 // Booked departures never move. Only the flexible stops between them do.
+// Stops marked `optional` form one outing: skipping any of them skips the whole outing, trains included.
 const minute = 60000;
 const timed = (day, e) => e.departure && e.start !== null && !e.estimated;
 export const isFixed = (day, index) => {
@@ -14,9 +15,10 @@ export const canSwap = e => !e.fixed && e.kind !== 'transport';
 
 export function planDay(day, changes = {}) {
   const list = schedules[day].map(e => ({ ...e, fixed: isFixed(day, e.index) }));
+  const stayIn = list.some(e => e.optional && changes.skip?.includes(e.index));
   const late = index => (changes.late || []).filter(x => x.from === index).reduce((sum, x) => sum + x.min, 0) * minute;
   const leaveBy = index => {
-    const next = list.find(e => e.fixed && e.index > index);
+    const next = list.find(e => e.fixed && e.index > index && !(e.optional && stayIn));
     return next ? next.start - (reminderFor(day, next.index)?.leave ?? 5) * minute : Infinity;
   };
   let busyUntil = -Infinity;
@@ -29,7 +31,7 @@ export function planDay(day, changes = {}) {
         kind: known?.kind === 'food' ? 'food' : 'visit', swapped: true, status: [], price: null, phone: known?.phone || null,
         url: known?.url || null, backup: null, dining: null, alternative: null });
     }
-    if (!e.fixed && changes.skip?.includes(e.index)) { e.skipped = true; continue; }
+    if (e.optional ? stayIn : !e.fixed && changes.skip?.includes(e.index)) { e.skipped = true; continue; }
     if (e.start === null) continue;
     const extra = late(e.index);
     if (e.fixed) {
@@ -83,7 +85,7 @@ export function cleanPlan(value) {
     const day = Number(key);
     if (!schedules[day] || !c || typeof c !== 'object') continue;
     const valid = i => Number.isInteger(i) && !!schedules[day][i];
-    const skip = [...new Set(Array.isArray(c.skip) ? c.skip : [])].filter(i => valid(i) && !isFixed(day, i));
+    const skip = [...new Set(Array.isArray(c.skip) ? c.skip : [])].filter(i => valid(i) && (!isFixed(day, i) || schedules[day][i].optional));
     const late = (Array.isArray(c.late) ? c.late : []).slice(0, size)
       .filter(x => x && valid(x.from) && Number.isInteger(x.min) && x.min > 0 && x.min <= 240).map(({ from, min }) => ({ from, min }));
     const swap = {};
