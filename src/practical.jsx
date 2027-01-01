@@ -67,17 +67,11 @@ export function Prep() {
       </section>
       <aside className="prep-aside">
         <section>
-          <h2>1 月 1 日 · 先打两个电话</h2>
-          <p lang="ja">弘南バス：今日の7時53分 青森駅前発 五所川原行き、9時45分 五所川原駅前発と、12時12分 高山神社入口発は、運行しますか？</p>
-          <div className="action-links"><CallLink number="0173-35-3212" /></div>
-          <p lang="ja">つがる交通：今日、4名でタクシーを2回お願いします。10時31分に高山神社入口のバス停から高山稲荷神社まで、11時55分に神社から同じバス停までです。</p>
-          <div className="action-links"><CallLink number="0173-56-2261" /></div>
-        </section>
-        <section>
-          <h2>1 月 1 日 · 暖炉列车</h2>
-          <p>14:40 五所川原发车，15:54 返回。不能预约，窗口现金买票。买票前问 JR 窗口：</p>
-          <p lang="ja">今日の五所川原14:33発・16:46発 弘前行きは、運転する予定ですか？</p>
-          <div className="action-links"><CallLink number="0173-34-2148" /><External href="https://tsutetsu.com/lp">津轻铁道</External></div>
+          <h2>到弘前站 · 问 JR 窗口</h2>
+          <p>明天 13:06 开不开：</p>
+          <p lang="ja">明日の弘前13:06発 新青森行きは、運転する予定ですか？</p>
+          <p>退白神 2 号的票：</p>
+          <p lang="ja">運休になった1月2日のリゾートしらかみ2号のきっぷを、払い戻しできますか？</p>
         </section>
         <section>
           <h2>1 月 2 日 · Apple Land</h2>
@@ -87,8 +81,6 @@ export function Prep() {
         <section>
           <h2>行程复核</h2>
           <ul className="check-notes">
-            <li>1/1 暖炉列车 16:37 到五所川原，换 16:46 的 JR 只有 9 分钟。</li>
-            <li>元日餐厅营业没有查到，午餐早点买好。</li>
             <li>1/2 泡完温泉就去新青森，别拖到后面的车。</li>
           </ul>
           <a className="text-link" href="#sources">官方信息 <ArrowRight size={16} aria-hidden="true" /></a>

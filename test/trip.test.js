@@ -41,8 +41,8 @@ test('next departures respect transfer windows and two candidate trains',()=>{
   assert.equal(p.anchor,'shichinohe');
   assert.equal(timeLabel(p.departure),'18:25');
   assert.equal(timeLabel(progress(1,at(1,'19:01')).departure),'19:10');
-  assert.equal(progress(3,at(3,'16:37')).remaining,9);
-  assert.equal(progress(3,at(3,'16:37')).free,9);
+  assert.equal(progress(3,at(3,'14:21')).remaining,12);
+  assert.equal(progress(3,at(3,'14:21')).free,12);
 });
 
 test('manual progress survives a missed connection without shifting the booking',()=>{

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BedDouble, BusFront, Car, Camera, Check, ChevronRight, Clock3, CloudSnow, Lock, Map, Navigation, Phone, Replace, SkipForward, TrainFront, Undo2, Utensils } from 'lucide-react';
+import { BedDouble, BusFront, Car, Camera, Check, ChevronRight, Clock3, CloudSnow, Lock, Map, Navigation, Phone, Replace, SkipForward, TrainFront, Undo2, Utensils, Gamepad2 } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { External, mapsDirection, NavigateLink, telephone } from './shared.jsx';
@@ -45,6 +45,7 @@ function Countdown({ departure }) {
 function iconFor(event) {
   if (event.title.startsWith('出租车')) return Car;
   if (/巴士|はっこうだ号/.test(event.title) && event.departure) return BusFront;
+  if (event.title.includes('maimai')) return Gamepad2;
   return icons[event.kind];
 }
 

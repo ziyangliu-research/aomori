@@ -54,9 +54,9 @@ test('delays move flexible stops and never move a departure',()=>{
   assert.equal(timeLabel(mountain[1].endTime),'13:18');
   assert.ok(mountain[1].clipped);
   assert.equal(mountain[2].time, schedules[2][2].time);
-  const stove = planDay(3,{late:[{from:11,min:20}]});
-  assert.ok(stove[12].risk);
-  assert.equal(stove[12].start, schedules[3][12].start);
+  const stove = planDay(3,{late:[{from:7,min:20}]});
+  assert.ok(stove[8].risk);
+  assert.equal(stove[8].start, schedules[3][8].start);
 });
 
 test('skipping a stop absorbs the delay and progress passes over it',()=>{
