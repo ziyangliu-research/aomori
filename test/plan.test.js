@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { days } from '../src/itinerary.js';
 import { schedules, progress, timeLabel } from '../src/trip.js';
 import { reminders, calendarFile, googleCalendar } from '../src/reminders.js';
-import { planDay, activeStops, encodePlan, decodePlan, cleanPlan, describePlan, leaveAdvice, isFixed } from '../src/plan.js';
+import { planDay, activeStops, switchRoute, encodePlan, decodePlan, cleanPlan, describePlan, leaveAdvice, isFixed } from '../src/plan.js';
 import { understand, minutesIn } from '../src/voice.js';
 import { locations } from '../src/locations.js';
 
@@ -78,22 +78,27 @@ test('replaced stops use the new place and shared links survive a round trip',()
   assert.equal(describePlan(plan).length,4);
 });
 
-test('the swan outing is skipped as a whole and nothing else moves',()=>{
-  for (const index of [1,2,3]) {
-    const plan = cleanPlan({4:{skip:[index]}});
-    assert.deepEqual(plan[4].skip,[index]);
-    const list = planDay(4,plan[4]);
-    assert.deepEqual(list.filter(e=>e.skipped).map(e=>e.index),[1,2,3]);
-    assert.ok(list.every(e=>e.start===schedules[4][e.index].start));
+test('one tap swaps the swan outing for an afternoon in Hirosaki, and back',()=>{
+  const times = list => activeStops(list).filter(e=>e.departure).map(e=>timeLabel(e.start));
+  const before = planDay(4);
+  assert.deepEqual(times(before),['09:50','11:58','12:40','15:02','16:16','19:32']);
+  const plan = switchRoute(4)({skip:[],swap:{},late:[]});
+  assert.deepEqual(cleanPlan({4:plan})[4].skip,plan.skip);
+  const after = planDay(4,plan);
+  assert.deepEqual(times(after),['09:50','11:58','16:16','19:32']);
+  assert.notEqual(after[0].choice,before[0].choice);
+  assert.deepEqual(switchRoute(4)(plan).skip,[]);
+  for (const list of [before,after]) {
+    const stops = activeStops(list);
+    for (let i=1;i<stops.length;i++) assert.ok(stops[i].start >= stops[i-1].endTime, stops[i].title);
   }
-  assert.ok(planDay(4).every(e=>!e.skipped));
 });
 
 test('a damaged or hostile link cannot skip a train or add bad values',()=>{
   assert.equal(decodePlan('#plan-%%%'),null);
   assert.equal(decodePlan('hello'),null);
-  assert.ok(isFixed(4,11));
-  assert.deepEqual(cleanPlan({4:{skip:[11,99,'x'],swap:{11:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
+  assert.ok(isFixed(4,13));
+  assert.deepEqual(cleanPlan({4:{skip:[13,99,'x'],swap:{13:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
 });
 
 test('leaving time follows the distance to the platform and stays earlier than the usual margin',()=>{

@@ -427,7 +427,7 @@ export const days = [
         "status": [
           "pass"
         ],
-        "detail": "到弘前站后，顺便在 JR 窗口问明天 13:06 开不开，再退白神 2 号的票。给窗口看的日语在「预约与待办」。",
+        "detail": "到弘前站后，顺便在 JR 窗口退白神 2 号的票。给窗口看的日语在「预约与待办」。",
         "url": "https://timetables.jreast.co.jp/",
         "place": "goshogawara",
         "end": "hirosaki",
@@ -495,74 +495,22 @@ export const days = [
     "date": "1/2",
     "week": "周六",
     "full": "2027-01-02",
-    "title": "天鹅、温泉与归途",
+    "title": "温泉、天鹅与归途",
     "image": "apple-land",
     "events": [
       {
-        "time": "06:10 – 06:30",
-        "title": "退房、寄存行李",
-        "summary": "先看 JR · 行李寄前台，06:30 出门",
+        "time": "08:45 – 09:30",
+        "title": "退房，到弘前站问火车",
+        "summary": "问 12:40 和 15:02 开不开 · 09:30 前到窗口",
         "kind": "stay",
         "status": [
           "book"
         ],
-        "detail": "五能线停了，就按备选走。奥羽线要是说会停，天鹅和温泉都不去，有车马上去新青森。跟前台要一个出租车电话，回程火车停了用得上。",
+        "detail": "都开：四个人一起，先温泉再天鹅。有一班不开：想看天鹅的坐 10:30 的弘南巴士去，其他人去温泉，看备选。JR 奥羽线说今天会停，就都不去，有车马上去新青森。行李寄酒店前台。",
         "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
         "place": "artHotel",
-        "backup": "snow2"
-      },
-      {
-        "time": "06:47 – 07:07",
-        "title": "弘前 → 藤崎",
-        "summary": "JR 五能线快速，开往东能代 · 第 3 站下",
-        "kind": "transport",
-        "status": [
-          "pass",
-          "pending"
-        ],
-        "detail": "开不开没确认。JR 说 1/2 五所川原到弘前减班，没写哪几班，进站先问。在川部停 8 分钟，别下车。",
-        "url": "https://timetables.jreast.co.jp/2701/train/050/051451.html",
-        "place": "hirosaki",
-        "end": "fujisaki",
         "backup": "swans",
-        "departure": true,
-        "optional": "看天鹅"
-      },
-      {
-        "time": "07:20 – 08:10",
-        "title": "白鸟观赏广场",
-        "summary": "藤崎站步行约 10 分钟 · 08:10 往回走",
-        "kind": "visit",
-        "detail": "往年 12 月到 3 月末约有 300 只天鹅，今年来没来没查到。观察小屋 09:00 才开，在河边看，穿暖一点。",
-        "url": "https://aomori-tourism.com/spot/detail_323.html",
-        "place": "swans",
-        "backup": "swans",
-        "optional": "看天鹅"
-      },
-      {
-        "time": "08:34 – 08:56",
-        "title": "藤崎 → 弘前",
-        "summary": "JR 五能线普通车 · 别错过",
-        "kind": "transport",
-        "status": [
-          "pass",
-          "pending"
-        ],
-        "detail": "开不开没确认，到藤崎站时看一眼公告。停了就打车回弘前站，约 10 公里。",
-        "url": "https://timetables.jreast.co.jp/2701/train/050/051521.html",
-        "place": "fujisaki",
-        "end": "hirosaki",
-        "backup": "swans",
-        "departure": true,
-        "optional": "看天鹅"
-      },
-      {
-        "time": "08:56 – 09:30",
-        "title": "弘前站早餐、取暖",
-        "summary": "09:50 坐弘南线",
-        "kind": "food",
-        "place": "hirosaki",
-        "backup": "bath"
+        "ask": true
       },
       {
         "time": "09:50 – 10:07",
@@ -592,7 +540,7 @@ export const days = [
         "title": "平贺 → 弘前",
         "summary": "弘南线，另购票 · 每小时一班",
         "kind": "transport",
-        "detail": "错过就坐 12:58 → 13:14，再接 13:45 的 JR。",
+        "detail": "错过就坐 12:58 → 13:14，天鹅不看了。",
         "url": "https://konantetsudo.jp/",
         "place": "hiraka",
         "end": "hirosaki",
@@ -600,35 +548,115 @@ export const days = [
         "departure": true
       },
       {
-        "time": "12:14 – 12:50",
-        "title": "取行李、买午餐",
-        "summary": "泡完就走，别拖到后面的车",
+        "time": "12:14 – 12:30",
+        "title": "弘前站，再问一次火车",
+        "summary": "12:40、15:02、16:16 都开才去看天鹅",
         "kind": "food",
-        "detail": "行李在站旁的 Art Hotel。午餐可以带到新青森再吃。",
-        "place": "artHotel",
-        "backup": "return",
+        "detail": "在车站买好午餐，行李先不取。看天鹅的火车有一班不开，就留在弘前玩，坐 16:16。奥羽线已经晚点或可能停，就去取行李，坐 13:06。",
+        "place": "hirosaki",
+        "backup": "swans",
         "dining": {
           "area": "hirosaki",
           "meal": "lunch"
+        },
+        "ask": true
+      },
+      {
+        "time": "12:40 – 12:59",
+        "title": "弘前 → 藤崎",
+        "summary": "JR 五能线 · 第 3 站下",
+        "kind": "transport",
+        "status": [
+          "pass",
+          "pending"
+        ],
+        "detail": "JR 说 1/2 这条线减班，没写哪几班，所以要先问。在川部停 8 分钟，别下车。",
+        "url": "https://timetables.jreast.co.jp/2701/train/050/051461.html",
+        "place": "hirosaki",
+        "end": "fujisaki",
+        "backup": "swans",
+        "departure": true,
+        "outing": true,
+        "gate": {
+          "no": "火车不开，留在弘前",
+          "yes": "火车都开，去看天鹅"
         }
       },
       {
-        "time": "13:06 – 13:42",
+        "time": "12:50 – 13:06",
+        "title": "JR 检票口会合",
+        "summary": "问站员奥羽线正不正常",
+        "kind": "stay",
+        "detail": "正常就留在弘前玩，坐 16:16。已经晚点或可能停，就坐 13:06 → 13:42，人没到齐就坐 13:45 → 14:25。坐巴士看天鹅的人 12:50 到弘前巴士总站，走过来约 10 分钟，是估的。",
+        "place": "hirosaki",
+        "backup": "return",
+        "instead": true
+      },
+      {
+        "time": "13:06 – 16:05",
+        "title": "留在弘前玩",
+        "summary": "16:05 前取好行李回到车站",
+        "kind": "visit",
+        "detail": "别走远。中途再看一次 JR 运行情报，开始晚点就提前走：15:29 → 16:09。",
+        "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+        "place": "hirosaki",
+        "backup": "return",
+        "instead": true
+      },
+      {
+        "time": "13:10 – 14:40",
+        "title": "白鸟观赏广场",
+        "summary": "藤崎站步行约 10 分钟 · 14:40 往回走",
+        "kind": "visit",
+        "detail": "往年 12 月到 3 月末约有 300 只天鹅，今年来没来没查到。旁边的观察小屋开到 16:00，冷了可以进去。",
+        "url": "https://aomori-tourism.com/spot/detail_323.html",
+        "place": "swans",
+        "backup": "swansBack",
+        "outing": true
+      },
+      {
+        "time": "15:02 – 15:22",
+        "title": "藤崎 → 弘前",
+        "summary": "JR 五能线 · 一定要赶上，下一班 17:18",
+        "kind": "transport",
+        "status": [
+          "pass",
+          "pending"
+        ],
+        "detail": "停了或没赶上，看备选。",
+        "url": "https://timetables.jreast.co.jp/2701/train/050/051611.html",
+        "place": "fujisaki",
+        "end": "hirosaki",
+        "backup": "swansBack",
+        "departure": true,
+        "outing": true
+      },
+      {
+        "time": "15:22 – 16:05",
+        "title": "回酒店取行李",
+        "summary": "酒店在站旁 · 16:05 回到车站",
+        "kind": "stay",
+        "place": "artHotel",
+        "backup": "swansBack",
+        "outing": true
+      },
+      {
+        "time": "16:16 – 16:57",
         "title": "弘前 → 新青森",
-        "summary": "JR 奥羽本线普通车 · 不用订座",
+        "summary": "JR 奥羽本线普通车 · 最晚坐这班",
         "kind": "transport",
         "status": [
           "pass"
         ],
-        "detail": "后面还有 13:45、15:29、16:16，但 JR 预告全天都可能晚点或停运，越早越稳。",
-        "url": "https://timetables.jreast.co.jp/",
+        "detail": "不用订座。万一错过，后面只剩 17:41 → 18:13。",
+        "url": "https://timetables.jreast.co.jp/2701/train/030/034201.html",
         "place": "hirosaki",
         "end": "shinAomori",
         "backup": "return",
         "departure": true
       },
       {
-        "time": "13:42 – 19:32",
+        "time": "16:57 – 19:32",
         "title": "新青森站休息、晚餐",
         "summary": "站内用餐、购买伴手礼",
         "kind": "food",
@@ -658,7 +686,7 @@ export const days = [
       }
     ],
     "highlights": ["appleLand", "hirosaki", "shinAomori"],
-    "keyTimes": "06:47 看天鹅 · 09:50 弘前 · 11:58 平贺 · 13:06 弘前 · 19:32 → 22:52 东京",
+    "keyTimes": "09:50 温泉 · 12:40 看天鹅 · 16:16 去新青森 · 19:32 → 22:52 东京",
     "stay": null
   }
 ];
@@ -667,8 +695,8 @@ export const tasks = [
   { id: 'apple-land-day-use', title: '1/2 Apple Land 日归入浴', detail: '官网日归 10:30–14:30，大人 ¥630，1/2 不休馆。出发前可电话 0172-44-3711 再确认。' },
   {
     "id": "swan-train",
-    "title": "今晚问明早的五能线开不开",
-    "detail": "06:47 和 08:34 两班。要说的日语在这一页的「明早 · 看天鹅」。"
+    "title": "1/2 09:30 前问火车开不开",
+    "detail": "到弘前站 JR 窗口，问 12:40 弘前发和 15:02 藤崎发。要说的日语在这一页的「明天 · 看天鹅」。"
   },
   {
     "id": "snow-check",
@@ -778,9 +806,9 @@ export const stays = [
 ];
 
 export const returnOptions = [
-  { title: 'JR · 主方案', arrival: '13:42', legs: ['13:06 弘前 → 13:42 新青森'], detail: 'JR Pass · 距新干线发车 5 小时 50 分钟。' },
-  { title: 'JR · 后续班次', arrival: '14:25 / 16:09', legs: ['13:45 弘前 → 14:25 新青森', '15:29 弘前 → 16:09 新青森'], detail: 'JR Pass · 大雪时可能停运，越早越稳。' },
-  { title: 'JR · 最后补救', arrival: '16:57 / 18:13', legs: ['16:16 弘前 → 16:57 新青森', '17:41 弘前 → 18:13 新青森'], detail: 'JR Pass · 风雪天别等到这两班。' },
+  { title: 'JR · 主方案', arrival: '16:57', legs: ['16:16 弘前 → 16:57 新青森'], detail: 'JR Pass · 奥羽线正常就坐这班，最晚也是这班。' },
+  { title: 'JR · 提前走', arrival: '13:42 / 14:25 / 16:09', legs: ['13:06 弘前 → 13:42 新青森', '13:45 弘前 → 14:25 新青森', '15:29 弘前 → 16:09 新青森'], detail: 'JR Pass · 奥羽线晚点或可能停，就坐最近的一班。' },
+  { title: 'JR · 最后补救', arrival: '18:13', legs: ['17:41 弘前 → 18:13 新青森'], detail: 'JR Pass · 错过 16:16 才坐，没有余地了。' },
   { title: '出租车', legs: ['弘前 → 新青森站'], detail: 'JR 停运时联系车行，先确认车辆、雪天车程及到站时间。', from: '弘前駅', to: '新青森駅' },
 ];
 
@@ -808,10 +836,19 @@ export const scenarios = [
   },
   {
     "day": 4,
-    "title": "看天鹅的火车不开",
-    "detail": "06:47 不开：08:20 从酒店打车去，请司机等 20 分钟，09:30 前回弘前站。来回车费估 8,000–10,000 日元，太贵或雪大就不去。08:34 不开或没赶上：从藤崎打车回弘前站，约 10 公里。",
-    "url": "https://aomori-tourism.com/spot/detail_323.html",
+    "title": "看天鹅的火车不开，分开玩",
+    "detail": "想泡温泉的：坐 09:50，12:14 回到弘前站。想看天鹅的：弘前巴士总站坐弘南巴士浪冈线 10:30 → 10:57 イオン藤崎店，走到天鹅那边估 10–15 分钟，11:50 往回走，坐 12:13 → 12:50 回来。先打电话问巴士开不开，车上只能刷卡。回来在弘前站 JR 检票口会合，再问奥羽线正不正常。巴士也不开，就四个人都去温泉。",
+    "url": "https://www.navitime.co.jp/diagram/bus/00520535/00081209/1/",
+    "phone": "0172-36-5061",
     "id": "swans"
+  },
+  {
+    "day": 4,
+    "title": "在藤崎，15:02 的火车不开",
+    "detail": "早点知道的话，走到イオン藤崎店坐 15:13 → 15:50 的弘南巴士回弘前巴士总站。赶不上就打车回弘前站，约 8 公里。取行李，坐 16:16 去新青森，再晚只剩 17:41 → 18:13。",
+    "url": "https://traininfo.jreast.co.jp/train_info/tohoku.aspx",
+    "phone": "0172-36-5061",
+    "id": "swansBack"
   },
   {
     "day": 4,
@@ -823,7 +860,7 @@ export const scenarios = [
   {
     "day": 4,
     "title": "弘南线停运，或没赶上 09:50",
-    "detail": "停运就不泡了，直接去新青森。没赶上时坐 10:50 → 11:07，泡到 12:30，坐 12:58 → 13:14 回来，再接 13:45 → 14:25 的 JR。",
+    "detail": "停运就不泡了，直接去新青森。没赶上时坐 10:50 → 11:07，泡到 12:30，坐 12:58 → 13:14 回来，天鹅就不看了，JR 坐 16:16。",
     "url": "https://konantetsudo.jp/",
     "phone": "0172-44-3711",
     "id": "bath"
@@ -831,7 +868,7 @@ export const scenarios = [
   {
     "day": 3,
     "title": "GiGO 弘前不开，打不了 maimai",
-    "detail": "さくら野百货弘前店 4 楼也有，但百货店元旦只开 10:00–19:00，看完灯马上去才来得及。明天的保底是ラウンドワン青森店（青森市浜田 3-1-1），1/1、1/2 都 24 小时营业，13:42 到新青森后打车去，18:30 前回到新青森站。机台来自玩家整理的名单。",
+    "detail": "さくら野百货弘前店 4 楼也有，但百货店元旦只开 10:00–19:00，看完灯马上去才来得及。明天的保底是ラウンドワン青森店（青森市浜田 3-1-1），1/1、1/2 都 24 小时营业，到新青森站后时间够再打车去，18:30 前回到车站。机台来自玩家整理的名单。",
     "url": "https://gamerch.com/maimai/533567",
     "id": "mai"
   },

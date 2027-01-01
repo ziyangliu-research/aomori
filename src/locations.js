@@ -42,7 +42,7 @@ export const dayRoutes = [
   ['aomori','shinAomori','shichinohe','oirase','shichinohe','shinAomori','aomori'],
   ['aomori','hakkoda','aomori','ship','shrine','apa'],
   ['aomori','goshogawara','busStop','torii','nakasato','tsugaru','goshogawara','hirosaki','artHotel','blossoms','gigo','artHotel'],
-  ['artHotel','hirosaki','fujisaki','swans','fujisaki','hirosaki','hiraka','appleLand','hiraka','hirosaki','shinAomori','tokyo'],
+  ['artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','fujisaki','swans','fujisaki','hirosaki','shinAomori','tokyo'],
 ];
 
 export const routeColors = ['#e0653a', '#1c9a86', '#3b82c4', '#a566b5', '#c98a1e'];

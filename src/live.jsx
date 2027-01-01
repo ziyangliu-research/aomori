@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Snowflake, Undo2, Volume2, X } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Replace, Share2, SkipForward, Snowflake, Undo2, Volume2, X } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
 import { useTrip } from './context.jsx';
 import { distance, timeLabel, tripDay } from './trip.js';
 import { lastDay, swans, reminders, googleCalendar } from './reminders.js';
-import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
+import { activeStops, switchRoute, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
 import { replaceable, standing, suggest } from './ideas.js';
 import { Recognition, speak, understand } from './voice.js';
 
@@ -18,7 +18,8 @@ const span = ms => {
   return m >= 60 ? Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + m % 60 + ' 分' : '') : m + ' 分钟';
 };
 // Tentative rides vanish when their stop is skipped today.
-const nextReminder = (now, lists) => reminders.find(r => r.start > now && !(r.tentative && (lists[r.day][r.index].skipped || lists[r.day][r.index].dropped)));
+const off = (r, lists) => r.tentative && (lists[r.day][r.index].skipped || lists[r.day][r.index].dropped);
+const nextReminder = (now, lists) => reminders.find(r => r.start > now && !off(r, lists));
 
 // JR East warned of cancellations for January 1 and 2.
 const storm = { from: Date.parse('2026-12-31T12:00:00+09:00'), until: Date.parse('2027-01-02T19:32:00+09:00'), url: 'https://traininfo.jreast.co.jp/train_info/tohoku.aspx' };
@@ -89,7 +90,7 @@ export function GoPage() {
     if (request.type === 'undo' ? !canUndo : !active) return say(request.type === 'undo' ? '没有可以撤销的改动。' : '旅行当天才能调整。');
     if (request.type === 'skip') {
       const stop = active.between || current.fixed ? active.next : current;
-      if (!stop || (stop.fixed && !stop.optional)) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
+      if (!stop || stop.fixed) return say((stop ? stop.title : '这一项') + ' 是固定的，不能跳过。');
       request = { ...request, stop };
     }
     if (request.type === 'visit') {
@@ -99,7 +100,7 @@ export function GoPage() {
       setAnswer('');
       return setAsk({ ...request, question: '去 ' + name + '？' });
     }
-    const question = { skip: () => (request.stop.optional ? '不去' + request.stop.optional : '跳过 ' + request.stop.title) + '？', move: () => '切到 ' + request.stop.title + '？', late: () => '往后推 ' + request.min + ' 分钟？', undo: () => '撤销上一次改动？' }[request.type]();
+    const question = { skip: () => '跳过 ' + request.stop.title + '？', move: () => '切到 ' + request.stop.title + '？', late: () => '往后推 ' + request.min + ' 分钟？', undo: () => '撤销上一次改动？' }[request.type]();
     setAnswer('');
     setAsk({ ...request, heard, question });
     speak(question);
@@ -193,6 +194,9 @@ export function GoPage() {
   const today = active ? activeStops(lists[active.day]) : ride ? activeStops(lists[ride.day]).slice(0, 4) : [];
   const later = active ? today.filter(e => waiting ? e.index >= active.index : e.index > active.index).slice(0, waiting ? 3 : 2) : today;
   const planDay = active?.day ?? ride?.day;
+  // Two routes: offer the other one from the first question at the station until the outing would leave.
+  const gate = active && lists[active.day].find(e => e.gate);
+  const choice = gate && now > gate.start - 240 * minute && now < gate.start && gate.choice;
   const caption = listening ? answer || '在听，请说' : '点一下说话';
 
   return <div className="frame go-page">
@@ -210,6 +214,9 @@ export function GoPage() {
 
     {now > storm.from && now < storm.until && <a className="go-storm" href={storm.url} target="_blank" rel="noopener noreferrer">
       <Snowflake size={22}/><span>可能停运，出门前先看 JR</span><ArrowRight size={20}/></a>}
+
+    {choice && <button className="go-storm" onClick={() => change(active.day, switchRoute(active.day))}>
+      <Replace size={22}/><span>{choice}</span></button>}
 
     {(active || later.length > 0) && <ol className="go-today">
       {active && !waiting && <li className="on"><a href={'#day-' + (planDay + 1) + '-' + active.index}><b>{active.between ? '刚才' : '现在'}</b><span>{current.title}</span></a></li>}
@@ -269,15 +276,15 @@ export function Alarm() {
       const since = now - (r.start - minutes * minute);
       const key = r.id + '-' + i;
       if (since < 0 || since >= 2 * minute || fired.current.has(key)) continue;
-      const stop = lists[r.day][r.index];
-      if (r.tentative && (stop.skipped || stop.dropped)) continue;
+      if (off(r, lists)) continue;
       fired.current.add(key);
       setAlert({ ...r, last: i === r.alarms.length - 1 });
       navigator.vibrate?.([400, 150, 400, 150, 400]);
       speak((i === r.alarms.length - 1 ? '该动身了。' : '准备一下。') + r.at + ' ' + r.title);
     }
   }, [now, lists]);
-  if (!alert || now >= alert.start) return null;
+  // Choosing the other route also takes away the notice for the train that is no longer planned.
+  if (!alert || now >= alert.start || off(alert, lists)) return null;
   return <div className="alarm" role="alert">
     <a href={mapsDirection(locations[alert.place].query)} target="_blank" rel="noopener noreferrer">
       <strong>{alert.last ? '该动身了' : '准备一下'}　{alert.at}</strong><span>{alert.title}</span></a>
@@ -321,14 +328,14 @@ export function Remind() {
       <section>
         <h1>赶车提醒</h1>
         <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
-        <p className="page-lead"><b>1/1 的车都坐完了：</b>日历里今天剩下的赶车提醒可以全删。1/2 的 4 班车没变，昨晚以后加过的不用再加。</p>
+        <p className="page-lead"><b>1/1 的车都坐完了：</b>日历里今天剩下的赶车提醒可以全删。1/2 下午改了，13:06 换成 16:16，旧的 13:06 也请删掉。</p>
         <div className="sorts platform" role="group" aria-label="手机类型">
           <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
           <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
         </div>
         {!android ? <>
-          <a className="big primary" href="./reminders-0102.ics"><CalendarPlus size={26}/>加入 1/2 的 {lastDay.length} 个提醒</a>
-          <a className="big" href="./reminders-swans.ics"><CalendarPlus size={26}/>加入看天鹅的 {swans.length} 个提醒</a>
+          <a className="big primary" href="./reminders-swans.ics"><CalendarPlus size={26}/>1/2 下午新改的 {swans.length} 个</a>
+          <a className="big" href="./reminders-0102.ics"><CalendarPlus size={26}/>1/2 没变的 {lastDay.length} 个，加过就不用点</a>
           <ol className="steps"><li>用 Safari 打开这一页，再点要加的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
             <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
           <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
@@ -337,7 +344,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead">日历提醒只响一声。1/2 早上 06:47 坐火车看天鹅，请另外设一个 05:50 的闹钟。</p>
+        <p className="page-lead">日历提醒只响一声。1/2 早上 09:50 那班请另外设一个闹钟。</p>
       </section>
       <section>
         <h2>把改动发给同伴</h2>
