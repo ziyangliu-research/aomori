@@ -321,14 +321,15 @@ export function Remind() {
       <section>
         <h1>赶车提醒</h1>
         <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
-        <p className="page-lead"><b>1/1 的车都坐完了：</b>日历里今天剩下的赶车提醒可以全删。1/2 没变，昨晚以后加过的不用再加。</p>
+        <p className="page-lead"><b>1/1 的车都坐完了：</b>日历里今天剩下的赶车提醒可以全删。1/2 的 4 班车没变，昨晚以后加过的不用再加。</p>
         <div className="sorts platform" role="group" aria-label="手机类型">
           <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
           <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
         </div>
         {!android ? <>
           <a className="big primary" href="./reminders-0102.ics"><CalendarPlus size={26}/>加入 1/2 的 {lastDay.length} 个提醒</a>
-          <ol className="steps"><li>用 Safari 打开这一页，再点上面的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
+          <a className="big" href="./reminders-swans.ics"><CalendarPlus size={26}/>加入 08:20 看天鹅的提醒</a>
+          <ol className="steps"><li>用 Safari 打开这一页，再点要加的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
             <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
           <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
         </> : <>
@@ -336,7 +337,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead">日历提醒只响一声。1/2 早上 09:50 那班请另外设一个闹钟。</p>
+        <p className="page-lead">日历提醒只响一声。1/2 早上 08:20 打车看天鹅，请另外设一个 07:30 的闹钟。</p>
       </section>
       <section>
         <h2>把改动发给同伴</h2>
