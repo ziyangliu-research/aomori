@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Phone, Share2, SkipForward, Snowflake, Undo2, Volume2, X } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Clock3, Locate, Mic, Navigation, Share2, SkipForward, Snowflake, Undo2, Volume2, X } from 'lucide-react';
 import { days } from './itinerary.js';
 import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
 import { useTrip } from './context.jsx';
 import { distance, timeLabel, tripDay } from './trip.js';
-import { changed as changedRides, reminders, googleCalendar } from './reminders.js';
+import { lastDay, reminders, googleCalendar } from './reminders.js';
 import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
 import { replaceable, standing, suggest } from './ideas.js';
 import { Recognition, speak, understand } from './voice.js';
@@ -21,8 +21,6 @@ const span = ms => {
 const nextReminder = (now, lists) => reminders.find(r => r.start > now && !(r.tentative && (lists[r.day][r.index].skipped || lists[r.day][r.index].dropped)));
 
 // JR East warned of cancellations for January 1 and 2.
-// The bus and the taxi have to be confirmed by phone before the 07:53 bus leaves.
-const calls = { from: Date.parse('2027-01-01T00:00:00+09:00'), until: Date.parse('2027-01-01T07:53:00+09:00'), list: [['0173-35-3212','问巴士'], ['0173-56-2261','约出租车']] };
 const storm = { from: Date.parse('2026-12-31T12:00:00+09:00'), until: Date.parse('2027-01-02T19:32:00+09:00'), url: 'https://traininfo.jreast.co.jp/train_info/tohoku.aspx' };
 
 function useSeconds() {
@@ -210,9 +208,7 @@ export function GoPage() {
       </> : <h2>全部赶车都结束了</h2>}
     </section>
 
-    {now >= calls.from && now < calls.until ? <div className="go-calls">
-      {calls.list.map(([number,name]) => <a key={number} className="go-storm" href={'tel:' + number}><Phone size={22}/><span>{name}</span></a>)}
-    </div> : now > storm.from && now < storm.until && <a className="go-storm" href={storm.url} target="_blank" rel="noopener noreferrer">
+    {now > storm.from && now < storm.until && <a className="go-storm" href={storm.url} target="_blank" rel="noopener noreferrer">
       <Snowflake size={22}/><span>可能停运，出门前先看 JR</span><ArrowRight size={20}/></a>}
 
     {(active || later.length > 0) && <ol className="go-today">
@@ -325,13 +321,13 @@ export function Remind() {
       <section>
         <h1>赶车提醒</h1>
         <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
-        <p className="page-lead"><b>先删旧的：</b>1/1 和 1/2 都改过了。请在日历里删掉这两天以前加的全部赶车提醒，再加新的。</p>
+        <p className="page-lead"><b>1/1 的车都坐完了：</b>日历里今天剩下的赶车提醒可以全删。1/2 没变，昨晚以后加过的不用再加。</p>
         <div className="sorts platform" role="group" aria-label="手机类型">
           <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
           <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
         </div>
         {!android ? <>
-          <a className="big primary" href="./reminders-0101.ics"><CalendarPlus size={26}/>加入 1/1 和 1/2 的 {changedRides.length} 个提醒</a>
+          <a className="big primary" href="./reminders-0102.ics"><CalendarPlus size={26}/>加入 1/2 的 {lastDay.length} 个提醒</a>
           <ol className="steps"><li>用 Safari 打开这一页，再点上面的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
             <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
           <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
@@ -340,7 +336,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead">日历提醒只响一声。1/1 早上 07:53 那班请另外设一个闹钟。</p>
+        <p className="page-lead">日历提醒只响一声。1/2 早上 09:50 那班请另外设一个闹钟。</p>
       </section>
       <section>
         <h2>把改动发给同伴</h2>

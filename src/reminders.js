@@ -12,12 +12,10 @@ const anchors = [
   { day:2, index:0, at:'09:20', alarms:[35,20], title:'青森站前上巴士 → 八甲田', note:'はっこうだ号 4 号，出示确认邮件。车上没有厕所。' },
   { day:2, index:2, at:'13:43', alarms:[40,25], title:'八甲田山脚站上巴士 → 青森站', note:'不能预约，要提前排队。末班 15:03。' },
   { day:2, index:7, at:'23:50', alarms:[45,30], title:'八甲田丸跨年倒数', note:'从青森站西口步行约 5 分钟。' },
-  { day:3, index:1, at:'07:53', alarms:[60,20], title:'青森站前上巴士 → 五所川原', note:'先打电话确认巴士 0173-35-3212、出租车 0173-56-2261。有一个不行，改坐 09:04 特急去弘前。' },
+  { day:3, index:1, at:'07:53', alarms:[60,20], title:'青森站前上巴士 → 五所川原', note:'09:13 到。' },
   { day:3, index:3, at:'09:45', alarms:[20,8], title:'五所川原站前上巴士 → 高山神社入口', note:'10:31 到，出租车在那里接。' },
-  { day:3, index:7, at:'12:12', from:'torii', alarms:[32,17], title:'神社入口上巴士 → 五所川原', note:'11:55 从神社坐出租车过去。13:03 到。' },
-  { day:3, index:9, at:'14:40', alarms:[40,20], title:'津轻五所川原上暖炉列车 → 津轻中里', note:'窗口现金买票。风雪大就不坐，14:33 的 JR 或 15:20 的巴士回弘前。' },
-  { day:3, index:11, at:'15:54', alarms:[20,10], title:'津轻中里上暖炉列车 → 五所川原', note:'最后一班。16:37 到，换 JR 只有 9 分钟。' },
-  { day:3, index:12, at:'16:46', alarms:[9,6], title:'五所川原上 JR → 弘前', note:'17:37 到。没赶上就坐 18:30 的巴士，19:40 到。' },
+  { day:3, index:7, at:'13:37', alarms:[25,10], title:'津轻中里上暖炉列车 → 五所川原', note:'14:21 到，换 14:33 的 JR 只有 12 分钟。' },
+  { day:3, index:8, at:'14:33', alarms:[12,6], title:'五所川原上 JR → 弘前', note:'15:22 到。' },
   { day:4, index:1, at:'09:50', alarms:[50,20], title:'弘前站上弘南线 → 平贺', note:'先看 JR 停没停。10:07 到，步行约 15 分钟到苹果温泉。' },
   { day:4, index:3, at:'11:58', alarms:[40,25], title:'平贺站上弘南线 → 弘前', note:'从苹果温泉步行约 15 分钟。12:14 到。' },
   { day:4, index:5, at:'13:06', alarms:[25,15], title:'弘前站上 JR → 新青森', note:'先取行李。13:42 到。下一班 13:45。' },
@@ -27,11 +25,11 @@ const anchors = [
 export const reminders = anchors.map(anchor => {
   const start = Date.parse(days[anchor.day].full + 'T' + anchor.at + ':00+09:00');
   const event = days[anchor.day].events[anchor.index];
-  return { ...anchor, id: 'd' + (anchor.day + 1) + '-' + anchor.index, start, place: anchor.from || event.place, backup: event.backup,
+  return { ...anchor, id: 'd' + (anchor.day + 1) + '-' + anchor.index, start, place: event.place, backup: event.backup,
     leave: anchor.alarms.at(-1) };
 });
-// January 1 and 2 were rearranged for the snowstorm after the calendar file was first shared.
-export const changed = reminders.filter(r => r.day >= 3);
+// The last day has its own calendar file, because it was rearranged after the full one was shared.
+export const lastDay = reminders.filter(r => r.day === 4);
 export const reminderFor = (day, index) => reminders.find(r => r.day === day && r.index === index);
 
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');

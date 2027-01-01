@@ -25,7 +25,7 @@ test('restaurants share one record with the map and usable dining metadata',()=>
 
 test('only dining stops link to food, including the lunches on both snow days',()=>{
   const meals=days.flatMap(d=>d.events).filter(e=>e.dining);
-  assert.equal(meals.length,8);
+  assert.equal(meals.length,7);
   assert.ok(meals.every(e=>foodAreas[e.dining.area] && (e.kind==='food' || e.summary.includes('午餐'))));
   assert.ok(days.every(day=>day.events.every(e=>!e.explore)));
   assert.equal(days[2].events[4].dining.area,'aomori');
