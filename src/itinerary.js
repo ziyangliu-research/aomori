@@ -446,7 +446,7 @@ export const days = [
         "place": "artHotel"
       },
       {
-        "time": "16:30 – 18:00",
+        "time": "16:30 – 17:30",
         "title": "弘前公园冬樱点灯",
         "summary": "亮到 21:30，不用赶 · 风雪大就不去",
         "kind": "visit",
@@ -459,9 +459,23 @@ export const days = [
         "place": "blossoms"
       },
       {
-        "time": "18:30 以后",
+        "time": "18:00 – 20:00",
+        "title": "打 maimai · GiGO 弘前",
+        "summary": "平时开到 24:00 · 元旦开不开先打电话问",
+        "kind": "visit",
+        "status": [
+          "pending"
+        ],
+        "detail": "官网写有 maimai でらっくす MAGiCAL，没写元旦营业时间。在国道 7 号线边，从弘前公园打车过去。饿了就先吃晚餐再来。",
+        "phone": "070-1458-4773",
+        "url": "https://www.gigo.co.jp/shops/hirosaki",
+        "place": "gigo",
+        "backup": "mai"
+      },
+      {
+        "time": "20:00 以后",
         "title": "弘前晚餐、休息",
-        "summary": "弘前站周边 · 元日有些店不开",
+        "summary": "元日有些店不开 · 想早点吃就排在 maimai 前面",
         "kind": "food",
         "detail": "明天 09:50 才坐车，不用早起。睡前再看一次 JR 运行情报。",
         "place": "hirosaki",
@@ -746,6 +760,13 @@ export const scenarios = [
     "url": "https://konantetsudo.jp/",
     "phone": "0172-44-3711",
     "id": "bath"
+  },
+  {
+    "day": 3,
+    "title": "GiGO 弘前不开，打不了 maimai",
+    "detail": "换さくら野百货弘前店 4 楼的スペースファンタジーインフィニ，平时 10:00–23:00。还不行，就 1/2 13:42 到新青森后打车去ラウンドワン青森店（青森市浜田 3-1-1），平时 6:00–23:50，18:30 前回到新青森站。这两家来自玩家整理的名单，元旦开不开没查到。",
+    "url": "https://gamerch.com/maimai/533567",
+    "id": "mai"
   },
   {
     "day": 3,

@@ -26,6 +26,8 @@ export const locations = {
   swans: point('白鸟观赏广场', '白鳥ふれあい広場 藤崎町', 40.65194, 140.49031),
   castle: point('弘前城', '弘前城', 40.60742, 140.46413, 'castle'),
   blossoms: point('弘前公园外濠', '弘前市役所 追手門', 40.60335, 140.46419, 'blossoms'),
+  // Centre of the 末広1 block. Navigation searches by name.
+  gigo: point('GiGO 弘前', 'GiGO弘前 弘前市末広1-3-3', 40.60861, 140.50047),
   goshogawara: point('五所川原站', '五所川原駅', 40.80813, 140.44802, null, 'station'),
   busStop: point('高山神社入口', '高山神社入口 バス停 つがる市', 40.95418, 140.36912, null, 'station'),
   torii: point('高山稻荷神社', '高山稲荷神社', 40.93857, 140.31244, 'torii'),
@@ -39,7 +41,7 @@ export const dayRoutes = [
   ['ueno','shinAomori','aomori','apa','hirota','nebuta','apa','factory','harbor'],
   ['aomori','shinAomori','shichinohe','oirase','shichinohe','shinAomori','aomori'],
   ['aomori','hakkoda','aomori','ship','shrine','apa'],
-  ['aomori','goshogawara','busStop','torii','nakasato','tsugaru','goshogawara','hirosaki','artHotel','blossoms','artHotel'],
+  ['aomori','goshogawara','busStop','torii','nakasato','tsugaru','goshogawara','hirosaki','artHotel','blossoms','gigo','artHotel'],
   ['artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','shinAomori','tokyo'],
 ];
 
@@ -87,6 +89,7 @@ const info = {
   goshogawara: { text: 'JR 站与津轻铁道站相邻。回弘前的 JR 是 14:33、16:46 和 19:33。' },
   busStop: { text: '在「高山神社入口」巴士站下车后换预约出租车，步行到神社超过 40 分钟。', url: 'https://www.konanbus.com/1352.html' },
   torii: { text: '穿过朱红鸟居，在尽头高处回望，可拍到鸟居沿雪中庭园曲折延伸的全景。正月参拜可能排队。', url: 'https://takayamainari.jp/access/' },
+  gigo: { text: '街机厅，有 maimai でらっくす。在国道 7 号线边，烤肉店ひがしやま后面。弘前市末広 1-3-3。', hours: '平时 10:00–24:00 · 元旦未确认', url: 'https://www.gigo.co.jp/shops/hirosaki' },
   nakasato: { text: '津轻铁道起点之一，先到窗口买暖炉列车票。车厢内使用达磨煤炉，常可买鱿鱼干烤着吃。', url: tsutetsu },
   tsugaru: { text: '暖炉列车到站后步行换至相邻的 JR 五所川原站。', url: tsutetsu },
   kawabe: { text: '五能线转奥羽本线。往弘前方向的列车在此下车，换乘往新青森方向的列车。' },
