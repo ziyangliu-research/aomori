@@ -453,17 +453,31 @@ export const days = [
         "status": [
           "suggest"
         ],
-        "detail": "给司机看：弘前公園の追手門までお願いします。粉色的灯在追手门外的护城河边。叫不到车，就去弘前站坐往市役所方向的巴士，约 15 分钟，在「市役所前公園入口」下，元旦班次没查到。回酒店给司机看：アートホテル弘前シティまでお願いします。",
+        "detail": "给司机看：弘前公園の追手門までお願いします。粉色的灯在追手门外的护城河边。叫不到车，就去弘前站坐往市役所方向的巴士，约 15 分钟，在「市役所前公園入口」下，元旦班次没查到。",
         "price": "免费",
         "url": "https://aomori-tourism.com/event/detail_8176.html",
         "place": "blossoms"
       },
       {
-        "time": "18:00 – 19:15",
+        "time": "17:45 – 19:40",
+        "title": "打 maimai · GiGO 弘前",
+        "summary": "看完灯直接打车去 · 去之前打电话",
+        "kind": "visit",
+        "status": [
+          "pending"
+        ],
+        "detail": "给司机看：GiGO弘前までお願いします。末広1-3-3です。平时开到 24:00，官网写节假日也一样，没看到元旦的特别公告。19:40 打车回酒店，给司机看：アートホテル弘前シティまでお願いします。",
+        "phone": "070-1458-4773",
+        "url": "https://www.gigo.co.jp/shops/hirosaki",
+        "place": "gigo",
+        "backup": "mai"
+      },
+      {
+        "time": "20:00 以后",
         "title": "晚餐",
         "summary": "推荐酒店 2 楼自助 · 要先订位",
         "kind": "food",
-        "detail": "17:30–22:00，每人 ¥4,290。元日有些店不开，去别家也要先订位。",
+        "detail": "17:30–22:00，最晚 21:30 点餐，每人 ¥4,290。元日有些店不开，去别家也要先订位。明天 09:50 才坐车，不用早起。",
         "phone": "0172-37-0700",
         "url": "https://www.art-hirosaki-city.com/restaurant/chefs_recipe_dinner.html",
         "place": "artHotel",
@@ -471,20 +485,6 @@ export const days = [
           "area": "hirosaki",
           "meal": "dinner"
         }
-      },
-      {
-        "time": "19:30 以后",
-        "title": "打 maimai · GiGO 弘前",
-        "summary": "饭后打车去 · 平时开到 24:00，去之前打电话",
-        "kind": "visit",
-        "status": [
-          "pending"
-        ],
-        "detail": "给司机看：末広1-3-3のGiGO弘前までお願いします。官网写节假日同样 10:00–24:00，没看到元旦的特别公告。明天 09:50 才坐车，不用早起。",
-        "phone": "070-1458-4773",
-        "url": "https://www.gigo.co.jp/shops/hirosaki",
-        "place": "gigo",
-        "backup": "mai"
       }
     ],
     "highlights": ["torii", "nakasato", "blossoms"],
@@ -766,7 +766,7 @@ export const scenarios = [
   {
     "day": 3,
     "title": "GiGO 弘前不开，打不了 maimai",
-    "detail": "さくら野百货弘前店 4 楼也有，但百货店元旦只开 10:00–19:00，吃完饭再去来不及。明天的保底是ラウンドワン青森店（青森市浜田 3-1-1），1/1、1/2 都 24 小时营业，13:42 到新青森后打车去，18:30 前回到新青森站。机台来自玩家整理的名单。",
+    "detail": "さくら野百货弘前店 4 楼也有，但百货店元旦只开 10:00–19:00，看完灯马上去才来得及。明天的保底是ラウンドワン青森店（青森市浜田 3-1-1），1/1、1/2 都 24 小时营业，13:42 到新青森后打车去，18:30 前回到新青森站。机台来自玩家整理的名单。",
     "url": "https://gamerch.com/maimai/533567",
     "id": "mai"
   },
