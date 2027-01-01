@@ -29,7 +29,7 @@ test('only dining stops link to food, including the lunches on both snow days',(
   assert.ok(meals.every(e=>foodAreas[e.dining.area] && (e.kind==='food' || e.summary.includes('午餐'))));
   assert.ok(days.every(day=>day.events.every(e=>!e.explore)));
   assert.equal(days[2].events[4].dining.area,'aomori');
-  assert.equal(days[3].events.at(-1).dining.area,'hirosaki');
+  assert.equal(days[3].events.at(-2).dining.area,'hirosaki');
 });
 
 test('the three sorts retain distant and closed listings regardless of transfer time',()=>{
