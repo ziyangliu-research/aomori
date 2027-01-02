@@ -81,14 +81,14 @@ test('replaced stops use the new place and shared links survive a round trip',()
 test('a damaged or hostile link cannot skip a train or add bad values',()=>{
   assert.equal(decodePlan('#plan-%%%'),null);
   assert.equal(decodePlan('hello'),null);
-  assert.ok(isFixed(4,7));
-  assert.deepEqual(cleanPlan({4:{skip:[7,99,'x'],swap:{7:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
+  assert.ok(isFixed(4,9));
+  assert.deepEqual(cleanPlan({4:{skip:[9,99,'x'],swap:{9:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
 });
 
 test('leaving time follows the distance to the platform and stays earlier than the usual margin',()=>{
-  const r = reminders.find(x=>x.id==='d5-7');
-  assert.equal(timeLabel(leaveAdvice(r).at),'19:12');
-  assert.equal(timeLabel(leaveAdvice(r,locations.shinAomori).at),'19:12');
+  const r = reminders.find(x=>x.id==='d5-9');
+  assert.equal(timeLabel(leaveAdvice(r).at),'19:15');
+  assert.equal(timeLabel(leaveAdvice(r,locations.shinAomori).at),'19:15');
   const far = leaveAdvice(r,locations.aomori);
   assert.ok(!far.trip.walking && far.at < r.start-20*60000);
   assert.equal(leaveAdvice(r,locations.tokyo).trip,undefined);

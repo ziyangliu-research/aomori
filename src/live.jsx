@@ -5,7 +5,7 @@ import { locations } from './locations.js';
 import { mapsDirection } from './shared.jsx';
 import { useTrip } from './context.jsx';
 import { distance, timeLabel, tripDay } from './trip.js';
-import { lastDay, reminders, googleCalendar } from './reminders.js';
+import { reminders, googleCalendar } from './reminders.js';
 import { activeStops, decodePlan, describePlan, encodePlan, leaveAdvice } from './plan.js';
 import { replaceable, standing, suggest } from './ideas.js';
 import { Recognition, speak, understand } from './voice.js';
@@ -205,7 +205,7 @@ export function GoPage() {
         <h2>{ride.title}</h2>
         <p className="go-leave">{slack > 0 ? timeLabel(advice.at) + ' 前动身' : '现在就动身'}
           {advice.trip?.minutes > 2 && (gps || advice.at < ride.start - ride.leave * minute) && <small>离{locations[ride.place].name}约 {advice.trip.minutes} 分钟</small>}</p>
-      </> : <h2>全部赶车都结束了</h2>}
+      </> : <><p>旅行结束了</p><h2>五天都走完了，辛苦了</h2></>}
     </section>
 
     {now > storm.from && now < storm.until && <a className="go-storm" href={storm.url} target="_blank" rel="noopener noreferrer">
@@ -228,14 +228,14 @@ export function GoPage() {
           <small>{row.unsure ? '营业未核实' : '待到 ' + timeLabel(row.until)}</small></span></button></li>)}</ul>
     </section>}
 
-    <div className={'go-deck' + (listening ? ' on' : '')}>
+    {ride || active ? <div className={'go-deck' + (listening ? ' on' : '')}>
       <svg className="rings" viewBox="-200 -100 400 200" aria-hidden="true">{[66, 79, 93, 108, 124, 141, 159, 178].map((r, i) =>
         <circle key={r} r={r} pathLength={Math.round(r * .7)} style={{ '--i': i }}/>)}</svg>
       <button className="side" onClick={() => say(nowText())}><Volume2 size={26}/><span>朗读</span></button>
       <button className="go-mic" aria-pressed={listening} aria-label={listening ? '停止听' : '说话'} onClick={listen}><Mic size={44} strokeWidth={1.6}/></button>
       <a className="side" href={mapsDirection(destination.query)} target="_blank" rel="noopener noreferrer" aria-label={'导航到' + destination.name}><Navigation size={26}/><span>导航</span></a>
       <p aria-live="polite">{caption}</p>
-    </div>
+    </div> : <a className="big primary" href="#overview">回看五天行程</a>}
 
     {active && <details className="go-edit">
       <summary>改计划</summary>
@@ -320,14 +320,14 @@ export function Remind() {
     <div className="practical-grid">
       <section>
         <h1>赶车提醒</h1>
+        {now > reminders.at(-1).start ? <p className="page-lead">行程已经结束，没有要加的提醒。手机日历里旧的赶车提醒可以全删。</p> : <>
         <p className="page-lead">加进手机日历后，没信号、没开网页也会响。每班车提醒两次：先准备，再动身。</p>
-        <p className="page-lead"><b>1/1 的车都坐完了：</b>日历里今天剩下的赶车提醒可以全删。1/2 没变，昨晚以后加过的不用再加。</p>
         <div className="sorts platform" role="group" aria-label="手机类型">
           <button aria-pressed={!android} onClick={() => setAndroid(false)}>iPhone</button>
           <button aria-pressed={android} onClick={() => setAndroid(true)}>安卓</button>
         </div>
         {!android ? <>
-          <a className="big primary" href="./reminders-0102.ics"><CalendarPlus size={26}/>加入 1/2 的 {lastDay.length} 个提醒</a>
+          <a className="big primary" href="./reminders.ics"><CalendarPlus size={26}/>加入全部 {reminders.length} 个提醒</a>
           <ol className="steps"><li>用 Safari 打开这一页，再点上面的按钮。微信里打不开。</li><li>点「全部添加」，只加一次，避免重复。</li>
             <li>在日历里点开一项，看到「提醒」就成功了。</li><li>打开「设置 → 通知 → 日历」的声音，关掉静音。</li></ol>
           <p className="page-lead">戴着手套时，可以直接问 Siri：「我接下来有什么日程」。</p>
@@ -336,7 +336,7 @@ export function Remind() {
           <ul className="calendar-list">{reminders.filter(r => r.start > now).map(r => <li key={r.id}>
             <a href={googleCalendar(r)} target="_blank" rel="noopener noreferrer"><span><b>{days[r.day].date} {r.at}</b>{r.title}<small>提前 {r.alarms.join(' 和 ')} 分钟提醒</small></span><CalendarPlus size={22}/></a></li>)}</ul>
         </>}
-        <p className="page-lead">日历提醒只响一声。1/2 早上 09:50 那班请另外设一个闹钟。</p>
+        </>}
       </section>
       <section>
         <h2>把改动发给同伴</h2>

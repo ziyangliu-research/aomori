@@ -2,7 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BedDouble, CalendarDays, ChevronRight, Ellipsis, House, Map as MapIcon, Utensils } from 'lucide-react';
 import { days } from './itinerary.js';
-import { locations } from './locations.js';
 import { Brand } from './shared.jsx';
 import { TripProvider, Place, useTrip } from './context.jsx';
 import { departureClock, schedules, timeLabel } from './trip.js';
@@ -12,13 +11,13 @@ import DayPage, { Now } from './day.jsx';
 import { Sheet } from './sheet.jsx';
 import FoodPage from './food.jsx';
 import TripMap from './trip-map.jsx';
-import { Backup, Credits, Prep, Sources } from './practical.jsx';
+import { Backup, Credits, Sources } from './practical.jsx';
 import { Appearance } from './appearance.jsx';
 import { Alarm, GoPage, ImportPage, Remind } from './live.jsx';
 import './styles.css';
 
-const auxiliary = { remind: ['提醒与分享', Remind], prep: ['预约与待办', Prep], backup: ['交通备选', Backup], sources: ['资料', Sources], credits: ['摄影', Credits] };
-const nav = [['go','首页',House], ['overview','行程',CalendarDays], ['map','地图',MapIcon], ['food','美食',Utensils], ['remind','更多',Ellipsis]];
+const auxiliary = { backup: ['交通备选', Backup], sources: ['资料', Sources], credits: ['摄影', Credits], remind: ['提醒与分享', Remind] };
+const nav = [['go','首页',House], ['overview','行程',CalendarDays], ['map','地图',MapIcon], ['food','美食',Utensils], ['backup','更多',Ellipsis]];
 
 function Header({ section }) {
   const { now } = useTrip();
@@ -78,7 +77,7 @@ function Overview() {
             return <li key={part}><b>{time}</b><span>{about && '左右，'}{label}</span></li>;
           })}</ol>
           <div className="stops">{d.highlights.map(key => <Place id={key} key={key}/>)}
-            {d.stay && <Place id={d.stay} className="stay"><BedDouble size={14}/>{locations[d.stay].name}</Place>}</div>
+            {d.stay && <span className="stay"><BedDouble size={14}/>住{d.stay}</span>}</div>
         </div>
         <a className="open-day" href={'#day-'+(day+1)}>查看 {d.date} 时间轴<ChevronRight size={19}/></a>
       </section>
@@ -94,7 +93,7 @@ function App() {
   const day = number ? Number(number)-1 : null;
   const more = Object.hasOwn(auxiliary,page);
   const shared = /^plan-([\w-]+)$/.exec(hash)?.[1];
-  const section = more ? 'remind' : ['food','map','go'].includes(page) ? page : shared ? 'go' : 'overview';
+  const section = more ? 'backup' : ['food','map','go'].includes(page) ? page : shared ? 'go' : 'overview';
   const [title,Aux] = more ? auxiliary[page] : [(page==='day' && days[day]?.title) || nav.find(([id]) => id===section)[1]];
   useEffect(() => {
     const order = value => Number(/^day-([1-5])/.exec(value)?.[1] || 0);
