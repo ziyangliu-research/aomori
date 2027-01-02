@@ -23,8 +23,6 @@ export const ideas = [
   { place:'castle', why:'雪中石垣和城门，免费', stay:30, pick:2, hours:daily('08:00–16:30'), source:'https://aomori-tourism.com/spot/detail_205.html' },
   { place:'blossoms', why:'外濠的粉色冬樱灯光', stay:20, pick:3, hours:daily('16:30–21:30'), source:'https://aomori-tourism.com/event/detail_8176.html' },
   { place:'shunmikan', why:'站内吃饭、买苹果派', stay:20, pick:1, hours:['09:00–19:00','09:00–19:00','09:00–18:00','09:00–18:00','09:00–20:00'], source:'https://syunmikan-abc.com/' },
-  { place:'apa', why:'回酒店暖和一下', stay:30, pick:0, hours:['15:00–23:30','07:00–23:30','07:00–23:00',null,null] },
-  { place:'artHotel', why:'回酒店暖和一下', stay:30, pick:0, hours:[null,null,null,'14:00–23:30',null] },
 ];
 
 export function openHours(place, day) {

@@ -6,7 +6,7 @@ import { External, mapsDirection, NavigateLink, telephone } from './shared.jsx';
 import { Place, PositionControl, useTrip } from './context.jsx';
 import { Note } from './practical.jsx';
 import { departureClock, timelinePosition, timeLabel } from './trip.js';
-import { activeStops, canSwap, switchRoute } from './plan.js';
+import { activeStops, canSwap } from './plan.js';
 import { useSwipe } from './motion.js';
 import TripMap from './trip-map.jsx';
 
@@ -104,7 +104,7 @@ function Timing({ time, clock }) {
   </div>;
 }
 
-const tags = { pass:'JR Pass', book:'预约制', reserved:'已订', pending:'待确认' };
+const tags = { pass:'JR Pass', book:'预约制' };
 
 function Line({ event, day, marked, focus, position, now }) {
   const { select, change, open:show } = useTrip();
@@ -152,7 +152,6 @@ function Line({ event, day, marked, focus, position, now }) {
           {stops.map(stop=><Place id={stop} key={stop}/>)}
           {alternative && <Place id={alternative}>备选 {locations[alternative].name}</Place>}
         </div>
-        {event.choice && <div className="edit"><button onClick={()=>change(day,switchRoute(day))}><Replace size={18}/>{event.choice}</button></div>}
         {!event.fixed && <div className="edit">
           <button onClick={()=>change(day,c=>({...c,skip:event.skipped?c.skip.filter(i=>i!==index):[...c.skip,index]}))}>
             {event.skipped?<><Undo2 size={18}/>恢复</>:<><SkipForward size={18}/>跳过</>}</button>
@@ -191,7 +190,7 @@ export default function DayPage({ day, focus }) {
           <a className="tool" href={'#map-'+(day+1)}><Map size={17}/>地图</a></div>
         {(state.live || state.manual) && <Now state={state}/>}
         <div className="timeline">
-          {lists[day].filter(event=>!event.hidden).map(event=><Line key={event.index} position={position} now={now} day={day} event={event} marked={picked===event.index} focus={focus===event.index}/>)}
+          {lists[day].map((event,index)=><Line key={index} position={position} now={now} day={day} event={event} marked={picked===index} focus={focus===index}/>)}
         </div>
         <Note id={'day'+day} label="当天备注"/>
         {day<4 && <a className="open-day" href={'#day-'+(day+2)}>{days[day+1].date} {days[day+1].title}<ChevronRight size={19}/></a>}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { days } from '../src/itinerary.js';
 import { schedules, progress, timeLabel } from '../src/trip.js';
 import { reminders, calendarFile, googleCalendar } from '../src/reminders.js';
-import { planDay, activeStops, switchRoute, encodePlan, decodePlan, cleanPlan, describePlan, leaveAdvice, isFixed } from '../src/plan.js';
+import { planDay, activeStops, encodePlan, decodePlan, cleanPlan, describePlan, leaveAdvice, isFixed } from '../src/plan.js';
 import { understand, minutesIn } from '../src/voice.js';
 import { locations } from '../src/locations.js';
 
@@ -78,33 +78,17 @@ test('replaced stops use the new place and shared links survive a round trip',()
   assert.equal(describePlan(plan).length,4);
 });
 
-test('one tap swaps the swan outing for an afternoon in Hirosaki, and back',()=>{
-  const times = list => activeStops(list).filter(e=>e.departure).map(e=>timeLabel(e.start));
-  const before = planDay(4);
-  assert.deepEqual(times(before),['09:50','11:58','12:40','15:02','16:16','19:32']);
-  const plan = switchRoute(4)({skip:[],swap:{},late:[]});
-  assert.deepEqual(cleanPlan({4:plan})[4].skip,plan.skip);
-  const after = planDay(4,plan);
-  assert.deepEqual(times(after),['09:50','11:58','16:16','19:32']);
-  assert.notEqual(after[0].choice,before[0].choice);
-  assert.deepEqual(switchRoute(4)(plan).skip,[]);
-  for (const list of [before,after]) {
-    const stops = activeStops(list);
-    for (let i=1;i<stops.length;i++) assert.ok(stops[i].start >= stops[i-1].endTime, stops[i].title);
-  }
-});
-
 test('a damaged or hostile link cannot skip a train or add bad values',()=>{
   assert.equal(decodePlan('#plan-%%%'),null);
   assert.equal(decodePlan('hello'),null);
-  assert.ok(isFixed(4,13));
-  assert.deepEqual(cleanPlan({4:{skip:[13,99,'x'],swap:{13:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
+  assert.ok(isFixed(4,9));
+  assert.deepEqual(cleanPlan({4:{skip:[9,99,'x'],swap:{9:{title:'x'},'__proto__x':{title:'y'}},late:[{from:1,min:9999},{from:0,min:-5}]},9:{skip:[1]}}),{});
 });
 
 test('leaving time follows the distance to the platform and stays earlier than the usual margin',()=>{
-  const r = reminders.find(x=>x.id==='d5-7');
-  assert.equal(timeLabel(leaveAdvice(r).at),'19:12');
-  assert.equal(timeLabel(leaveAdvice(r,locations.shinAomori).at),'19:12');
+  const r = reminders.find(x=>x.id==='d5-9');
+  assert.equal(timeLabel(leaveAdvice(r).at),'19:15');
+  assert.equal(timeLabel(leaveAdvice(r,locations.shinAomori).at),'19:15');
   const far = leaveAdvice(r,locations.aomori);
   assert.ok(!far.trip.walking && far.at < r.start-20*60000);
   assert.equal(leaveAdvice(r,locations.tokyo).trip,undefined);

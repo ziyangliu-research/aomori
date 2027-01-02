@@ -4,8 +4,6 @@ import { reminderFor } from './reminders.js';
 
 // On-the-day changes sit on top of the published itinerary: { skip:[index], swap:{index:{title,place}}, late:[{from,min}] }.
 // Booked departures never move. Only the flexible stops between them do.
-// A day can hold two routes. `outing` stops count by default. Skipping the `gate` ride, which opens the outing,
-// hides them and shows the `instead` stops. `ask` stops are where the group finds out which route works.
 const minute = 60000;
 const timed = (day, e) => e.departure && e.start !== null && !e.estimated;
 export const isFixed = (day, index) => {
@@ -14,27 +12,15 @@ export const isFixed = (day, index) => {
 };
 export const canSwap = e => !e.fixed && e.kind !== 'transport';
 
-export const switchRoute = day => {
-  const gate = schedules[day].findIndex(e => e.gate);
-  return c => ({ ...c, skip: c.skip.includes(gate) ? c.skip.filter(i => i !== gate) : [...c.skip, gate] });
-};
-
 export function planDay(day, changes = {}) {
   const list = schedules[day].map(e => ({ ...e, fixed: isFixed(day, e.index) }));
-  const gate = list.find(e => e.gate);
-  const stayed = !!gate && !!changes.skip?.includes(gate.index);
-  for (const e of list) {
-    if (e.outing ? stayed : e.instead && !stayed) e.hidden = e.skipped = true;
-    if (gate && (e.ask || e.gate || e.instead)) e.choice = stayed ? gate.gate.yes : gate.gate.no;
-  }
   const late = index => (changes.late || []).filter(x => x.from === index).reduce((sum, x) => sum + x.min, 0) * minute;
   const leaveBy = index => {
-    const next = list.find(e => e.fixed && !e.hidden && e.index > index);
+    const next = list.find(e => e.fixed && e.index > index);
     return next ? next.start - (reminderFor(day, next.index)?.leave ?? 5) * minute : Infinity;
   };
   let busyUntil = -Infinity;
   for (const e of list) {
-    if (e.hidden) continue;
     const swap = !e.fixed && changes.swap?.[e.index];
     if (swap && canSwap(e)) {
       const known = locations[swap.place];
@@ -97,7 +83,7 @@ export function cleanPlan(value) {
     const day = Number(key);
     if (!schedules[day] || !c || typeof c !== 'object') continue;
     const valid = i => Number.isInteger(i) && !!schedules[day][i];
-    const skip = [...new Set(Array.isArray(c.skip) ? c.skip : [])].filter(i => valid(i) && (!isFixed(day, i) || !!schedules[day][i].gate));
+    const skip = [...new Set(Array.isArray(c.skip) ? c.skip : [])].filter(i => valid(i) && !isFixed(day, i));
     const late = (Array.isArray(c.late) ? c.late : []).slice(0, size)
       .filter(x => x && valid(x.from) && Number.isInteger(x.min) && x.min > 0 && x.min <= 240).map(({ from, min }) => ({ from, min }));
     const swap = {};
@@ -128,7 +114,7 @@ export function describePlan(plan) {
   return Object.entries(plan).flatMap(([day, c]) => {
     const list = schedules[day];
     return [
-      ...c.skip.map(i => ({ day: Number(day), text: list[i].gate?.no || '跳过 ' + list[i].title })),
+      ...c.skip.map(i => ({ day: Number(day), text: '跳过 ' + list[i].title })),
       ...Object.entries(c.swap).map(([i, s]) => ({ day: Number(day), text: list[i].title + ' 换成 ' + (locations[s.place]?.name || s.title) })),
       ...c.late.map(x => ({ day: Number(day), text: list[x.from].title + ' 晚 ' + x.min + ' 分钟' })),
     ];

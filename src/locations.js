@@ -8,7 +8,6 @@ export const locations = {
   ueno: point('上野站', '上野駅', 35.71376, 139.77704, null, 'station'),
   shinAomori: point('新青森站', '新青森駅', 40.82730, 140.69348, null, 'station'),
   aomori: point('青森站', '青森駅', 40.82850, 140.73475, null, 'station'),
-  apa: point('APA 青森駅東', 'アパホテル 青森駅東', 40.82774, 140.73945, null, 'hotel'),
   hirota: point('广田神社', '廣田神社 青森市', 40.82275, 140.74321),
   nebuta: point('睡魔之家', 'ねぶたの家 ワ・ラッセ', 40.82922, 140.73624, 'nebuta'),
   factory: point('A-FACTORY', 'A-FACTORY 青森', 40.83003, 140.73493, 'factory'),
@@ -19,7 +18,6 @@ export const locations = {
   ship: point('八甲田丸', '青函連絡船メモリアルシップ八甲田丸', 40.83171, 140.73649, 'ship'),
   shrine: point('金生稻荷神社', '廣田神社 金生稲荷神社 青森市', 40.82275, 140.74321),
   hirosaki: point('弘前站', '弘前駅', 40.59870, 140.48501, null, 'station'),
-  artHotel: point('Art Hotel 弘前シティ', 'アートホテル弘前シティ', 40.59824, 140.48525, null, 'hotel'),
   hiraka: point('平贺站', '弘南鉄道 平賀駅', 40.58502, 140.56105, null, 'station'),
   appleLand: point(appleLand.name, appleLand.map, 40.58811, 140.56963, 'apple-land'),
   fujisaki: point('藤崎站', '藤崎駅 青森県', 40.65418, 140.49420, null, 'station'),
@@ -38,11 +36,11 @@ export const locations = {
 };
 
 export const dayRoutes = [
-  ['ueno','shinAomori','aomori','apa','hirota','nebuta','apa','factory','harbor'],
+  ['ueno','shinAomori','aomori','hirota','nebuta','factory','harbor'],
   ['aomori','shinAomori','shichinohe','oirase','shichinohe','shinAomori','aomori'],
-  ['aomori','hakkoda','aomori','ship','shrine','apa'],
-  ['aomori','goshogawara','busStop','torii','nakasato','tsugaru','goshogawara','hirosaki','artHotel','blossoms','gigo','artHotel'],
-  ['artHotel','hirosaki','hiraka','appleLand','hiraka','hirosaki','fujisaki','swans','fujisaki','hirosaki','shinAomori','tokyo'],
+  ['aomori','hakkoda','aomori','ship','shrine'],
+  ['aomori','goshogawara','busStop','torii','nakasato','tsugaru','goshogawara','hirosaki','blossoms','gigo','hirosaki'],
+  ['hirosaki','fujisaki','swans','fujisaki','hirosaki','aomori','shinAomori','tokyo'],
 ];
 
 export const routeColors = ['#e0653a', '#1c9a86', '#3b82c4', '#a566b5', '#c98a1e'];
@@ -63,12 +61,10 @@ const tourism = id => 'https://aomori-tourism.com/spot/detail_' + id + '.html';
 const jr = 'https://timetables.jreast.co.jp/';
 const tsutetsu = 'https://tsutetsu.com/';
 const info = {
-  tokyo: { text: '返程新干线终点，1 月 2 日 22:52 抵达。' },
+  tokyo: { text: '东北新干线的起点和终点。' },
   ueno: { text: '东北新干线出发站，站内跟随「新幹線」标识前往地下站台。' },
   aomori: { text: '东口一侧通往站前市场、海滨和睡魔之家。前往八甲田时在站前巴士乘车点候车。', url: 'https://www.jreast.co.jp/estation/station/info.aspx?StationCd=25' },
   shinAomori: { text: '奥羽本线与东北新干线换乘站。1 楼有餐饮和土产，2 楼设旅游信息中心。' },
-  apa: { text: '青森市安方 1-11-2 · 连住三晚。', hours: '12/29 15:00 起入住，1/1 10:00 前退房' },
-  artHotel: { text: '弘前站中央口旁，弘前市大町 1-1-2。', hours: '1/1 14:00 起入住，次日上午退房', url: 'https://www.art-hirosaki-city.com/' },
   hirota: { text: '金生稻荷神社也在境内，参拜区域以现场整修围挡为准。', url: 'https://hirotajinja.or.jp/' },
   nebuta: { text: '展厅保留青森睡魔祭使用的大型灯车。沿侧面绕行，可以近看和纸、彩绘和骨架。', hours: '冬季 09:00–18:00 · 12/31、1/1 休馆', url: 'https://www.nebuta.jp/warasse/' },
   factory: { text: '青森站旁的苹果酒工房。短暂停留可买苹果汁、甜点和果酱，餐厅通常 11:00–18:00。', hours: '商店 10:00–19:00', url: 'https://afactory-abc.com/' },
@@ -79,7 +75,7 @@ const info = {
   ship: { text: '「2027 八甲田丸カウントダウン」在昔日往返青森、函馆的青函联络船旁举行。在港边听汽笛、看烟火，免费参加。', url: 'https://www.city.aomori.aomori.jp/bunka_sports_kankou/bunka_geijutsu/events/1009345.html' },
   shrine: { text: '广田神社境内的稻荷神社，参拜 24 小时可行，社务所 12/31 23:00 至次日 02:00 开放。', url: 'https://hirotajinja.or.jp/' },
   uto: { text: '位于青森市中心，可作为深夜初诣备选。' },
-  hirosaki: { text: '中央口一侧是酒店与市区巴士。去平贺乘弘南铁道，去藤崎查停靠藤崎的 JR 班次。' },
+  hirosaki: { text: '中央口一侧是市区巴士。去平贺乘弘南铁道，去藤崎查停靠藤崎的 JR 班次。' },
   hiraka: { text: '弘南铁道弘南线，前往 Apple Land 步行约 15 分钟。', url: 'https://konantetsudo.jp/' },
   appleLand: { text: '位于平川市南田温泉，特色浴池漂着当地苹果。弘前站免费接送车仅供预约住宿的客人使用。', phone: appleLand.phone, hours: '日归 10:30–14:30，最晚 14:00 入场，大人 ¥630 · 12/31、1/5、1/6 休', url: 'https://www.apple-land.co.jp/onsen.php' },
   swans: { text: '藤崎站步行约 10 分钟，冬季可在河边观察越冬天鹅。', hours: '12/1–3/31 观赏设施 09:00–16:00', url: tourism(323) },
@@ -87,7 +83,7 @@ const info = {
   castle: { text: '天守内部因保存修缮暂停开放。白天可沿城门、石垣和本丸散步，外濠市役所一侧适合拍冬樱倒影。', url: tourism(205) },
   blossoms: { text: '冬に咲くさくらライトアップ。沿追手门一带的外濠，粉色灯光投在积雪的樱树上。', hours: '12/1–2/28 日落至 21:30 · 免费', url: 'https://aomori-tourism.com/event/detail_8176.html' },
   goshogawara: { text: 'JR 站与津轻铁道站相邻。回弘前的 JR 是 14:33、16:46 和 19:33。' },
-  busStop: { text: '在「高山神社入口」巴士站下车后换预约出租车，步行到神社超过 40 分钟。', url: 'https://www.konanbus.com/1352.html' },
+  busStop: { text: '在「高山神社入口」巴士站下车后换出租车，步行到神社超过 40 分钟。', url: 'https://www.konanbus.com/1352.html' },
   torii: { text: '穿过朱红鸟居，在尽头高处回望，可拍到鸟居沿雪中庭园曲折延伸的全景。正月参拜可能排队。', url: 'https://takayamainari.jp/access/' },
   gigo: { text: '街机厅，有 maimai でらっくす。在国道 7 号线边，烤肉店ひがしやま后面。弘前市末広 1-3-3。', hours: '平时 10:00–24:00 · 元旦未确认', url: 'https://www.gigo.co.jp/shops/hirosaki' },
   nakasato: { text: '津轻铁道起点之一，先到窗口买暖炉列车票。车厢内使用达磨煤炉，常可买鱿鱼干烤着吃。', url: tsutetsu },

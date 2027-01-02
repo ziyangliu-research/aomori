@@ -24,7 +24,7 @@ test('every idea is a known place with hours for each day and a source', () => {
     assert.ok(locations[idea.place], idea.place);
     assert.equal(idea.hours.length, days.length);
     for (const h of idea.hours) assert.match(h ?? '00:00–00:00', /^\d\d:\d\d–\d\d:\d\d$/);
-    assert.ok(idea.source || locations[idea.place].kind === 'hotel', idea.place);
+    assert.ok(idea.source, idea.place);
   }
 });
 
@@ -53,13 +53,13 @@ test('closed places are left out and unconfirmed ones are marked', () => {
 
 test('works without a position and uses the arrival station while on a train', () => {
   const evening = ask('2026-12-30T19:30');
-  assert.ok(evening.rows.length >= 2);
+  assert.ok(evening.rows.length >= 1);
   const riding = ask('2026-12-29T09:00');
   assert.equal(riding.arriving, true);
   assert.ok(riding.rows.length > 0);
   assert.ok(riding.rows.every(r => r.start >= when('2026-12-29T11:11')));
   assert.equal(ask('2026-12-29T00:50').rows.length, 0);
-  assert.equal(ask('2027-01-02T09:30').rows.length, 0);
+  assert.equal(ask('2027-01-02T12:10').rows.length, 0);
   // On the guided tour there is nothing to choose.
   assert.equal(ask('2026-12-30T15:00').rows.length, 0);
 });
@@ -73,13 +73,11 @@ test('an idea only replaces a flexible stop', () => {
 
 test('the snowstorm plan leaves enough time before every ride', () => {
   assert.deepEqual(reminders.filter(r => r.day === 3).map(r => [r.at, r.place]), [['07:53', 'aomori'], ['09:45', 'goshogawara'], ['13:37', 'nakasato'], ['14:33', 'goshogawara']]);
-  assert.deepEqual(reminders.filter(r => r.day === 4).map(r => r.at), ['09:50', '11:58', '12:40', '15:02', '16:16', '19:32']);
-  const routes = [lists, lists.map((list, day) => day === 4 ? planDay(4, { skip: [list.find(e => e.gate).index] }) : list)];
-  for (const route of routes) for (const ride of reminders.filter(r => r.day >= 3 && !route[r.day][r.index].skipped)) {
-    const list = activeStops(route[ride.day]);
-    const at = list.findIndex(e => e.index === ride.index);
-    assert.ok(list[at].fixed);
-    const before = list[at - 1];
+  assert.deepEqual(reminders.filter(r => r.day === 4).map(r => r.at), ['12:40', '15:02', '16:16', '18:24', '19:32']);
+  for (const ride of reminders.filter(r => r.day >= 3)) {
+    const list = lists[ride.day];
+    assert.ok(list[ride.index].fixed);
+    const before = list[ride.index - 1];
     // The stove train and the JR station at Goshogawara stand next to each other.
     assert.ok(before.endTime <= ride.start - ride.leave * 60000 || (before.end || before.place) === ride.place
       || before.end === 'tsugaru' && ride.place === 'goshogawara', ride.at);

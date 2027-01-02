@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { days, scenarios } from '../src/itinerary.js';
-import { activeStops, planDay, switchRoute } from '../src/plan.js';
 import { locations } from '../src/locations.js';
 import { schedules, progress, timelinePosition, departureClock, tripDay, timeLabel, nearest } from '../src/trip.js';
 
@@ -48,10 +47,8 @@ test('next departures respect transfer windows and two candidate trains',()=>{
 
 test('manual progress survives a missed connection without shifting the booking',()=>{
   const now=at(4,'16:32');
-  // The route without the swan outing, where everyone stays in Hirosaki until 16:16.
-  const list=activeStops(planDay(4,switchRoute(4)({skip:[],swap:{},late:[]})));
-  const p=progress(4,now,7,list);
-  assert.equal(p.index,7);
+  const p=progress(4,now,4);
+  assert.equal(p.index,4);
   assert.equal(p.remaining,-16);
   assert.equal(p.transport.backup,'return');
   assert.equal(p.free,0);
@@ -68,13 +65,13 @@ test('the final connection still has forty minutes at 18:52',()=>{
 });
 
 test('clock marker follows the Japanese timetable across gaps, midnight and untimed transfers',()=>{
-  assert.equal(timelinePosition(4,at(4,'08:44')),null);
+  assert.equal(timelinePosition(4,at(4,'11:59')),null);
   assert.equal(timelinePosition(3,at(3,'00:15')),null);
   assert.deepEqual(timelinePosition(2,at(3,'00:10')), {index:7,fraction:0.5});
   assert.deepEqual(timelinePosition(3,at(3,'07:53')), {index:1,fraction:0});
-  assert.deepEqual(timelinePosition(4,at(4,'09:50')), {index:1,fraction:0});
-  assert.deepEqual(timelinePosition(4,at(4,'23:30')), {index:13,fraction:1});
-  assert.equal(timelinePosition(4,at(4,'09:26')).fraction,41/65);
+  assert.deepEqual(timelinePosition(4,at(4,'12:40')), {index:1,fraction:0});
+  assert.deepEqual(timelinePosition(4,at(4,'23:30')), {index:9,fraction:1});
+  assert.equal(timelinePosition(4,at(4,'12:20')).fraction,20/40);
 });
 
 test('countdown rounds to the next second without rolling over at one hour',()=>{

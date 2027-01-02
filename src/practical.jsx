@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, Phone } from 'lucide-react';
-import { appleLand, returnOptions, scenarios, sources, tasks, days } from './itinerary.js';
+import { ChevronDown, Phone } from 'lucide-react';
+import { returnOptions, scenarios, sources, days } from './itinerary.js';
 import { External, mapsDirection, photo, telephone } from './shared.jsx';
 
 const storageKey = 'aomori-trip-v12';
@@ -44,66 +44,12 @@ function CallLink({ number }) {
   return <a className="external call-link" href={telephone(number)}><Phone size={16} aria-hidden="true" />{number}</a>;
 }
 
-export function Prep() {
-  const [checklist, setChecklist] = useState(() => readSaved().tasks ?? {});
-  function check(id, done) {
-    setChecklist((current) => ({ ...current, [id]: done }));
-    writeSaved('tasks', id, done);
-  }
-  return <div className="frame subpage">
-    <PageIntro title="行前准备" />
-    <div className="practical-grid">
-      <section aria-labelledby="check-title">
-        <h2 id="check-title">待办与复核 <small>{tasks.filter(task=>checklist[task.id]).length} / {tasks.length}</small></h2>
-        <progress className="done" aria-label="已完成待办" max={tasks.length} value={tasks.filter(task=>checklist[task.id]).length}/>
-        <ul className="checklist">
-          {tasks.map((task) => <li key={task.id}>
-            <label><input name={task.id} type="checkbox" checked={Boolean(checklist[task.id])} onChange={(e) => check(task.id, e.target.checked)} />
-              <span><strong>{task.title}</strong><small>{task.detail}</small></span>
-            </label>
-          </li>)}
-        </ul>
-        <Note id="overview" label="全程备注" />
-      </section>
-      <aside className="prep-aside">
-        <section>
-          <h2>明天 · 看天鹅</h2>
-          <p>09:30 前给弘前站 JR 窗口看：</p>
-          <p lang="ja">今日の五能線、弘前12時40分発と、藤崎15時2分発は運転しますか？16時16分発の新青森行きも大丈夫ですか？</p>
-          <p>中午回到弘前站，问奥羽线：</p>
-          <p lang="ja">新青森行きは今、普通に動いていますか？16時16分発も運転する予定ですか？</p>
-          <p>有一班不开，想看天鹅的坐弘南巴士，在弘前巴士总站问：</p>
-          <p lang="ja">今日、イオン藤崎店まで行きたいです。10時30分発と、帰りの12時13分発は運行しますか？</p>
-          <div className="action-links"><CallLink number="0172-36-5061" /></div>
-        </section>
-        <section>
-          <h2>到弘前站 · 问 JR 窗口</h2>
-          <p>退白神 2 号的票：</p>
-          <p lang="ja">運休になった1月2日のリゾートしらかみ2号のきっぷを、払い戻しできますか？</p>
-        </section>
-        <section>
-          <h2>1 月 2 日 · Apple Land</h2>
-          <p>日归 10:30–14:30，最晚 14:00 入场，1/2 不休馆。坐弘南线到平贺站，再步行约 15 分钟。</p>
-          <div className="action-links"><CallLink number={appleLand.phone} /><External href={appleLand.website}>酒店官网</External><External href={appleLand.tourism}>青森县旅游资料</External></div>
-        </section>
-        <section>
-          <h2>行程复核</h2>
-          <ul className="check-notes">
-            <li>1/2 泡完温泉就去新青森，别拖到后面的车。</li>
-          </ul>
-          <a className="text-link" href="#sources">官方信息 <ArrowRight size={16} aria-hidden="true" /></a>
-        </section>
-      </aside>
-    </div>
-  </div>;
-}
-
 export function Backup() {
   return <div className="frame subpage">
-    <PageIntro title="交通备选" lead="优先使用 JR Pass，必要时以出租车接驳。1 月 2 日新青森固定 19:32 发车。" />
+    <PageIntro title="交通备选" lead="优先使用 JR Pass，必要时打车，不用提前预约。" />
     <div className="practical-grid backup-grid">
       <section>
-        <h2>1/2 弘前 → 新青森</h2>
+        <h2>1/2 去新青森</h2>
         <Returns/>
       </section>
       <section>
